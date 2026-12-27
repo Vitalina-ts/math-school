@@ -1,3 +1,5 @@
+import type { Role } from '../auth/authContext'
+
 export type Section = {
   /** Адреса відносно кабінету. Порожня — головна сторінка кабінету. */
   path: string
@@ -9,6 +11,10 @@ export type Cabinet = {
   name: string
   menu: 'side' | 'top'
   sections: Section[]
+}
+
+export function cabinetPath(role: Role) {
+  return `/${role}`
 }
 
 /*
