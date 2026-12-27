@@ -1,1 +1,69 @@
 @import 'tailwindcss';
+@import './fonts.css';
+
+/* Кольори — змінні Figma «Кольори», з тими самими назвами. */
+@theme {
+  --color-ink: #161a3a;
+  --color-blue: #2540cf;
+  --color-yel: #ffd23f;
+  --color-red: #c9282c;
+  --color-redt: #b3202a;
+  --color-lav: #a9b8ff;
+  --color-mint: #9fe0c0;
+  --color-pink: #ffb3b3;
+  --color-peach: #ffc48a;
+  --color-paper: #f1f3ff;
+  --color-line: #d5daf0;
+  --color-dim: #4d5376;
+  --color-bline: #8b93bd;
+  --color-tab: #eef1ff;
+
+  --font-heading: 'Unbounded', 'Unbounded Fallback', sans-serif;
+  --font-sans: 'Onest', 'Onest Fallback', sans-serif;
+
+  --text-h1: 2.875rem; /* 46px */
+  --text-h1--line-height: 1.15;
+  --text-h1--font-weight: 700;
+  --text-h2: 1.875rem; /* 30px */
+  --text-h2--line-height: 1.15;
+  --text-h2--font-weight: 700;
+  --text-h3: 1.25rem; /* 20px */
+  --text-h3--line-height: 1.15;
+  --text-h3--font-weight: 700;
+  --text-lead: 1.1875rem; /* 19px */
+  --text-lead--line-height: 1.42;
+  --text-body: 1.0625rem; /* 17px */
+  --text-body--line-height: 1.42;
+  --text-small: 1rem; /* 16px */
+  --text-small--line-height: 1.42;
+
+  /* Підписи, поля, кнопки та мітки: стандартний інтервал Onest. */
+  --text-label: 1rem; /* 16px */
+  --text-label--line-height: 1.275;
+  --text-badge: 0.9375rem; /* 15px */
+  --text-badge--line-height: 1.275;
+  --text-badge--font-weight: 700;
+
+  --radius-7: 7px;
+  --radius-10: 10px;
+  --radius-14: 14px;
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+
+  body {
+    @apply text-body text-ink;
+  }
+}

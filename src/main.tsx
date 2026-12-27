@@ -1,10 +1,16 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
+import { ToastProvider } from './components/ui/Toast'
+import { CabinetLayout } from './features/cabinet/CabinetLayout'
+import { cabinets } from './features/cabinet/cabinets'
+import { SectionPage } from './features/cabinet/SectionPage'
 import { AboutPage } from './pages/AboutPage'
+import { ComponentsPage } from './pages/ComponentsPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { StylesPage } from './pages/StylesPage'
 import './styles.css'
 
 const root = document.getElementById('root')
@@ -15,14 +21,52 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<HomePage />} />
-          <Route path="about" element={<AboutPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <ToastProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<HomePage />} />
+            <Route path="about" element={<AboutPage />} />
+            <Route path="components" element={<ComponentsPage />} />
+            <Route path="styles" element={<StylesPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+          {cabinets.map((cabinet) => (
+            <Route
+              key={cabinet.path}
+              path={cabinet.path}
+              element={<CabinetLayout cabinet={cabinet} />}
+            >
+              {cabinet.sections.map(({ path, label }) =>
+                path ? (
+                  <Route
+                    key={path}
+                    path={path}
+                    element={<SectionPage title={label} />}
+                  />
+                ) : (
+                  <Route
+                    key="index"
+                    index
+                    element={<SectionPage title={label} />}
+                  />
+                ),
+              )}
+              {cabinet.sections[0].path && (
+                // replace: інакше «Назад» повертав би на це саме перенаправлення.
+                <Route
+                  index
+                  element={<Navigate to={cabinet.sections[0].path} replace />}
+                />
+              )}
+              <Route
+                path="*"
+                element={<NotFoundPage homePath={cabinet.path} />}
+              />
+            </Route>
+          ))}
+        </Routes>
+      </BrowserRouter>
+    </ToastProvider>
   </StrictMode>,
 )
