@@ -1,5 +1,38 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+# Math School
 
-# 3GoSchool
+Фронтенд освітньої платформи з математики.
 
-Created in [T3 Code](https://t3.codes).
+## Локальний запуск
+
+Потрібні Node.js 24 LTS і npm 11.
+
+```sh
+npm ci
+npm run dev
+```
+
+## Перевірки
+
+| Команда                | Призначення                                 |
+| ---------------------- | ------------------------------------------- |
+| `npm run typecheck`    | Перевірка типів TypeScript                  |
+| `npm run lint`         | Перевірка коду ESLint                       |
+| `npm run format:check` | Перевірка форматування Prettier             |
+| `npm run format`       | Форматування файлів Prettier                |
+| `npm run build`        | Перевірка типів і створення збірки в `dist` |
+| `npm run preview`      | Локальний запуск збірки з `dist`            |
+
+## Структура
+
+- `src/components` — спільні компоненти.
+- `src/pages` — сторінки маршрутів.
+- `src/lib` — спільні утиліти.
+- `src/features` — модулі функціональності.
+
+## Cloudflare Pages
+
+Для проєкту, підключеного до GitHub, вкажіть гілку `main`, команду `npm run build` і вихідну теку `dist`. Для збірки задайте `NODE_VERSION=24` у Preview і Production.
+
+Пряме посилання `/about` перевіряє маршрутизацію SPA. Cloudflare Pages передає внутрішні адреси застосунку, коли в корені `dist` немає `404.html`.
+
+Публічні змінні налаштовуйте окремо для Preview і Production. Значення `VITE_*` доступні у браузерній збірці, тому секретні ключі в них зберігати не можна.
