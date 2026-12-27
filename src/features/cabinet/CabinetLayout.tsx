@@ -1,5 +1,7 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { useAuth } from '../auth/authContext'
+import { SignOutButton } from '../auth/SignOutButton'
 import type { Cabinet } from './cabinets'
 
 const styles = {
@@ -8,17 +10,22 @@ const styles = {
     header:
       'md:sticky md:top-0 md:h-dvh md:w-64 md:shrink-0 md:overflow-y-auto md:border-r-2 md:border-b-0',
     bar: 'md:flex-col md:items-stretch md:p-4',
+    nav: 'md:block',
+    signOut: '',
     list: 'md:flex-col',
   },
   top: {
     page: '',
     header: '',
     bar: 'md:mx-auto md:max-w-6xl md:px-8',
+    nav: 'md:flex md:items-center',
+    signOut: 'md:mt-0 md:ml-4',
     list: 'md:flex-row',
   },
 }
 
 export function CabinetLayout({ cabinet }: { cabinet: Cabinet }) {
+  const { state } = useAuth()
   const location = useLocation()
   const menuId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -75,7 +82,7 @@ export function CabinetLayout({ cabinet }: { cabinet: Cabinet }) {
           <nav
             id={menuId}
             aria-label="Меню кабінету"
-            className={`w-full pb-2 md:block md:w-auto md:pb-0 ${open ? '' : 'hidden'}`}
+            className={`w-full pb-2 md:w-auto md:pb-0 ${style.nav} ${open ? '' : 'hidden'}`}
           >
             <ul className={`flex flex-col gap-1 ${style.list}`}>
               {cabinet.sections.map((section) => (
@@ -94,6 +101,11 @@ export function CabinetLayout({ cabinet }: { cabinet: Cabinet }) {
                 </li>
               ))}
             </ul>
+            {state.status === 'signedIn' && (
+              <div className={`mt-4 ${style.signOut}`}>
+                <SignOutButton />
+              </div>
+            )}
           </nav>
         </div>
       </header>

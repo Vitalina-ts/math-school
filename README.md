@@ -11,6 +11,8 @@ npm ci
 npm run dev
 ```
 
+Щоб працював вхід, скопіюйте `.env.example` у `.env.local` і вкажіть адресу та publishable key **тестового** проєкту Supabase. Без них сайт запускається, але увійти не можна.
+
 ## Перевірки
 
 | Команда                | Призначення                                 |
@@ -20,7 +22,7 @@ npm run dev
 | `npm run format:check` | Перевірка форматування Prettier             |
 | `npm run format`       | Форматування файлів Prettier                |
 | `npm run build`        | Перевірка типів і створення збірки в `dist` |
-| `npm test`             | Перевірка правил доступу до бази            |
+| `npm test`             | Тести: доступ до бази та вхід               |
 | `npm run preview`      | Локальний запуск збірки з `dist`            |
 
 ## Структура
@@ -41,5 +43,7 @@ npm run dev
 Для проєкту, підключеного до GitHub, вкажіть гілку `main`, команду `npm run build` і вихідну теку `dist`. Для збірки задайте `NODE_VERSION=24` у Preview і Production.
 
 Пряме посилання `/about` перевіряє маршрутизацію SPA. Cloudflare Pages передає внутрішні адреси застосунку, коли в корені `dist` немає `404.html`.
+
+Для входу додайте `VITE_SUPABASE_URL` і `VITE_SUPABASE_PUBLISHABLE_KEY`: у Preview — від тестового проєкту Supabase, у Production — від основного. Секретний ключ (`sb_secret_…` або `service_role`) у ці змінні не вставляйте.
 
 Публічні змінні налаштовуйте окремо для Preview і Production. Значення `VITE_*` доступні у браузерній збірці, тому секретні ключі в них зберігати не можна.
