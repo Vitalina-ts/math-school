@@ -23,7 +23,14 @@ const styles = {
   },
 }
 
-export function CabinetLayout({ cabinet }: { cabinet: Cabinet }) {
+export function CabinetLayout({
+  cabinet,
+  news = {},
+}: {
+  cabinet: Cabinet
+  /** Скільки нового в розділі. Ключ — path розділу. */
+  news?: Record<string, number>
+}) {
   const location = useLocation()
   const menuId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -95,6 +102,12 @@ export function CabinetLayout({ cabinet }: { cabinet: Cabinet }) {
                     className="flex min-h-12 items-center rounded-10 px-4 text-label font-medium hover:bg-tab aria-[current=page]:bg-ink aria-[current=page]:font-bold aria-[current=page]:text-white"
                   >
                     {section.label}
+                    {news[section.path] > 0 && (
+                      <span className="ml-auto rounded-7 bg-yel px-2.5 py-0.75 text-badge text-ink">
+                        {news[section.path]}
+                        <span className="sr-only"> нових</span>
+                      </span>
+                    )}
                   </NavLink>
                 </li>
               ))}

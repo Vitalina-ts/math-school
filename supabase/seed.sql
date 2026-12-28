@@ -150,4 +150,22 @@ insert into public.submission_files (attempt_id, path, file_name, position)
 select id, 'submissions/' || submission_id || '/' || id, 'зошит.jpg', 1
 from public.submission_attempts;
 
+-- ───────────── Заявки в усіх статусах ─────────────
+
+insert into public.leads
+  (name, grade, goal, format, phone, telegram, comment, status, admin_comment, created_at, consent_at)
+select name, grade, goal, format::public.study_format, phone, telegram, comment,
+  status::public.lead_status, admin_comment, now() - ago, now() - ago
+from (values
+  ('Ірина Вигадана', 7, 'Підтягнути алгебру', 'individual', null, '@lead1_test', 'Зручно після 17:00.', 'new', null, interval '2 hours'),
+  ('Олег Вигаданий', 11, 'НМТ', 'group', '+380 00 000 00 01', null, null, 'new', null, interval '1 day'),
+  ('Наталія Вигадана', 4, null, 'individual', '+380 00 000 00 02', '@lead3_test', null, 'contacted', 'Передзвонити в середу.', interval '2 days'),
+  ('Данило Вигаданий', 3, 'Таблиця множення', null, null, '@lead4_test', null, 'trial_scheduled', null, interval '3 days'),
+  ('Софія Вигадана', null, null, null, '+380 00 000 00 03', null, null, 'trial_done', null, interval '4 days'),
+  ('Анна Вигадана', 9, 'Геометрія', 'group', null, '@lead6_test', null, 'agreeing_terms', null, interval '5 days'),
+  ('Петро Вигаданий', 6, null, 'individual', null, '@lead7_test', null, 'active', null, interval '20 days'),
+  ('Юлія Вигадана', 10, null, 'group', '+380 00 000 00 04', null, null, 'rejected', 'Обрали іншу школу.', interval '15 days'),
+  ('Максим Вигаданий', 8, 'Олімпіада', 'individual', null, '@lead9_test', null, 'paused', 'Повернуться після канікул.', interval '10 days')
+) lead (name, grade, goal, format, phone, telegram, comment, status, admin_comment, ago);
+
 drop table person;

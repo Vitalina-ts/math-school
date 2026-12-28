@@ -25,7 +25,7 @@ export const cabinets: Cabinet[] = [
     name: 'Адміністратор',
     menu: 'side',
     sections: [
-      { path: 'requests', label: 'Заявки' },
+      { path: 'leads', label: 'Заявки' },
       { path: 'students', label: 'Учні' },
       { path: 'teachers', label: 'Викладачі' },
       { path: 'groups', label: 'Групи' },
