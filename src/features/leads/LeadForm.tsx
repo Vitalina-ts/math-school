@@ -17,7 +17,7 @@ import { home } from '../../content/home'
 import { supabase } from '../../lib/supabase'
 import { FormMessage } from '../auth/FormMessage'
 import { sendLead, type LeadForm as LeadData } from './sendLead'
-import { getTurnstileToken, loadTurnstile } from './turnstile'
+import { ConnectionError, getTurnstileToken, loadTurnstile } from './turnstile'
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
 const texts = home.signUp
@@ -119,6 +119,11 @@ export function LeadForm() {
     }
 
     setErrors({})
+    if (!navigator.onLine) {
+      setFormError(texts.errors.failed)
+      return
+    }
+
     setSending(true)
     busy.current = true
     try {
@@ -127,8 +132,12 @@ export function LeadForm() {
       if (result.status === 'sent') setSent(true)
       else if (result.status === 'invalid') showErrors(form, result.errors)
       else setFormError(texts.errors[result.status])
-    } catch {
-      setFormError(texts.errors.human)
+    } catch (error) {
+      setFormError(
+        error instanceof ConnectionError
+          ? texts.errors.failed
+          : texts.errors.human,
+      )
     } finally {
       busy.current = false
       setSending(false)
