@@ -15,13 +15,14 @@ import { RequireRole } from './features/auth/RequireRole'
 import { CabinetLayout } from './features/cabinet/CabinetLayout'
 import { cabinets } from './features/cabinet/cabinets'
 import { SectionPage } from './features/cabinet/SectionPage'
-import { LazyTeacherCalendar } from './features/lessons/LazyTeacherCalendar'
+import { LazyCalendar } from './features/lessons/LazyCalendar'
 import { AboutPage } from './pages/AboutPage'
 import { AdminGroupsPage } from './pages/AdminGroupsPage'
 import { AdminLeadsPage } from './pages/AdminLeadsPage'
 import { AdminStudentPage } from './pages/AdminStudentPage'
 import { AdminStudentsPage } from './pages/AdminStudentsPage'
 import { AdminTeachersPage } from './pages/AdminTeachersPage'
+import { CabinetHomePage } from './pages/CabinetHomePage'
 import { ComponentsPage } from './pages/ComponentsPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
@@ -80,8 +81,12 @@ const router = createBrowserRouter(
               <Route path="teachers" element={<AdminTeachersPage />} />
             </>
           )}
-          {cabinet.role === 'teacher' && (
-            <Route path="calendar" element={<LazyTeacherCalendar />} />
+          <Route
+            path="calendar"
+            element={<LazyCalendar role={cabinet.role} />}
+          />
+          {cabinet.role !== 'admin' && (
+            <Route index element={<CabinetHomePage role={cabinet.role} />} />
           )}
           {cabinet.sections.map(({ path, label }) =>
             path ? (

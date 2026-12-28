@@ -4,6 +4,8 @@ import type { Lesson, LessonChanges } from './lessons'
 
 /** Поля форми. Усе — рядки, як у полях вводу. Час — київський. */
 export type LessonDraft = {
+  /** Змінює лише адміністратор. */
+  teacherId: string
   type: Lesson['type']
   studentId: string
   groupId: string
@@ -26,6 +28,7 @@ export type LessonErrors = Partial<Record<keyof LessonDraft, string>>
 export const trialMinutes = '30'
 
 export const newDraft = (date = '', time = ''): LessonDraft => ({
+  teacherId: '',
   type: 'individual',
   studentId: '',
   groupId: '',
@@ -44,6 +47,7 @@ export const newDraft = (date = '', time = ''): LessonDraft => ({
 
 export const toDraft = (lesson: Lesson): LessonDraft => ({
   ...toKyivFields(lesson.starts_at),
+  teacherId: lesson.teacher_id,
   type: lesson.type,
   studentId: lesson.student_id ?? '',
   groupId: lesson.group_id ?? '',
@@ -87,7 +91,11 @@ export const membersBusy = (students: string[] = []) =>
 
 const limits = { topic: 200, preparation: 1000, note: 2000, url: 500 }
 
-export function checkDraft(draft: LessonDraft): {
+/** needsTeacher — форма адміністратора: без викладача урок не поставити. */
+export function checkDraft(
+  draft: LessonDraft,
+  needsTeacher = false,
+): {
   changes?: LessonChanges
   errors: LessonErrors
 } {
@@ -101,6 +109,9 @@ export function checkDraft(draft: LessonDraft): {
   }
 
   const isGroup = draft.type === 'group'
+  if (needsTeacher && !draft.teacherId) {
+    errors.teacherId = 'Виберіть викладача'
+  }
   if (isGroup && !draft.groupId) errors.groupId = 'Виберіть групу'
   if (!isGroup && !draft.studentId) errors.studentId = 'Виберіть учня'
   if (!draft.date) errors.date = 'Вкажіть дату'
@@ -126,6 +137,7 @@ export function checkDraft(draft: LessonDraft): {
   return {
     errors,
     changes: {
+      teacher_id: draft.teacherId || null,
       type: draft.type,
       student_id: isGroup ? null : draft.studentId,
       group_id: isGroup ? draft.groupId : null,

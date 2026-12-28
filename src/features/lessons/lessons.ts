@@ -15,6 +15,9 @@ export const lessonStatuses = {
 
 export type Lesson = {
   id: string
+  teacher_id: string
+  /** Імʼя викладача. Порожнє, якщо його не запитували. */
+  teacher: string | null
   /** Порожній у групового уроку. */
   student_id: string | null
   /** Порожній у решти уроків. */
@@ -50,17 +53,22 @@ export type LessonScope = {
   onlyOwn?: boolean
   /** Запитувати приватні нотатки. Для учня не вмикайте. */
   withNotes?: boolean
+  /**
+   * Імена викладачів: join — для адміністратора, mine — для учня. Чужих
+   * профілів учень не читає, імена йому віддає окрема функція бази.
+   */
+  teacherNames?: 'join' | 'mine'
 }
 
 export type Period = { start: string; end: string }
 
 type Row = Omit<
   Lesson,
-  'url' | 'name' | 'color' | 'note' | 'group_url' | 'group_active'
+  'url' | 'name' | 'color' | 'note' | 'teacher' | 'group_url' | 'group_active'
 > & {
   student: {
     color: string | null
-    person: { first_name: string; last_name: string } | null
+    person: Person | null
   } | null
   group: {
     name: string
@@ -69,51 +77,87 @@ type Row = Omit<
     is_active: boolean
   } | null
   note?: { body: string } | null
+  teacher?: Person | null
 }
 
-/** Уроки, які хоч частково потрапляють у період. null — не вдалося. */
-export async function fetchLessons(
-  { start, end }: Period,
-  { onlyOwn, withNotes }: LessonScope,
+type Person = { first_name: string; last_name: string }
+const fullName = (person: Person) => `${person.first_name} ${person.last_name}`
+
+const lessonRows = (client: NonNullable<typeof supabase>, columns: string) =>
+  client.from('lessons').select(columns)
+type LessonQuery = ReturnType<typeof lessonRows>
+
+/** Імена викладачів, чиї уроки бачить учень. null — не вдалося. */
+async function fetchMyTeachers() {
+  const answer = await supabase?.rpc('my_lesson_teachers')
+  if (!answer || answer.error) return null
+  const rows = answer.data as (Person & { id: string })[]
+  return new Map(rows.map((row) => [row.id, fullName(row)]))
+}
+
+async function selectLessons(
+  { onlyOwn, withNotes, teacherNames }: LessonScope,
+  narrow: (query: LessonQuery) => LessonQuery,
 ): Promise<Lesson[] | null> {
   if (!supabase) return null
   const columns = [
-    'id, student_id, group_id, type, status, starts_at, ends_at, topic, preparation, lesson_url, series_id',
+    'id, teacher_id, student_id, group_id, type, status, starts_at, ends_at, topic, preparation, lesson_url, series_id',
     'student:students(color, person:profiles!students_id_fkey(first_name, last_name))',
     'group:groups(name, color, lesson_url, is_active)',
     withNotes && 'note:lesson_notes(body)',
+    teacherNames === 'join' &&
+      'teacher:profiles!lessons_teacher_id_fkey(first_name, last_name)',
   ]
-  let query = supabase
-    .from('lessons')
-    .select(columns.filter(Boolean).join(', '))
-    .lt('starts_at', end)
-    .gt('ends_at', start)
-    .order('starts_at')
+  let query = narrow(
+    lessonRows(supabase, columns.filter(Boolean).join(', ')),
+  ).order('starts_at')
   if (onlyOwn) {
     const teacherId = await myId()
     if (!teacherId) return null
     query = query.eq('teacher_id', teacherId)
   }
-  const { data, error } = await query
-  if (error) return null
+  const [{ data, error }, teachers] = await Promise.all([
+    query,
+    teacherNames === 'mine' ? fetchMyTeachers() : undefined,
+  ])
+  if (error || teachers === null) return null
   return (data as unknown as Row[]).map(
-    ({ student, group, note, ...lesson }) => ({
+    ({ student, group, note, teacher, ...lesson }) => ({
       ...lesson,
+      teacher: teacher
+        ? fullName(teacher)
+        : (teachers?.get(lesson.teacher_id) ?? null),
       group_url: group?.lesson_url ?? null,
       group_active: group?.is_active ?? null,
       url: lesson.lesson_url ?? group?.lesson_url ?? null,
       name:
-        group?.name ??
-        (student?.person
-          ? `${student.person.first_name} ${student.person.last_name}`
-          : 'Учень'),
+        group?.name ?? (student?.person ? fullName(student.person) : 'Учень'),
       color: (group ?? student)?.color ?? null,
       note: note?.body ?? null,
     }),
   )
 }
 
+/** Уроки, які хоч частково потрапляють у період. null — не вдалося. */
+export const fetchLessons = ({ start, end }: Period, scope: LessonScope) =>
+  selectLessons(scope, (query) =>
+    query.lt('starts_at', end).gt('ends_at', start),
+  )
+
+/**
+ * Урок, який іде зараз або буде найближчим. Скасованих, проведених і
+ * пропущених не рахуємо. undefined — уроків немає, null — не вдалося.
+ */
+export async function fetchNextLesson(scope: LessonScope, now = new Date()) {
+  const lessons = await selectLessons(scope, (query) =>
+    query.eq('status', 'planned').gt('ends_at', now.toISOString()).limit(1),
+  )
+  return lessons && lessons[0]
+}
+
 export type LessonChanges = {
+  /** Діє лише для адміністратора: викладач завжди ставить урок собі. */
+  teacher_id: string | null
   type: Lesson['type']
   /** Рівно одне з двох: учень або група. */
   student_id: string | null
@@ -157,6 +201,7 @@ export async function saveLesson(
     p_preparation: changes.preparation,
     p_note: changes.note,
     p_group_id: changes.group_id,
+    p_teacher_id: changes.teacher_id,
   })
   return error || !data ? { result: 'failed' } : data
 }
@@ -171,7 +216,14 @@ export type BusyDate = {
 
 export type SeriesResult = {
   result:
-    'saved' | 'busy' | 'missing' | 'student' | 'group' | 'extended' | 'failed'
+    | 'saved'
+    | 'busy'
+    | 'missing'
+    | 'student'
+    | 'group'
+    | 'teacher'
+    | 'extended'
+    | 'failed'
   busy: BusyDate[]
 }
 
@@ -191,6 +243,7 @@ export const createSeries = (weeks: number, changes: LessonChanges) =>
     p_weeks: weeks,
     p_student_id: changes.student_id,
     p_group_id: changes.group_id,
+    p_teacher_id: changes.teacher_id,
     p_starts_at: changes.starts_at,
     p_ends_at: changes.ends_at,
     p_lesson_url: changes.lesson_url,
@@ -206,6 +259,7 @@ export const updateSeries = (id: string, changes: LessonChanges) =>
     p_starts_at: changes.starts_at,
     p_ends_at: changes.ends_at,
     p_cancel: changes.status === 'cancelled',
+    p_teacher_id: changes.teacher_id,
     p_lesson_url: changes.lesson_url,
     p_topic: changes.topic,
     p_preparation: changes.preparation,
@@ -244,9 +298,14 @@ async function myId() {
 
 export type OwnStudent = { id: string; name: string }
 
-/** Активні індивідуальні учні викладача. null — не вдалося завантажити. */
-export async function fetchOwnStudents(): Promise<OwnStudent[] | null> {
-  const teacherId = await myId()
+/**
+ * Активні індивідуальні учні викладача: свої або, для адміністратора,
+ * вибраного. null — не вдалося завантажити.
+ */
+export async function fetchOwnStudents(
+  ofTeacher?: string,
+): Promise<OwnStudent[] | null> {
+  const teacherId = ofTeacher ?? (await myId())
   if (!supabase || !teacherId) return null
   const { data, error } = await supabase
     .from('students')
@@ -272,8 +331,10 @@ export async function fetchOwnStudents(): Promise<OwnStudent[] | null> {
 export type OwnGroup = { id: string; name: string; lesson_url: string | null }
 
 /** Активні групи викладача. null — не вдалося завантажити. */
-export async function fetchOwnGroups(): Promise<OwnGroup[] | null> {
-  const teacherId = await myId()
+export async function fetchOwnGroups(
+  ofTeacher?: string,
+): Promise<OwnGroup[] | null> {
+  const teacherId = ofTeacher ?? (await myId())
   if (!supabase || !teacherId) return null
   const { data, error } = await supabase
     .from('groups')
@@ -288,8 +349,11 @@ export async function fetchOwnGroups(): Promise<OwnGroup[] | null> {
  * Посилання з останнього уроку цього учня. Лише зі своїх уроків: у
  * попереднього викладача була власна кімната. '' — посилань ще не було.
  */
-export async function fetchLastUrl(studentId: string): Promise<string | null> {
-  const teacherId = await myId()
+export async function fetchLastUrl(
+  studentId: string,
+  ofTeacher?: string,
+): Promise<string | null> {
+  const teacherId = ofTeacher ?? (await myId())
   if (!supabase || !teacherId) return null
   const { data, error } = await supabase
     .from('lessons')

@@ -117,3 +117,19 @@ export function formatKyivFields(local: string) {
   const [date, time] = local.split('T')
   return `${plainDay.format(new Date(`${date}T00:00:00Z`))}, ${time}`
 }
+
+/** «сьогодні», «завтра» або «понеділок, 4 січня 2027 р.» за Києвом. */
+export function dayName(iso: string, now = new Date()) {
+  const { date } = toKyivFields(iso)
+  const today = toKyivFields(now).date
+  if (date === today) return 'сьогодні'
+  // Наступний день календаря, а не +24 години: доба буває 23 і 25 годин.
+  const next = new Date(`${today}T00:00:00Z`)
+  next.setUTCDate(next.getUTCDate() + 1)
+  if (date === next.toISOString().slice(0, 10)) return 'завтра'
+  return longDay.format(new Date(iso))
+}
+
+/** «16:00–17:00» за Києвом. */
+export const formatTimes = (startIso: string, endIso: string) =>
+  `${time.format(new Date(startIso))}–${time.format(new Date(endIso))}`

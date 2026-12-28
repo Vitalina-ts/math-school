@@ -10,10 +10,20 @@ const reasons: Record<Exclude<BusyDate['reason'], 'members'>, string> = {
   no_time: 'такого часу немає: переводять годинник',
 }
 
-type Props = { title: string; dates: BusyDate[] }
+type Props = {
+  title: string
+  dates: BusyDate[]
+  /** Адміністратор ставить урок не собі. */
+  forAdmin?: boolean
+}
 
 /** Список дат, через які серію не збережено. Отримує фокус, щоб його помітили. */
-export function BusyDates({ title, dates }: Props) {
+export function BusyDates({ title, dates, forAdmin }: Props) {
+  const text = ({ reason, students }: BusyDate) => {
+    if (reason === 'members') return membersBusy(students)
+    if (reason === 'teacher' && forAdmin) return 'у викладача вже є урок'
+    return reasons[reason]
+  }
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => ref.current?.focus(), [dates])
   return (
@@ -25,10 +35,9 @@ export function BusyDates({ title, dates }: Props) {
     >
       <p className="font-bold text-redt">{title}</p>
       <ul className="mt-2 list-disc space-y-1 pl-5">
-        {dates.map(({ at, reason, students }) => (
-          <li key={at}>
-            {formatKyivFields(at)} —{' '}
-            {reason === 'members' ? membersBusy(students) : reasons[reason]}
+        {dates.map((date) => (
+          <li key={date.at}>
+            {formatKyivFields(date.at)} — {text(date)}
           </li>
         ))}
       </ul>

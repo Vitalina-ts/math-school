@@ -3,6 +3,7 @@ import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import { formatPeriod } from '../../lib/dates'
+import { JoinLink } from './JoinLink'
 import { lessonStatuses, lessonTypes, type Lesson } from './lessons'
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -18,6 +19,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 type Props = {
   lesson: Lesson
+  title: string
   withNotes?: boolean
   /** Є — показуємо «Змінити». */
   onEdit?: () => void
@@ -28,6 +30,7 @@ type Props = {
 
 export function LessonDetails({
   lesson,
+  title,
   withNotes,
   onEdit,
   onExtend,
@@ -39,20 +42,9 @@ export function LessonDetails({
     <Modal
       open
       onClose={onClose}
-      title={lesson.name}
+      title={title}
       actions={
         <>
-          {lesson.url && !cancelled && (
-            <a
-              href={lesson.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center rounded-10 border-2 border-blue bg-blue px-4.5 py-2.5 text-label font-bold text-white hover:brightness-95"
-            >
-              Приєднатися
-              <span className="sr-only"> (відкриється нова вкладка)</span>
-            </a>
-          )}
           {onEdit && (
             <Button variant="outline" onClick={onEdit}>
               Змінити
@@ -79,6 +71,19 @@ export function LessonDetails({
           <Row label="Час (за Києвом)">
             {formatPeriod(lesson.starts_at, lesson.ends_at)}
           </Row>
+        </dl>
+        {/* Над рештою: на телефоні довгий текст не має ховати цю кнопку. */}
+        {!cancelled && (
+          <div className="mb-4">
+            {lesson.url ? (
+              <JoinLink url={lesson.url} />
+            ) : (
+              <p>Посилання на урок ще не додано.</p>
+            )}
+          </div>
+        )}
+        <dl>
+          {lesson.teacher && <Row label="Викладач">{lesson.teacher}</Row>}
           <Row label="Тема">{lesson.topic}</Row>
           <Row label="Що підготувати">{lesson.preparation}</Row>
         </dl>
@@ -89,9 +94,6 @@ export function LessonDetails({
               {lesson.note ?? 'Нотатки до цього уроку немає.'}
             </p>
           </div>
-        )}
-        {!lesson.url && !cancelled && (
-          <p className="mt-4">Посилання на урок ще не додано.</p>
         )}
       </div>
     </Modal>
