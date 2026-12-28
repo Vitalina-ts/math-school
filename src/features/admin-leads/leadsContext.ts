@@ -13,6 +13,8 @@ export type Lead = {
   consent_at: string
   status: LeadStatus
   admin_comment: string | null
+  /** Акаунт, створений із заявки. */
+  student_id: string | null
   created_at: string
 }
 

@@ -76,7 +76,7 @@ npm run db:reset
 
 ### Листи
 
-Локальна база не надсилає листів на справжню пошту. Лист для відновлення пароля відкривайте в тестовій скриньці: http://127.0.0.1:54324
+Локальна база не надсилає листів на справжню пошту. Листи для відновлення пароля й запрошення відкривайте в тестовій скриньці: http://127.0.0.1:54324
 
 Після зміни `supabase/config.jsonc` або листів у `supabase/templates` перезапустіть базу: `npm run db:stop`, потім `npm run db:reset`.
 
@@ -97,6 +97,9 @@ npm run db:reset
 1. URL Configuration: адреса сайту в Site URL і `https://адреса-сайту/new-password` у Redirect URLs.
 2. Email Templates → Reset Password: тема й текст із `supabase/templates/recovery.html`. Стандартний лист із цим сайтом не працює.
 3. Вимкніть самостійну реєстрацію: акаунти створює адміністратор.
+4. Email Templates → Invite user: тема «Запрошення до Math School» і текст із `supabase/templates/invite.html`. Посилання веде на адресу із Site URL.
+5. Підключіть власну пошту в SMTP Settings: стандартна пошта Supabase не надсилає листів стороннім людям.
+6. Опублікуйте функцію запрошень: `npx supabase functions deploy invite-user`. Окремих ключів вона не потребує.
 
 Фото на головній (`src/assets/images/lesson.webp`) — обрізаний знімок з [Unsplash](https://unsplash.com/photos/young-boy-studies-at-a-laptop-and-notebook-qPl8Qy8NPyY), ліцензія Unsplash License.
 

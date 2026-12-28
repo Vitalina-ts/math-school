@@ -13,6 +13,7 @@ import { Modal } from '../../components/ui/Modal'
 import { useToast } from '../../components/ui/Toast'
 import { formatDateTime } from '../../lib/dates'
 import { useUnsavedChanges } from '../../lib/unsavedChanges'
+import { StudentAccount } from '../accounts/StudentAccount'
 import { FormMessage } from '../auth/FormMessage'
 import { useLeads, type Lead } from './leadsContext'
 import { formatNames } from './leadText'
@@ -148,7 +149,7 @@ export function LeadDetails({ lead }: { lead: Lead }) {
             </option>
           ))}
         </Select>
-        {/* Картка 7: тут буде кнопка «Створити акаунт учня». */}
+        <StudentAccount lead={lead} />
         <form
           onSubmit={(event) => void saveComment(event)}
           className="space-y-3"
