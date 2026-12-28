@@ -17,13 +17,20 @@ import {
 type Props = {
   seriesId: string
   name: string
+  forAdmin?: boolean
   onClose: () => void
   /** Дата першого нового уроку. */
   onSaved: (date: string) => void
 }
 
 /** Додає тижні після останнього уроку серії. */
-export function ExtendSeries({ seriesId, name, onClose, onSaved }: Props) {
+export function ExtendSeries({
+  seriesId,
+  name,
+  forAdmin,
+  onClose,
+  onSaved,
+}: Props) {
   const showToast = useToast()
   // undefined — ще завантажується, null — не вдалося.
   const [last, setLast] = useState<SeriesEnd | null>()
@@ -73,6 +80,10 @@ export function ExtendSeries({ seriesId, name, onClose, onSaved }: Props) {
     else if (result === 'extended') {
       reload()
       setMessage('Серію вже продовжили. Перевірте нові дати.')
+    } else if (result === 'teacher') {
+      setMessage(
+        'Цього учня чи групу веде вже інший викладач. Спершу передайте йому останній урок серії.',
+      )
     } else if (result === 'missing') {
       setMessage('Цю серію вже не можна продовжити. Оновіть сторінку.')
     } else setMessage(`Не вдалося продовжити серію. ${connectionError}`)
@@ -118,6 +129,7 @@ export function ExtendSeries({ seriesId, name, onClose, onSaved }: Props) {
           <BusyDates
             title="Жодного уроку не додано. Ці дати не підходять:"
             dates={busy}
+            forAdmin={forAdmin}
           />
         )}
         {last && (

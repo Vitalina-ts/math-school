@@ -206,7 +206,7 @@ test('чужий учень, чужа роль і хибна кількість 
     await create(as)
     const [lesson] = await all(server)
     const last = (await all(server)).at(-1)
-    for (const who of ['otherTeacher', 'solo', 'admin']) {
+    for (const who of ['otherTeacher', 'solo']) {
       assert.equal((await update(as, lesson, {}, who)).result, 'missing', who)
       assert.equal((await extend(as, last, 2, who)).result, 'missing', who)
     }

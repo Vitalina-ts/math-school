@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type FormEvent,
-} from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import {
   Checkbox,
@@ -18,7 +11,7 @@ import { useToast } from '../../components/ui/Toast'
 import { useUnsavedChanges } from '../../lib/unsavedChanges'
 import { addKyivWeeks, formatStart, fromKyivFields } from '../../lib/dates'
 import { plural } from '../accounts/accountText'
-import { connectionError } from '../accounts/accounts'
+import { connectionError, type Teacher } from '../accounts/accounts'
 import { FormMessage } from '../auth/FormMessage'
 import { BusyDates } from './BusyDates'
 import {
@@ -50,6 +43,7 @@ import {
 
 /** Порядок полів на екрані: фокус переходить до першої помилки. */
 const fieldOrder: (keyof LessonDraft)[] = [
+  'teacherId',
   'type',
   'studentId',
   'groupId',
@@ -74,6 +68,14 @@ const problems: Partial<
   student: { studentId: 'Це не ваш учень. Виберіть іншого.' },
 }
 
+/** Адміністратор ставить урок не собі, тому й помилки інші. */
+const adminProblems: typeof problems = {
+  ...problems,
+  teacher_busy: { time: 'У викладача в цей час уже є урок. Виберіть інший.' },
+  student: { teacherId: 'Цей викладач зараз не веде цього учня.' },
+  group: { teacherId: 'Цей викладач зараз не веде цю групу або її закрито.' },
+}
+
 type SaveAnswer = {
   result: SaveResult | SeriesResult['result']
   busy?: BusyDate[]
@@ -84,12 +86,21 @@ type Props = {
   initial: LessonDraft
   /** Урок, який змінюємо. Немає — створюємо новий. */
   lesson?: Lesson
+  /** Є — форма адміністратора: викладача вибирають. */
+  teachers?: Teacher[]
   onClose: () => void
   onSaved: (date: string) => void
 }
 
 /** Показуйте лише відкритою: кожне відкриття починається з initial. */
-export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
+export function LessonForm({
+  initial,
+  lesson,
+  teachers,
+  onClose,
+  onSaved,
+}: Props) {
+  const forAdmin = teachers !== undefined
   const formId = useId()
   const showToast = useToast()
   const [draft, setDraft] = useState(initial)
@@ -114,17 +125,23 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
   const dirty = isChanged(initial, draft)
   const blocker = useUnsavedChanges(dirty)
 
-  const loadChoices = useCallback(
-    () =>
-      Promise.all([
-        fetchOwnStudents().then(setStudents),
-        fetchOwnGroups().then(setGroups),
-      ]),
-    [],
-  )
+  // Чиї учні й групи у списках. Порожньо — викладача ще не вибрано.
+  const owner = forAdmin ? draft.teacherId : undefined
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
-    void loadChoices()
-  }, [loadChoices])
+    if (owner === '') return
+    // Відповідь про попереднього викладача вже не потрібна.
+    let current = true
+    void fetchOwnStudents(owner).then((found) => {
+      if (current) setStudents(found)
+    })
+    void fetchOwnGroups(owner).then((found) => {
+      if (current) setGroups(found)
+    })
+    return () => {
+      current = false
+    }
+  }, [owner, attempt])
 
   const options = [...(students ?? [])]
   // Учень уроку міг стати неактивним або перейти в групу.
@@ -143,6 +160,12 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
       lesson_url: lesson.group_url,
     })
 
+  const teacherOptions = (teachers ?? []).filter(
+    ({ id, is_active }) => is_active || id === lesson?.teacher_id,
+  )
+  const transfers =
+    forAdmin && lesson !== undefined && draft.teacherId !== lesson.teacher_id
+
   const change = (change: Partial<LessonDraft>) => {
     setBusy([])
     setDraft((current) => ({ ...current, ...change }))
@@ -154,6 +177,9 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
       return next
     })
   }
+  const whose = forAdmin ? 'У викладача' : 'У вас'
+  const noGroups = `${whose} поки немає активних груп`
+  const noStudents = `${whose} поки немає активних індивідуальних учнів`
   const inSeries = Boolean(lesson?.series_id)
   const isGroup = draft.type === 'group'
   const firstStart = draft.weeks && fromKyivFields(draft.date, draft.time)
@@ -183,6 +209,21 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
     change(next)
   }
 
+  function changeTeacher(teacherId: string) {
+    setStudents(undefined)
+    setGroups(undefined)
+    // Урок передають разом з учнем, а в новому списки вже інші.
+    if (lesson) return change({ teacherId })
+    chosenStudent.current = ''
+    change({
+      teacherId,
+      studentId: '',
+      groupId: '',
+      groupUrl: '',
+      ...(touched.current.url ? {} : { url: '' }),
+    })
+  }
+
   function changeGroup(groupId: string) {
     const groupUrl = groups?.find(({ id }) => id === groupId)?.lesson_url ?? ''
     // Власне посилання уроку лишаємо, посилання групи міняємо разом із нею.
@@ -195,7 +236,7 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
     if (touched.current.url) return change({ studentId })
     change({ studentId, url: '' })
     if (!studentId) return
-    void fetchLastUrl(studentId).then((url) => {
+    void fetchLastUrl(studentId, owner).then((url) => {
       if (url && chosenStudent.current === studentId && !touched.current.url) {
         change({ url })
       }
@@ -245,7 +286,7 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
     const found =
       result === 'members_busy'
         ? { time: `У цей час ${membersBusy(busyStudents)}.` }
-        : problems[result]
+        : (forAdmin ? adminProblems : problems)[result]
     if (found) {
       showErrors(document.getElementById(formId) as HTMLFormElement, found)
     } else if (result === 'missing') {
@@ -263,11 +304,12 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
     if (saving) return
     setMessage(undefined)
     setBusy([])
-    const { changes, errors: found } = checkDraft(draft)
+    const { changes, errors: found } = checkDraft(draft, forAdmin)
     if (!changes) return showErrors(event.currentTarget, found)
     setErrors({})
     if (
       cancels(changes) ||
+      transfers ||
       (lesson && affectsSeries(lesson, draft)) ||
       isPast(lesson?.starts_at) ||
       isPast(changes.starts_at)
@@ -327,9 +369,11 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
             ? 'Скасувати урок?'
             : choosing
               ? 'Які уроки змінити?'
-              : lesson
-                ? 'Змінити минулий урок?'
-                : 'Додати урок у минулому?'
+              : transfers
+                ? 'Передати урок іншому викладачу?'
+                : lesson
+                  ? 'Змінити минулий урок?'
+                  : 'Додати урок у минулому?'
         }
         actions={
           <>
@@ -366,6 +410,13 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
               минулих, проведених і скасованих уроків.
               {!cancelling &&
                 ' Наступним передасться лише те, що ви змінили; приватна нотатка — ні.'}
+            </p>
+          )}
+          {transfers && (
+            <p>
+              Урок перейде до іншого викладача разом із приватними нотатками:
+              він їх побачить. Перевірте й посилання: у нового викладача воно
+              може бути своє.
             </p>
           )}
           {cancelling && (
@@ -419,7 +470,23 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
                 : 'Жодного уроку не додано. Ці дати не підходять:'
             }
             dates={busy}
+            forAdmin={forAdmin}
           />
+        )}
+        {forAdmin && (
+          <Select
+            label="Викладач"
+            required
+            {...field('teacherId')}
+            onChange={(event) => changeTeacher(event.target.value)}
+          >
+            <option value="">Виберіть викладача</option>
+            {teacherOptions.map(({ id, first_name, last_name }) => (
+              <option key={id} value={id}>
+                {first_name} {last_name}
+              </option>
+            ))}
+          </Select>
         )}
         <div className="grid gap-5 sm:grid-cols-2">
           <Select
@@ -446,14 +513,18 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
                 inSeries
                   ? 'У щотижневому уроці групу змінити не можна'
                   : groups?.length === 0
-                    ? 'У вас поки немає активних груп'
+                    ? noGroups
                     : undefined
               }
               {...field('groupId')}
               onChange={(event) => changeGroup(event.target.value)}
             >
               <option value="">
-                {groups === undefined ? 'Завантаження…' : 'Виберіть групу'}
+                {owner === ''
+                  ? 'Спершу виберіть викладача'
+                  : groups === undefined
+                    ? 'Завантаження…'
+                    : 'Виберіть групу'}
               </option>
               {groupOptions.map(({ id, name }) => (
                 <option key={id} value={id}>
@@ -470,14 +541,18 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
                 inSeries
                   ? 'У щотижневому уроці учня змінити не можна'
                   : students?.length === 0
-                    ? 'У вас поки немає активних індивідуальних учнів'
+                    ? noStudents
                     : undefined
               }
               {...field('studentId')}
               onChange={(event) => changeStudent(event.target.value)}
             >
               <option value="">
-                {students === undefined ? 'Завантаження…' : 'Виберіть учня'}
+                {owner === ''
+                  ? 'Спершу виберіть викладача'
+                  : students === undefined
+                    ? 'Завантаження…'
+                    : 'Виберіть учня'}
               </option>
               {options.map(({ id, name }) => (
                 <option key={id} value={id}>
@@ -498,7 +573,7 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
               onClick={() => {
                 setStudents(undefined)
                 setGroups(undefined)
-                void loadChoices()
+                setAttempt(attempt + 1)
               }}
             >
               Спробувати ще раз

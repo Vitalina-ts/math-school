@@ -16,6 +16,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { timeZone, toKyivFields } from '../../lib/dates'
 import { plural } from '../accounts/accountText'
+import type { Teacher } from '../accounts/accounts'
 import { ExtendSeries } from './ExtendSeries'
 import { lessonColors } from './lessonColors'
 import { newDraft, toDraft, type LessonDraft } from './lessonDraft'
@@ -52,10 +53,9 @@ const viewOptions = {
 const timeFormat = { hour: '2-digit', minute: '2-digit' } as const
 
 function LessonBlock({ event, timeText, view }: EventDisplayInfo) {
-  const { type, status } = event.extendedProps as Pick<
-    Lesson,
-    'type' | 'status'
-  >
+  const { line, status } = event.extendedProps as Pick<Lesson, 'status'> & {
+    line: string | null
+  }
   const cancelled = status === 'cancelled'
   const inWeek = view.type === 'timeGridWeek'
   const minutes = (Number(event.end) - Number(event.start)) / 60_000
@@ -74,13 +74,15 @@ function LessonBlock({ event, timeText, view }: EventDisplayInfo) {
         <span className="font-bold">{timeText}</span>{' '}
         <span className={`font-medium ${nameClass}`}>{event.title}</span>
       </span>
-      <span
-        className={
-          inWeek && minutes < 60 ? 'block truncate' : 'block wrap-anywhere'
-        }
-      >
-        {lessonTypes[type]}
-      </span>
+      {line && (
+        <span
+          className={
+            inWeek && minutes < 60 ? 'block truncate' : 'block wrap-anywhere'
+          }
+        >
+          {line}
+        </span>
+      )}
       {cancelled && <span className="sr-only">Скасовано</span>}
     </span>
   )
@@ -89,13 +91,32 @@ function LessonBlock({ event, timeText, view }: EventDisplayInfo) {
 type Props = LessonScope & {
   /** Чи можна додавати й змінювати уроки. База перевіряє це ще й сама. */
   canEdit?: boolean
+  /**
+   * Що на прямокутнику, крім часу: type — з ким і тип, teacher — з ким і
+   * викладач, topic — лише тема, для учня.
+   */
+  show?: 'type' | 'teacher' | 'topic'
+  /** Фільтр. Немає — показуємо все. Передавайте сталу функцію. */
+  matches?: (lesson: Lesson) => boolean
+  /** Для адміністратора: у формі зʼявиться вибір викладача. */
+  teachers?: Teacher[]
+  /** Кого підставити в новий урок. */
+  teacherId?: string
 }
+
+const titleOf = (lesson: Lesson, show: Props['show']) =>
+  show === 'topic' ? (lesson.topic ?? lessonTypes[lesson.type]) : lesson.name
 
 /** Календар уроків для всіх ролей. Час завжди за Києвом. */
 export function LessonCalendar({
   onlyOwn = false,
   withNotes = false,
   canEdit = false,
+  teacherNames,
+  show = 'type',
+  matches,
+  teachers,
+  teacherId = '',
 }: Props) {
   const controller = useCalendarController()
   const [initialView] = useState<View>(() =>
@@ -124,19 +145,25 @@ export function LessonCalendar({
   useEffect(() => {
     if (!start || !end) return
     let current = true
-    void fetchLessons({ start, end }, { onlyOwn, withNotes }).then(
-      (lessons) => {
-        if (current) setLoaded({ key, lessons })
-      },
-    )
+    void fetchLessons(
+      { start, end },
+      { onlyOwn, withNotes, teacherNames },
+    ).then((lessons) => {
+      if (current) setLoaded({ key, lessons })
+    })
     return () => {
       current = false
     }
-  }, [key, start, end, onlyOwn, withNotes])
+  }, [key, start, end, onlyOwn, withNotes, teacherNames])
 
   const loading = loaded?.key !== key
-  const lessons = loading ? undefined : loaded.lessons
-  const known = loaded?.lessons
+  const all = loaded?.lessons
+  const known = useMemo(
+    () => (matches ? all?.filter(matches) : all),
+    [all, matches],
+  )
+  // undefined — завантажуються, null — не вдалося.
+  const lessons = loading ? undefined : all && known
   const events = useMemo(
     () =>
       (known ?? []).map((lesson) => {
@@ -146,15 +173,23 @@ export function LessonCalendar({
         )
         return {
           id: lesson.id,
-          title: lesson.name,
+          title: titleOf(lesson, show),
           start: lesson.starts_at,
           end: lesson.ends_at,
           color: background,
           contrastColor: text,
-          extendedProps: { type: lesson.type, status: lesson.status },
+          extendedProps: {
+            line:
+              show === 'type'
+                ? lessonTypes[lesson.type]
+                : show === 'teacher'
+                  ? lesson.teacher
+                  : null,
+            status: lesson.status,
+          },
         }
       }),
-    [known],
+    [known, show],
   )
   const hours = useMemo(() => visibleHours(known ?? []), [known])
   const opened = known?.find(({ id }) => id === openId)
@@ -169,8 +204,11 @@ export function LessonCalendar({
 
   let summary = 'Завантаження…'
   if (lessons === null) summary = ''
-  else if (lessons?.length === 0) summary = 'У цьому періоді уроків немає.'
-  else if (lessons) {
+  else if (lessons?.length === 0) {
+    summary = all?.length
+      ? 'За цими фільтрами уроків у цьому періоді немає.'
+      : 'У цьому періоді уроків немає.'
+  } else if (lessons) {
     summary = plural(lessons.length, 'урок', 'уроки', 'уроків')
   }
 
@@ -198,7 +236,12 @@ export function LessonCalendar({
           {canEdit && (
             <Button
               onClick={() =>
-                setForm({ draft: newDraft(toKyivFields(new Date()).date) })
+                setForm({
+                  draft: {
+                    ...newDraft(toKyivFields(new Date()).date),
+                    teacherId,
+                  },
+                })
               }
             >
               Додати урок
@@ -270,7 +313,9 @@ export function LessonCalendar({
                     const fields = toKyivFields(date)
                     // У «Місяці» натискають на день, а не на годину.
                     const time = allDay ? '' : fields.time
-                    setForm({ draft: newDraft(fields.date, time) })
+                    setForm({
+                      draft: { ...newDraft(fields.date, time), teacherId },
+                    })
                   }
                 : undefined
             }
@@ -289,6 +334,7 @@ export function LessonCalendar({
         <LessonForm
           initial={form.draft}
           lesson={form.lesson}
+          teachers={teachers}
           onClose={() => setForm(undefined)}
           onSaved={showSaved}
         />
@@ -297,6 +343,7 @@ export function LessonCalendar({
         <ExtendSeries
           seriesId={extending.series_id}
           name={extending.name}
+          forAdmin={teachers !== undefined}
           onClose={() => setExtending(undefined)}
           onSaved={showSaved}
         />
@@ -304,9 +351,11 @@ export function LessonCalendar({
       {opened && (
         <LessonDetails
           lesson={opened}
+          title={titleOf(opened, show)}
           withNotes={withNotes}
           onEdit={
-            canEdit && opened.group_active !== false
+            // Урок закритої групи може виправити лише адміністратор.
+            canEdit && (teachers || opened.group_active !== false)
               ? () => {
                   setOpenId(undefined)
                   setForm({ draft: toDraft(opened), lesson: opened })
