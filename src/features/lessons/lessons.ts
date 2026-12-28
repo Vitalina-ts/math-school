@@ -17,8 +17,16 @@ export type Lesson = {
   id: string
   /** Порожній у групового уроку. */
   student_id: string | null
+  /** Порожній у решти уроків. */
+  group_id: string | null
+  /** Посилання групи: діє, доки в уроку немає власного. */
+  group_url: string | null
+  /** Закриту групу змінювати не можна. */
+  group_active: boolean | null
   /** Власне посилання уроку, без посилання групи. */
   lesson_url: string | null
+  /** Спільний для уроків, які повторюються щотижня. */
+  series_id: string | null
   type: keyof typeof lessonTypes
   status: keyof typeof lessonStatuses
   starts_at: string
@@ -46,7 +54,10 @@ export type LessonScope = {
 
 export type Period = { start: string; end: string }
 
-type Row = Omit<Lesson, 'url' | 'name' | 'color' | 'note'> & {
+type Row = Omit<
+  Lesson,
+  'url' | 'name' | 'color' | 'note' | 'group_url' | 'group_active'
+> & {
   student: {
     color: string | null
     person: { first_name: string; last_name: string } | null
@@ -55,6 +66,7 @@ type Row = Omit<Lesson, 'url' | 'name' | 'color' | 'note'> & {
     name: string
     color: string | null
     lesson_url: string | null
+    is_active: boolean
   } | null
   note?: { body: string } | null
 }
@@ -66,9 +78,9 @@ export async function fetchLessons(
 ): Promise<Lesson[] | null> {
   if (!supabase) return null
   const columns = [
-    'id, student_id, type, status, starts_at, ends_at, topic, preparation, lesson_url',
+    'id, student_id, group_id, type, status, starts_at, ends_at, topic, preparation, lesson_url, series_id',
     'student:students(color, person:profiles!students_id_fkey(first_name, last_name))',
-    'group:groups(name, color, lesson_url)',
+    'group:groups(name, color, lesson_url, is_active)',
     withNotes && 'note:lesson_notes(body)',
   ]
   let query = supabase
@@ -87,6 +99,8 @@ export async function fetchLessons(
   return (data as unknown as Row[]).map(
     ({ student, group, note, ...lesson }) => ({
       ...lesson,
+      group_url: group?.lesson_url ?? null,
+      group_active: group?.is_active ?? null,
       url: lesson.lesson_url ?? group?.lesson_url ?? null,
       name:
         group?.name ??
@@ -100,8 +114,10 @@ export async function fetchLessons(
 }
 
 export type LessonChanges = {
-  type: 'individual' | 'trial'
-  student_id: string
+  type: Lesson['type']
+  /** Рівно одне з двох: учень або група. */
+  student_id: string | null
+  group_id: string | null
   starts_at: string
   ends_at: string
   status: Lesson['status']
@@ -115,17 +131,20 @@ export type SaveResult =
   | 'saved'
   | 'missing'
   | 'student'
+  | 'group'
   | 'teacher_busy'
   | 'student_busy'
+  | 'group_busy'
+  | 'members_busy'
   | 'trial'
   | 'failed'
 
-/** Новий урок, якщо id немає. Чий це урок і учень, перевіряє база. */
+/** Новий урок, якщо id немає. Чий це урок, учень і група, перевіряє база. */
 export async function saveLesson(
   id: string | undefined,
   changes: LessonChanges,
-): Promise<SaveResult> {
-  if (!supabase) return 'failed'
+): Promise<{ result: SaveResult; students?: string[] }> {
+  if (!supabase) return { result: 'failed' }
   const { data, error } = await supabase.rpc('save_lesson', {
     p_id: id ?? null,
     p_type: changes.type,
@@ -137,8 +156,85 @@ export async function saveLesson(
     p_topic: changes.topic,
     p_preparation: changes.preparation,
     p_note: changes.note,
+    p_group_id: changes.group_id,
   })
-  return error || !data ? 'failed' : data
+  return error || !data ? { result: 'failed' } : data
+}
+
+/** Дата, через яку серію не збережено. at — київський час: «2027-01-04T16:00». */
+export type BusyDate = {
+  at: string
+  reason: 'teacher' | 'student' | 'group' | 'members' | 'no_time'
+  /** Для members — хто зайнятий: лише учні цього викладача. */
+  students?: string[]
+}
+
+export type SeriesResult = {
+  result:
+    'saved' | 'busy' | 'missing' | 'student' | 'group' | 'extended' | 'failed'
+  busy: BusyDate[]
+}
+
+async function callSeries(
+  name: string,
+  params: Record<string, unknown>,
+): Promise<SeriesResult> {
+  if (!supabase) return { result: 'failed', busy: [] }
+  const { data, error } = await supabase.rpc(name, params)
+  if (error || !data) return { result: 'failed', busy: [] }
+  return { busy: [], ...(data as Omit<SeriesResult, 'busy'>) }
+}
+
+/** Уся серія або жодного уроку. Дати наступних тижнів рахує база. */
+export const createSeries = (weeks: number, changes: LessonChanges) =>
+  callSeries('create_lesson_series', {
+    p_weeks: weeks,
+    p_student_id: changes.student_id,
+    p_group_id: changes.group_id,
+    p_starts_at: changes.starts_at,
+    p_ends_at: changes.ends_at,
+    p_lesson_url: changes.lesson_url,
+    p_topic: changes.topic,
+    p_preparation: changes.preparation,
+    p_note: changes.note,
+  })
+
+/** «Цей і наступні»: наступним передається лише те, що змінили. */
+export const updateSeries = (id: string, changes: LessonChanges) =>
+  callSeries('update_lesson_series', {
+    p_id: id,
+    p_starts_at: changes.starts_at,
+    p_ends_at: changes.ends_at,
+    p_cancel: changes.status === 'cancelled',
+    p_lesson_url: changes.lesson_url,
+    p_topic: changes.topic,
+    p_preparation: changes.preparation,
+    p_note: changes.note,
+  })
+
+/** lastId — останній урок, який бачить викладач: захист від дублікатів. */
+export const extendSeries = (seriesId: string, lastId: string, weeks: number) =>
+  callSeries('extend_lesson_series', {
+    p_series_id: seriesId,
+    p_last_id: lastId,
+    p_weeks: weeks,
+  })
+
+export type SeriesEnd = { id: string; starts_at: string }
+
+/** Останній урок серії. null — не вдалося завантажити. */
+export async function fetchLastInSeries(
+  seriesId: string,
+): Promise<SeriesEnd | null> {
+  if (!supabase) return null
+  const { data, error } = await supabase
+    .from('lessons')
+    .select('id, starts_at')
+    .eq('series_id', seriesId)
+    .order('starts_at', { ascending: false })
+    .order('id')
+    .limit(1)
+  return error ? null : ((data[0] as SeriesEnd | undefined) ?? null)
 }
 
 async function myId() {
@@ -171,6 +267,21 @@ export async function fetchOwnStudents(): Promise<OwnStudent[] | null> {
       name: `${person.first_name} ${person.last_name}`,
     }))
     .sort((a, b) => a.name.localeCompare(b.name, 'uk'))
+}
+
+export type OwnGroup = { id: string; name: string; lesson_url: string | null }
+
+/** Активні групи викладача. null — не вдалося завантажити. */
+export async function fetchOwnGroups(): Promise<OwnGroup[] | null> {
+  const teacherId = await myId()
+  if (!supabase || !teacherId) return null
+  const { data, error } = await supabase
+    .from('groups')
+    .select('id, name, lesson_url')
+    .eq('teacher_id', teacherId)
+    .eq('is_active', true)
+    .order('name')
+  return error ? null : data
 }
 
 /**

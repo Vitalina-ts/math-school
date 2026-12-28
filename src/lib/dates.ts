@@ -86,3 +86,34 @@ export function fromKyivFields(date: string, time: string) {
   }
   return null
 }
+
+/**
+ * Той самий київський час через кілька тижнів. Додаємо дні календаря, а не
+ * 7 × 24 години: інакше після переведення годинника урок зсунувся б.
+ */
+export function addKyivWeeks(iso: string, weeks: number) {
+  const { date, time } = toKyivFields(iso)
+  const next = new Date(`${date}T00:00:00Z`)
+  next.setUTCDate(next.getUTCDate() + 7 * weeks)
+  return fromKyivFields(next.toISOString().slice(0, 10), time)
+}
+
+/** «понеділок, 4 січня 2027 р., 16:00» за Києвом. */
+export function formatStart(moment: string | Date) {
+  const date = new Date(moment)
+  return `${longDay.format(date)}, ${time.format(date)}`
+}
+
+const plainDay = new Intl.DateTimeFormat('uk-UA', {
+  timeZone: 'UTC',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+})
+
+/** Те саме для «2027-03-28T03:30»: такого моменту може й не бути. */
+export function formatKyivFields(local: string) {
+  const [date, time] = local.split('T')
+  return `${plainDay.format(new Date(`${date}T00:00:00Z`))}, ${time}`
+}

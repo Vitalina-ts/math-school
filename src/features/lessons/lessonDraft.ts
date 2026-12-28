@@ -4,8 +4,11 @@ import type { Lesson, LessonChanges } from './lessons'
 
 /** Поля форми. Усе — рядки, як у полях вводу. Час — київський. */
 export type LessonDraft = {
-  type: 'individual' | 'trial'
+  type: Lesson['type']
   studentId: string
+  groupId: string
+  /** Посилання вибраної групи. */
+  groupUrl: string
   date: string
   time: string
   minutes: string
@@ -14,6 +17,8 @@ export type LessonDraft = {
   topic: string
   preparation: string
   note: string
+  /** Скільки тижнів повторювати. '' — не повторювати. */
+  weeks: string
 }
 
 export type LessonErrors = Partial<Record<keyof LessonDraft, string>>
@@ -23,6 +28,8 @@ export const trialMinutes = '30'
 export const newDraft = (date = '', time = ''): LessonDraft => ({
   type: 'individual',
   studentId: '',
+  groupId: '',
+  groupUrl: '',
   date,
   time,
   // [текст від школи]: скільки триває звичайний урок, ще не вирішено.
@@ -32,26 +39,51 @@ export const newDraft = (date = '', time = ''): LessonDraft => ({
   topic: '',
   preparation: '',
   note: '',
+  weeks: '',
 })
 
 export const toDraft = (lesson: Lesson): LessonDraft => ({
   ...toKyivFields(lesson.starts_at),
-  type: lesson.type === 'trial' ? 'trial' : 'individual',
+  type: lesson.type,
   studentId: lesson.student_id ?? '',
+  groupId: lesson.group_id ?? '',
+  groupUrl: lesson.group_url ?? '',
   minutes: String(
     (Date.parse(lesson.ends_at) - Date.parse(lesson.starts_at)) / 60_000,
   ),
   status: lesson.status,
-  url: lesson.lesson_url ?? '',
+  url: lesson.lesson_url ?? lesson.group_url ?? '',
   topic: lesson.topic ?? '',
   preparation: lesson.preparation ?? '',
   note: lesson.note ?? '',
+  weeks: '',
 })
 
 export const isChanged = (before: LessonDraft, after: LessonDraft) =>
   (Object.keys(before) as (keyof LessonDraft)[]).some(
     (field) => before[field] !== after[field],
   )
+
+/**
+ * Чи питати «Лише цей урок» чи «Цей і наступні». Нотатка в кожного уроку своя,
+ * а проведений, пропущений, скасований чи минулий урок змінюють окремо.
+ */
+export const affectsSeries = (
+  lesson: Lesson,
+  draft: LessonDraft,
+  now = Date.now(),
+) =>
+  lesson.series_id !== null &&
+  lesson.status === 'planned' &&
+  Date.parse(lesson.starts_at) > now &&
+  (draft.status === 'planned' || draft.status === 'cancelled') &&
+  isChanged(toDraft(lesson), { ...draft, note: lesson.note ?? '' })
+
+/** Хто з групи зайнятий. Без подробиць: який у них урок, викладач не бачить. */
+export const membersBusy = (students: string[] = []) =>
+  students.length > 0
+    ? `уже мають урок: ${students.join(', ')}`
+    : 'хтось із групи вже має урок'
 
 const limits = { topic: 200, preparation: 1000, note: 2000, url: 500 }
 
@@ -68,7 +100,9 @@ export function checkDraft(draft: LessonDraft): {
     url: draft.url.trim(),
   }
 
-  if (!draft.studentId) errors.studentId = 'Виберіть учня'
+  const isGroup = draft.type === 'group'
+  if (isGroup && !draft.groupId) errors.groupId = 'Виберіть групу'
+  if (!isGroup && !draft.studentId) errors.studentId = 'Виберіть учня'
   if (!draft.date) errors.date = 'Вкажіть дату'
   if (!draft.time) errors.time = 'Вкажіть час початку'
   const start =
@@ -93,11 +127,14 @@ export function checkDraft(draft: LessonDraft): {
     errors,
     changes: {
       type: draft.type,
-      student_id: draft.studentId,
+      student_id: isGroup ? null : draft.studentId,
+      group_id: isGroup ? draft.groupId : null,
       starts_at: start.toISOString(),
       ends_at: new Date(start.getTime() + minutes * 60_000).toISOString(),
       status: draft.status,
-      lesson_url: text.url || null,
+      // Посилання групи не копіюємо: коли його змінять, зміниться й в уроку.
+      lesson_url:
+        isGroup && text.url === draft.groupUrl ? null : text.url || null,
       topic: text.topic || null,
       preparation: text.preparation || null,
       note: text.note || null,
