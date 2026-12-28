@@ -1,6 +1,8 @@
 import { URL } from 'node:url'
 import { readdir, readFile } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
+import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist'
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 
 const migrations = new URL('../../supabase/migrations/', import.meta.url)
 
@@ -12,8 +14,21 @@ const supabaseStub = `
   create role anon nologin;
   create role authenticated nologin;
   create role service_role nologin bypassrls;
+  create schema extensions;
+  create extension pgcrypto with schema extensions;
   create schema auth;
-  create table auth.users (id uuid primary key, email text);
+  create table auth.users (
+    id uuid primary key, email text, instance_id uuid, aud text, role text,
+    encrypted_password text, email_confirmed_at timestamptz,
+    raw_app_meta_data jsonb, raw_user_meta_data jsonb,
+    created_at timestamptz, updated_at timestamptz, confirmation_token text,
+    recovery_token text, email_change_token_new text, email_change text
+  );
+  create table auth.identities (
+    user_id uuid references auth.users (id) on delete cascade, provider text,
+    provider_id text, identity_data jsonb, last_sign_in_at timestamptz,
+    created_at timestamptz, updated_at timestamptz
+  );
   create function auth.uid() returns uuid language sql stable as $$
     select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid
   $$;
@@ -51,9 +66,12 @@ export const id = {
   otherWork: uuid(62),
   hannaWork: uuid(63),
   hlibWork: uuid(64),
-  soloNote: uuid(71),
-  otherNote: uuid(72),
-  adminNote: uuid(73),
+  hannaAttempt: uuid(71), // здано, ще не перевірено
+  hlibAttempt: uuid(72), // оцінено
+  otherAttempt: uuid(73), // повернуто
+  soloNote: uuid(81),
+  otherNote: uuid(82),
+  adminNote: uuid(83),
 }
 
 const people = [
@@ -78,7 +96,7 @@ const seed = `
           values ('${id[name]}', '${role}', '${name}', 'Тест', ${active});`,
     )
     .join('')}
-  insert into students (id, grade, contact, format, teacher_id) values
+  insert into students (id, grade, telegram, format, teacher_id) values
     ('${id.solo}', 9, '@solo', 'individual', '${id.teacher}'),
     ('${id.otherSolo}', 9, '@other', 'individual', '${id.otherTeacher}'),
     ('${id.hanna}', 10, '@hanna', 'group', null),
@@ -91,36 +109,58 @@ const seed = `
   insert into group_members (group_id, student_id, joined_at) values
     ('${id.group}', '${id.hanna}', now() - interval '10 days'),
     ('${id.group}', '${id.hlib}', now() - interval '10 days');
-  insert into leads (id, name, contact, consent) values ('${id.lead}', 'Заявник', '@lead', true);
-  insert into lessons (id, type, teacher_id, student_id, group_id, starts_at) values
-    ('${id.soloLesson}', 'individual', '${id.teacher}', '${id.solo}', null, now() + interval '1 day'),
-    ('${id.otherLesson}', 'individual', '${id.otherTeacher}', '${id.otherSolo}', null, now() + interval '1 day'),
-    ('${id.groupLesson}', 'group', '${id.teacher}', null, '${id.group}', now() + interval '1 day'),
-    ('${id.oldGroupLesson}', 'group', '${id.teacher}', null, '${id.group}', now() - interval '30 days');
+  insert into leads (id, name, telegram, consent_at) values ('${id.lead}', 'Заявник', '@lead', now());
+  insert into lessons (id, type, teacher_id, student_id, group_id, starts_at, ends_at)
+    select l.id::uuid, l.type::lesson_type, l.teacher::uuid, l.student::uuid, l.grp::uuid,
+      now() + l.shift::interval, now() + l.shift::interval + interval '1 hour'
+    from (values
+      ('${id.soloLesson}', 'individual', '${id.teacher}', '${id.solo}', null, '1 day'),
+      ('${id.otherLesson}', 'individual', '${id.otherTeacher}', '${id.otherSolo}', null, '1 day'),
+      ('${id.groupLesson}', 'group', '${id.teacher}', null, '${id.group}', '2 days'),
+      ('${id.oldGroupLesson}', 'group', '${id.teacher}', null, '${id.group}', '-30 days')
+    ) l (id, type, teacher, student, grp, shift);
+  insert into lesson_notes (lesson_id, author_id, body) values
+    ('${id.soloLesson}', '${id.teacher}', 'Нотатка до уроку'),
+    ('${id.otherLesson}', '${id.otherTeacher}', 'Нотатка іншого'),
+    ('${id.groupLesson}', '${id.teacher}', 'Нотатка про групу');
   insert into assignments (id, teacher_id, group_id, title) values
     ('${id.soloTask}', '${id.teacher}', null, 'Дроби'),
     ('${id.otherTask}', '${id.otherTeacher}', null, 'Відсотки'),
     ('${id.groupTask}', '${id.teacher}', '${id.group}', 'Похідна');
-  insert into submissions (id, assignment_id, student_id, status, grade) values
-    ('${id.soloWork}', '${id.soloTask}', '${id.solo}', 'assigned', null),
-    ('${id.otherWork}', '${id.otherTask}', '${id.otherSolo}', 'assigned', null),
-    ('${id.hannaWork}', '${id.groupTask}', '${id.hanna}', 'submitted', null),
-    ('${id.hlibWork}', '${id.groupTask}', '${id.hlib}', 'reviewed', 55);
-  insert into submission_files (submission_id, path) values
-    ('${id.soloWork}', 'solo/1.jpg'), ('${id.otherWork}', 'other/1.jpg'),
-    ('${id.hannaWork}', 'hanna/1.jpg'), ('${id.hlibWork}', 'hlib/1.jpg');
-  insert into private_notes (id, student_id, author_id, body) values
+  insert into assignment_files (assignment_id, path, file_name) values
+    ('${id.soloTask}', 'a/solo', '1.pdf'), ('${id.otherTask}', 'a/other', '1.pdf'),
+    ('${id.groupTask}', 'a/group', '1.pdf');
+  insert into submissions (id, assignment_id, student_id, status) values
+    ('${id.soloWork}', '${id.soloTask}', '${id.solo}', 'assigned'),
+    ('${id.otherWork}', '${id.otherTask}', '${id.otherSolo}', 'returned'),
+    ('${id.hannaWork}', '${id.groupTask}', '${id.hanna}', 'submitted'),
+    ('${id.hlibWork}', '${id.groupTask}', '${id.hlib}', 'reviewed');
+  insert into submission_attempts
+    (id, submission_id, number, result, score, teacher_comment, reviewed_at) values
+    ('${id.hannaAttempt}', '${id.hannaWork}', 1, null, null, null, null),
+    ('${id.hlibAttempt}', '${id.hlibWork}', 1, 'reviewed', 55, null, now()),
+    ('${id.otherAttempt}', '${id.otherWork}', 1, 'returned', null, 'Перевір', now());
+  insert into submission_files (attempt_id, path, file_name, position) values
+    ('${id.hannaAttempt}', 's/hanna', '1.jpg', 1), ('${id.hlibAttempt}', 's/hlib', '1.jpg', 1),
+    ('${id.otherAttempt}', 's/other', '1.jpg', 1);
+  insert into student_notes (id, student_id, author_id, body) values
     ('${id.soloNote}', '${id.solo}', '${id.teacher}', 'Нотатка викладача'),
     ('${id.otherNote}', '${id.otherSolo}', '${id.otherTeacher}', 'Нотатка іншого'),
     ('${id.adminNote}', '${id.solo}', '${id.admin}', 'Нотатка адміністратора');
 `
 
-export async function createDatabase() {
-  const pg = await PGlite.create()
+/** Порожня база з усіма міграціями. */
+export async function createEmptyDatabase() {
+  const pg = await PGlite.create({ extensions: { btree_gist, pgcrypto } })
   await pg.exec(supabaseStub)
   for (const file of (await readdir(migrations)).sort()) {
     await pg.exec(await readFile(new URL(file, migrations), 'utf8'))
   }
+  return pg
+}
+
+export async function createDatabase() {
+  const pg = await createEmptyDatabase()
   await pg.exec(seed)
   return pg
 }
