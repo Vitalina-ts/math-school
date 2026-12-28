@@ -17,6 +17,7 @@ import { cabinets } from './features/cabinet/cabinets'
 import { SectionPage } from './features/cabinet/SectionPage'
 import { AboutPage } from './pages/AboutPage'
 import { AdminLeadsPage } from './pages/AdminLeadsPage'
+import { AdminTeachersPage } from './pages/AdminTeachersPage'
 import { ComponentsPage } from './pages/ComponentsPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
@@ -64,7 +65,10 @@ const router = createBrowserRouter(
           }
         >
           {cabinet.role === 'admin' && (
-            <Route path="leads/:leadId?" element={<AdminLeadsPage />} />
+            <>
+              <Route path="leads/:leadId?" element={<AdminLeadsPage />} />
+              <Route path="teachers" element={<AdminTeachersPage />} />
+            </>
           )}
           {cabinet.sections.map(({ path, label }) =>
             path ? (

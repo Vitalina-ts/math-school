@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="uk">
+  <body
+    style="
+      font-family: Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+      color: #161a3a;
+    "
+  >
+    <h1 style="font-size: 24px">Вас запрошено до Math School</h1>
+    <p>
+      Адміністратор школи створив для вас кабінет. Щоб увійти, придумайте свій
+      пароль:
+    </p>
+    <p>
+      <a
+        href="{{ .SiteURL }}/new-password#token_hash={{ .TokenHash }}&type=invite"
+        style="
+          display: inline-block;
+          padding: 14px 20px;
+          border-radius: 10px;
+          background: #2540cf;
+          color: #ffffff;
+          font-weight: bold;
+          text-decoration: none;
+        "
+        >Задати пароль</a
+      >
+    </p>
+    <p>
+      Посилання діє одну годину й лише один раз. Якщо час минув, відкрийте його
+      й натисніть «Надіслати нове посилання».
+    </p>
+    <p>Якщо ви не чекали цього листа, нічого не робіть.</p>
+  </body>
+</html>

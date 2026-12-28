@@ -44,6 +44,7 @@ npm run build
 - `src/features/admin-leads` і `src/pages/AdminLeadsPage.tsx` — заявки в кабінеті адміністратора. Назви статусів — у `leadStatus.ts`.
 - `src/lib/dates.ts` — час за Києвом. `src/lib/unsavedChanges.ts` — попередження про незбережене.
 - `src/features/leads` — форма заявки. Сервер — `supabase/functions/create-lead`, правила полів спільні: `lead.ts`.
+- `src/features/accounts` — запрошення та доступ. Акаунти створює лише `supabase/functions/invite-user`, правила полів спільні: `account.ts`.
 - `supabase/migrations` — таблиці та правила доступу. Міграцію, яку вже застосовано до бази, не змінюй: додай нову.
 - `docs/access.md` — хто що може читати й змінювати.
 - `tests` — тести.

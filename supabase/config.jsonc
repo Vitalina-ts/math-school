@@ -292,6 +292,10 @@
           "subject": "Math School: новий пароль",
           "content_path": "./supabase/templates/recovery.html",
         },
+        "invite": {
+          "subject": "Запрошення до Math School",
+          "content_path": "./supabase/templates/invite.html",
+        },
       },
 
       // Uncomment to customize notification email template
@@ -463,6 +467,10 @@
   "functions": {
     "create-lead": {
       // Заявку надсилають без входу. Людину перевіряє Turnstile у самій функції.
+      "verify_jwt": false,
+    },
+    "invite-user": {
+      // Токен і роль адміністратора перевіряє сама функція.
       "verify_jwt": false,
     },
   },

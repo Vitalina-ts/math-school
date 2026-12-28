@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase'
 import { LeadsContext, type Lead, type Leads } from './leadsContext'
 
 const columns =
-  'id, name, grade, goal, format, phone, telegram, comment, consent_at, status, admin_comment, created_at'
+  'id, name, grade, goal, format, phone, telegram, comment, consent_at, status, admin_comment, student_id, created_at'
 
 /** База віддає щонайбільше стільки рядків за раз. */
 const pageSize = 1000
