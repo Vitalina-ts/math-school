@@ -15,6 +15,10 @@ export const lessonStatuses = {
 
 export type Lesson = {
   id: string
+  /** Порожній у групового уроку. */
+  student_id: string | null
+  /** Власне посилання уроку, без посилання групи. */
+  lesson_url: string | null
   type: keyof typeof lessonTypes
   status: keyof typeof lessonStatuses
   starts_at: string
@@ -43,7 +47,6 @@ export type LessonScope = {
 export type Period = { start: string; end: string }
 
 type Row = Omit<Lesson, 'url' | 'name' | 'color' | 'note'> & {
-  lesson_url: string | null
   student: {
     color: string | null
     person: { first_name: string; last_name: string } | null
@@ -63,7 +66,7 @@ export async function fetchLessons(
 ): Promise<Lesson[] | null> {
   if (!supabase) return null
   const columns = [
-    'id, type, status, starts_at, ends_at, topic, preparation, lesson_url',
+    'id, student_id, type, status, starts_at, ends_at, topic, preparation, lesson_url',
     'student:students(color, person:profiles!students_id_fkey(first_name, last_name))',
     'group:groups(name, color, lesson_url)',
     withNotes && 'note:lesson_notes(body)',
@@ -75,16 +78,16 @@ export async function fetchLessons(
     .gt('ends_at', start)
     .order('starts_at')
   if (onlyOwn) {
-    const { data } = await supabase.auth.getSession()
-    if (!data.session) return null
-    query = query.eq('teacher_id', data.session.user.id)
+    const teacherId = await myId()
+    if (!teacherId) return null
+    query = query.eq('teacher_id', teacherId)
   }
   const { data, error } = await query
   if (error) return null
   return (data as unknown as Row[]).map(
-    ({ lesson_url, student, group, note, ...lesson }) => ({
+    ({ student, group, note, ...lesson }) => ({
       ...lesson,
-      url: lesson_url ?? group?.lesson_url ?? null,
+      url: lesson.lesson_url ?? group?.lesson_url ?? null,
       name:
         group?.name ??
         (student?.person
@@ -94,4 +97,96 @@ export async function fetchLessons(
       note: note?.body ?? null,
     }),
   )
+}
+
+export type LessonChanges = {
+  type: 'individual' | 'trial'
+  student_id: string
+  starts_at: string
+  ends_at: string
+  status: Lesson['status']
+  lesson_url: string | null
+  topic: string | null
+  preparation: string | null
+  note: string | null
+}
+
+export type SaveResult =
+  | 'saved'
+  | 'missing'
+  | 'student'
+  | 'teacher_busy'
+  | 'student_busy'
+  | 'trial'
+  | 'failed'
+
+/** Новий урок, якщо id немає. Чий це урок і учень, перевіряє база. */
+export async function saveLesson(
+  id: string | undefined,
+  changes: LessonChanges,
+): Promise<SaveResult> {
+  if (!supabase) return 'failed'
+  const { data, error } = await supabase.rpc('save_lesson', {
+    p_id: id ?? null,
+    p_type: changes.type,
+    p_student_id: changes.student_id,
+    p_starts_at: changes.starts_at,
+    p_ends_at: changes.ends_at,
+    p_status: changes.status,
+    p_lesson_url: changes.lesson_url,
+    p_topic: changes.topic,
+    p_preparation: changes.preparation,
+    p_note: changes.note,
+  })
+  return error || !data ? 'failed' : data
+}
+
+async function myId() {
+  const session = await supabase?.auth.getSession()
+  return session?.data.session?.user.id
+}
+
+export type OwnStudent = { id: string; name: string }
+
+/** Активні індивідуальні учні викладача. null — не вдалося завантажити. */
+export async function fetchOwnStudents(): Promise<OwnStudent[] | null> {
+  const teacherId = await myId()
+  if (!supabase || !teacherId) return null
+  const { data, error } = await supabase
+    .from('students')
+    .select(
+      'id, person:profiles!students_id_fkey!inner(first_name, last_name, is_active)',
+    )
+    .eq('teacher_id', teacherId)
+    .eq('status', 'active')
+    .eq('person.is_active', true)
+  if (error) return null
+  const rows = data as unknown as {
+    id: string
+    person: { first_name: string; last_name: string }
+  }[]
+  return rows
+    .map(({ id, person }) => ({
+      id,
+      name: `${person.first_name} ${person.last_name}`,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'uk'))
+}
+
+/**
+ * Посилання з останнього уроку цього учня. Лише зі своїх уроків: у
+ * попереднього викладача була власна кімната. '' — посилань ще не було.
+ */
+export async function fetchLastUrl(studentId: string): Promise<string | null> {
+  const teacherId = await myId()
+  if (!supabase || !teacherId) return null
+  const { data, error } = await supabase
+    .from('lessons')
+    .select('lesson_url')
+    .eq('student_id', studentId)
+    .eq('teacher_id', teacherId)
+    .not('lesson_url', 'is', null)
+    .order('starts_at', { ascending: false })
+    .limit(1)
+  return error ? null : ((data[0]?.lesson_url as string | undefined) ?? '')
 }

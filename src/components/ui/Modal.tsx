@@ -15,17 +15,26 @@ export function Modal({ open, onClose, title, children, actions }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
+  // Без залежностей: якщо браузер сам закрив вікно, а сторінка його лишила
+  // (запитує про незбережене), воно має відкритися знову.
   useEffect(() => {
     const dialog = ref.current
     if (!dialog || dialog.open === open) return
     if (open) dialog.showModal()
     else dialog.close()
-  }, [open])
+  })
 
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      onCancel={(event) => {
+        // Esc: закриває сторінка, щоб могла спершу запитати. Іноді браузер цього
+        // не дозволяє й закриває сам: тоді спрацює onClose нижче.
+        if (event.target !== event.currentTarget || !event.cancelable) return
+        event.preventDefault()
+        onClose()
+      }}
       onClose={() => {
         if (open) onClose()
       }}

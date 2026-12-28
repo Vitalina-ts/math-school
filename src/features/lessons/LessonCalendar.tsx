@@ -3,6 +3,7 @@ import FullCalendar, {
   type EventDisplayInfo,
 } from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/react/daygrid'
+import interactionPlugin from '@fullcalendar/react/interaction'
 import listPlugin from '@fullcalendar/react/list'
 import uk from '@fullcalendar/react/locales/uk'
 import themePlugin from '@fullcalendar/react/themes/classic'
@@ -13,10 +14,12 @@ import '@fullcalendar/react/themes/classic/palette.css'
 import './calendar.css'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '../../components/ui/Button'
-import { timeZone } from '../../lib/dates'
+import { timeZone, toKyivFields } from '../../lib/dates'
 import { plural } from '../accounts/accountText'
 import { lessonColors } from './lessonColors'
+import { newDraft, toDraft, type LessonDraft } from './lessonDraft'
 import { LessonDetails } from './LessonDetails'
+import { LessonForm } from './LessonForm'
 import {
   fetchLessons,
   lessonTypes,
@@ -33,7 +36,13 @@ const views = {
 }
 type View = keyof typeof views
 
-const plugins = [dayGridPlugin, timeGridPlugin, listPlugin, themePlugin]
+const plugins = [
+  dayGridPlugin,
+  timeGridPlugin,
+  listPlugin,
+  interactionPlugin,
+  themePlugin,
+]
 const weekTitle = { day: 'numeric', month: 'long', year: 'numeric' } as const
 const viewOptions = {
   timeGridWeek: { titleFormat: weekTitle },
@@ -77,7 +86,7 @@ function LessonBlock({ event, timeText, view }: EventDisplayInfo) {
 }
 
 type Props = LessonScope & {
-  /** Чи можна переносити уроки. База все одно перевіряє це сама. */
+  /** Чи можна додавати й змінювати уроки. База перевіряє це ще й сама. */
   canEdit?: boolean
 }
 
@@ -100,6 +109,8 @@ export function LessonCalendar({
   }>()
   const [attempt, setAttempt] = useState(0)
   const [openId, setOpenId] = useState<string>()
+  // Відкрита форма. Без lesson — новий урок.
+  const [form, setForm] = useState<{ draft: LessonDraft; lesson?: Lesson }>()
 
   const start = shown?.start
   const end = shown?.end
@@ -172,6 +183,15 @@ export function LessonCalendar({
           <Button variant="outline" onClick={() => controller.today()}>
             Сьогодні
           </Button>
+          {canEdit && (
+            <Button
+              onClick={() =>
+                setForm({ draft: newDraft(toKyivFields(new Date()).date) })
+              }
+            >
+              Додати урок
+            </Button>
+          )}
         </div>
         <div role="group" aria-label="Вигляд" className="flex flex-wrap gap-2">
           {Object.entries(views).map(([view, label]) => (
@@ -218,7 +238,6 @@ export function LessonCalendar({
             timeZone={timeZone}
             headerToolbar={false}
             height="auto"
-            editable={canEdit}
             events={events}
             allDaySlot={false}
             slotMinTime={hours.min}
@@ -233,6 +252,16 @@ export function LessonCalendar({
             eventContent={(info) => <LessonBlock {...info} />}
             eventClick={({ event }) => setOpenId(event.id)}
             noEventsText={lessons?.length === 0 ? 'Уроків немає' : ' '}
+            dateClick={
+              canEdit
+                ? ({ date, allDay }) => {
+                    const fields = toKyivFields(date)
+                    // У «Місяці» натискають на день, а не на годину.
+                    const time = allDay ? '' : fields.time
+                    setForm({ draft: newDraft(fields.date, time) })
+                  }
+                : undefined
+            }
             datesSet={({ start, end, view }) =>
               setShown({
                 start: start.toISOString(),
@@ -244,10 +273,31 @@ export function LessonCalendar({
           />
         </div>
       </div>
+      {form && (
+        <LessonForm
+          initial={form.draft}
+          lesson={form.lesson}
+          onClose={() => setForm(undefined)}
+          onSaved={(date) => {
+            setForm(undefined)
+            // Урок могли поставити на інший тиждень: показуємо його.
+            controller.gotoDate(date)
+            setAttempt((value) => value + 1)
+          }}
+        />
+      )}
       {opened && (
         <LessonDetails
           lesson={opened}
           withNotes={withNotes}
+          onEdit={
+            canEdit && opened.type !== 'group'
+              ? () => {
+                  setOpenId(undefined)
+                  setForm({ draft: toDraft(opened), lesson: opened })
+                }
+              : undefined
+          }
           onClose={() => setOpenId(undefined)}
         />
       )}
