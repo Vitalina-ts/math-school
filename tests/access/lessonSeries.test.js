@@ -237,6 +237,7 @@ test('«Лише цей урок» не чіпає інших', () =>
       'Інша',
       null,
       null,
+      null,
     ])
     assert.equal(result.result, 'saved')
     const after = await all(server)

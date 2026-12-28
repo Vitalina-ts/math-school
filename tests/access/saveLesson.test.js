@@ -26,7 +26,7 @@ async function save(as, who, change = {}) {
   }
   const { rows, error, message } = await as(
     who,
-    `select save_lesson($1, $2, $3, $4, $5, $6, $7, 'Тема', 'Зошит', $8) as result`,
+    `select save_lesson($1, $2, $3, $4, $5, $6, $7, 'Тема', 'Зошит', $8, null) as result`,
     [
       lesson.id,
       lesson.type,

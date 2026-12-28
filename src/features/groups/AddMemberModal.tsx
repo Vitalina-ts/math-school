@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/Field'
 import { Modal } from '../../components/ui/Modal'
 import { useToast } from '../../components/ui/Toast'
+import { formatPeriod } from '../../lib/dates'
 import { connectionError } from '../accounts/accounts'
 import { plural } from '../accounts/accountText'
 import { FormMessage } from '../auth/FormMessage'
@@ -13,9 +14,15 @@ import {
   type StudentPage,
   type StudentRow,
 } from '../students/students'
-import { addMember, type AddResult, type Group, type Member } from './groups'
+import {
+  addMember,
+  type AddResult,
+  type Group,
+  type Member,
+  type OverlapLesson,
+} from './groups'
 
-const problems: Record<Exclude<AddResult, 'added'>, string> = {
+const problems: Record<Exclude<AddResult, 'added' | 'overlap'>, string> = {
   missing: 'Учня або групу не знайдено. Оновіть сторінку.',
   closed: 'Групу закрито. Відкрийте її знову, щоб додати учня.',
   inactive: 'Учень на паузі або його доступ вимкнено.',
@@ -34,6 +41,32 @@ type Props = {
 }
 
 type Asking = { student: StudentRow; lessons: number }
+type Overlap = { name: string; lessons: OverlapLesson[] }
+
+/** Отримує фокус, щоб список помітили й почули. */
+function OverlapMessage({ name, lessons }: Overlap) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => ref.current?.focus(), [lessons])
+  return (
+    <div
+      ref={ref}
+      role="alert"
+      tabIndex={-1}
+      className="space-y-2 rounded-14 border-2 border-redt p-4 text-label"
+    >
+      <p className="font-bold wrap-anywhere text-redt">
+        Не вдалося додати учня до групи. {name}: уже є заплановані уроки в цей
+        час (за Києвом):
+      </p>
+      <ul className="list-disc space-y-1 pl-5">
+        {lessons.map(({ starts_at, ends_at }) => (
+          <li key={starts_at}>{formatPeriod(starts_at, ends_at)}</li>
+        ))}
+      </ul>
+      <p>Спочатку усуньте накладання в розкладі.</p>
+    </div>
+  )
+}
 
 /** Показуйте лише відкритим: кожне відкриття починається з чистого пошуку. */
 export function AddMemberModal({ group, members, onClose, onChanged }: Props) {
@@ -49,6 +82,7 @@ export function AddMemberModal({ group, members, onClose, onChanged }: Props) {
   const [asking, setAsking] = useState<Asking | null>(null)
   const [busyId, setBusyId] = useState<string>()
   const [error, setError] = useState<string>()
+  const [overlap, setOverlap] = useState<Overlap | null>(null)
   const key = `${attempt} ${query}`
 
   useEffect(() => {
@@ -71,7 +105,12 @@ export function AddMemberModal({ group, members, onClose, onChanged }: Props) {
     if (busyId) return
     setBusyId(student.id)
     setError(undefined)
-    const result = await addMember(group.id, student.id, changeFormat)
+    setOverlap(null)
+    const { result, lessons = [] } = await addMember(
+      group.id,
+      student.id,
+      changeFormat,
+    )
     setBusyId(undefined)
     if (result === 'added') {
       showToast(`${student.first_name} ${student.last_name}: додано до групи`)
@@ -80,6 +119,13 @@ export function AddMemberModal({ group, members, onClose, onChanged }: Props) {
       return
     }
     setAsking(null)
+    if (result === 'overlap') {
+      setOverlap({
+        name: `${student.first_name} ${student.last_name}`,
+        lessons,
+      })
+      return
+    }
     setError(problems[result])
     if (result !== 'failed') {
       // Дані змінилися, доки вікно було відкрите.
@@ -93,6 +139,7 @@ export function AddMemberModal({ group, members, onClose, onChanged }: Props) {
     if (student.format === 'group') return add(student, false)
     setBusyId(student.id)
     setError(undefined)
+    setOverlap(null)
     const fresh = await fetchStudent(student.id)
     setBusyId(undefined)
     if (!fresh) setError(`Не вдалося перевірити уроки учня. ${connectionError}`)
@@ -164,6 +211,7 @@ export function AddMemberModal({ group, members, onClose, onChanged }: Props) {
             onChange={(event) => setText(event.target.value)}
           />
           <FormMessage error={error} />
+          {overlap && <OverlapMessage {...overlap} />}
           <div aria-busy={loading} className="min-h-40 text-label">
             {!result && loading && <p role="status">Завантаження…</p>}
             {!loading && result === null && (
