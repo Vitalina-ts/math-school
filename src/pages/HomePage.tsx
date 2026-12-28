@@ -3,6 +3,7 @@ import lessonPhoto from '../assets/images/lesson.webp'
 import { MathIllustration } from '../components/MathIllustration'
 import { home, type HomeSectionId } from '../content/home'
 import { HomeHeader } from '../features/home/HomeHeader'
+import { LeadForm } from '../features/leads/LeadForm'
 
 const container = 'mx-auto max-w-7xl px-4 md:px-10'
 
@@ -140,6 +141,28 @@ function Prices() {
   )
 }
 
+function SignUp() {
+  return (
+    <section
+      id="zapys"
+      aria-labelledby="zapys-title"
+      className="bg-yel py-12 md:py-16"
+    >
+      <div
+        className={`${container} grid gap-8 lg:grid-cols-[1fr_670px] lg:gap-10`}
+      >
+        <div>
+          <h2 id="zapys-title" className="font-heading text-h2">
+            {home.signUp.title}
+          </h2>
+          <p className="mt-4 max-w-md">{home.signUp.text}</p>
+        </div>
+        <LeadForm />
+      </div>
+    </section>
+  )
+}
+
 /** Без посилань, доки контакти вигадані: щоб ніхто не написав стороннім. */
 function Contacts() {
   return (
@@ -172,10 +195,7 @@ export function HomePage() {
         <Benefits />
         <Subjects />
         <Prices />
-        {/* Форму заявки додасть картка 5. */}
-        <Section id="zapys" title={home.signUp.title} className="bg-yel">
-          <p>{home.signUp.text}</p>
-        </Section>
+        <SignUp />
         <Contacts />
       </main>
     </>

@@ -22,7 +22,7 @@ npm run dev
 | `npm run format:check` | Перевірка форматування Prettier             |
 | `npm run format`       | Форматування файлів Prettier                |
 | `npm run build`        | Перевірка типів і створення збірки в `dist` |
-| `npm test`             | Тести: доступ до бази та вхід               |
+| `npm test`             | Тести: доступ до бази, вхід і заявки        |
 | `npm run db:reset`     | Створити тестову базу з нуля                |
 | `npm run db:stop`      | Зупинити тестову базу                       |
 | `npm run preview`      | Локальний запуск збірки з `dist`            |
@@ -68,6 +68,12 @@ npm run db:reset
 
 Ці входи й дані ніколи не додавайте в основну базу. Для неї використовуйте лише міграції, без `seed.sql`.
 
+### Форма заявки
+
+Один раз скопіюйте `supabase/functions/.env.example` у `supabase/functions/.env`, а рядок `VITE_TURNSTILE_SITE_KEY` із `.env.example` — у `.env.local`. Потім виконайте `npm run db:stop` і `npm run db:reset`. Це відкриті тестові ключі Cloudflare, вони пропускають усіх.
+
+Надіслані заявки видно в таблиці `leads`: http://127.0.0.1:54323. Після зміни коду в `supabase/functions` теж перезапустіть базу.
+
 ### Листи
 
 Локальна база не надсилає листів на справжню пошту. Лист для відновлення пароля відкривайте в тестовій скриньці: http://127.0.0.1:54324
@@ -93,6 +99,14 @@ npm run db:reset
 3. Вимкніть самостійну реєстрацію: акаунти створює адміністратор.
 
 Фото на головній (`src/assets/images/lesson.webp`) — обрізаний знімок з [Unsplash](https://unsplash.com/photos/young-boy-studies-at-a-laptop-and-notebook-qPl8Qy8NPyY), ліцензія Unsplash License.
+
+Для форми заявки:
+
+1. У Cloudflare створіть віджет Turnstile для адреси сайту. Site Key додайте в Cloudflare Pages як `VITE_TURNSTILE_SITE_KEY`.
+2. Secret Key додайте лише в Supabase: Edge Functions → Secrets, назва `TURNSTILE_SECRET_KEY`. Тестовий ключ у хмарі не використовуйте: він вимикає захист.
+3. Застосуйте міграції та опублікуйте функцію: `npx supabase functions deploy create-lead`.
+
+Доки цих змінних немає, замість форми сайт показує «Форма ще не працює».
 
 Картинка для соцмереж (`public/og.png`) потребує повної адреси сайту. Без налаштувань збірка бере адресу, яку дає Cloudflare. Коли зʼявиться власний домен, додайте в Production змінну `VITE_SITE_URL`, наприклад `https://адреса-сайту`.
 

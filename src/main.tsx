@@ -15,6 +15,7 @@ import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NewPasswordPage } from './pages/NewPasswordPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { PrivacyPage } from './pages/PrivacyPage'
 import { StylesPage } from './pages/StylesPage'
 import './styles.css'
 
@@ -37,6 +38,7 @@ createRoot(root).render(
               <Route path="styles" element={<StylesPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
+            <Route path="privacy" element={<PrivacyPage />} />
             <Route path="login" element={<LoginPage />} />
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
             <Route path="new-password" element={<NewPasswordPage />} />

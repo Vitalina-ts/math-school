@@ -41,6 +41,7 @@ npm run build
 - `src/features/auth/RequireRole.tsx` — захист кабінету за роллю. Правила переходів — у `redirects.ts`.
 - `src/pages/NewPasswordPage.tsx` — новий пароль за посиланням із листа, також для запрошень (`type=invite`).
 - `src/lib/supabase.ts` — підключення до Supabase.
+- `src/features/leads` — форма заявки. Сервер — `supabase/functions/create-lead`, правила полів спільні: `lead.ts`.
 - `supabase/migrations` — таблиці та правила доступу. Міграцію, яку вже застосовано до бази, не змінюй: додай нову.
 - `docs/access.md` — хто що може читати й змінювати.
 - `tests` — тести.
