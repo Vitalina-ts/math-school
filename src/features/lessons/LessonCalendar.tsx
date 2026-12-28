@@ -16,6 +16,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { timeZone, toKyivFields } from '../../lib/dates'
 import { plural } from '../accounts/accountText'
+import { ExtendSeries } from './ExtendSeries'
 import { lessonColors } from './lessonColors'
 import { newDraft, toDraft, type LessonDraft } from './lessonDraft'
 import { LessonDetails } from './LessonDetails'
@@ -112,6 +113,9 @@ export function LessonCalendar({
   // Відкрита форма. Без lesson — новий урок.
   const [form, setForm] = useState<{ draft: LessonDraft; lesson?: Lesson }>()
 
+  // Урок, серію якого продовжуємо.
+  const [extending, setExtending] = useState<Lesson>()
+
   const start = shown?.start
   const end = shown?.end
   const key = `${start} ${end} ${attempt}`
@@ -154,6 +158,14 @@ export function LessonCalendar({
   )
   const hours = useMemo(() => visibleHours(known ?? []), [known])
   const opened = known?.find(({ id }) => id === openId)
+
+  function showSaved(date: string) {
+    setForm(undefined)
+    setExtending(undefined)
+    // Урок могли поставити на інший тиждень: показуємо його.
+    controller.gotoDate(date)
+    setAttempt((value) => value + 1)
+  }
 
   let summary = 'Завантаження…'
   if (lessons === null) summary = ''
@@ -278,12 +290,15 @@ export function LessonCalendar({
           initial={form.draft}
           lesson={form.lesson}
           onClose={() => setForm(undefined)}
-          onSaved={(date) => {
-            setForm(undefined)
-            // Урок могли поставити на інший тиждень: показуємо його.
-            controller.gotoDate(date)
-            setAttempt((value) => value + 1)
-          }}
+          onSaved={showSaved}
+        />
+      )}
+      {extending?.series_id && (
+        <ExtendSeries
+          seriesId={extending.series_id}
+          name={extending.name}
+          onClose={() => setExtending(undefined)}
+          onSaved={showSaved}
         />
       )}
       {opened && (
@@ -295,6 +310,14 @@ export function LessonCalendar({
               ? () => {
                   setOpenId(undefined)
                   setForm({ draft: toDraft(opened), lesson: opened })
+                }
+              : undefined
+          }
+          onExtend={
+            canEdit && opened.series_id && opened.type === 'individual'
+              ? () => {
+                  setOpenId(undefined)
+                  setExtending(opened)
                 }
               : undefined
           }

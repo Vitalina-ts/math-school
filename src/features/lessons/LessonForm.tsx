@@ -7,13 +7,22 @@ import {
   type FormEvent,
 } from 'react'
 import { Button } from '../../components/ui/Button'
-import { Select, TextArea, TextField } from '../../components/ui/Field'
+import {
+  Checkbox,
+  Select,
+  TextArea,
+  TextField,
+} from '../../components/ui/Field'
 import { Modal } from '../../components/ui/Modal'
 import { useToast } from '../../components/ui/Toast'
 import { useUnsavedChanges } from '../../lib/unsavedChanges'
+import { addKyivWeeks, formatStart, fromKyivFields } from '../../lib/dates'
+import { plural } from '../accounts/accountText'
 import { connectionError } from '../accounts/accounts'
 import { FormMessage } from '../auth/FormMessage'
+import { BusyDates } from './BusyDates'
 import {
+  affectsSeries,
   checkDraft,
   isChanged,
   trialMinutes,
@@ -21,15 +30,19 @@ import {
   type LessonErrors,
 } from './lessonDraft'
 import {
+  createSeries,
   fetchLastUrl,
   fetchOwnStudents,
   lessonStatuses,
   lessonTypes,
   saveLesson,
+  updateSeries,
+  type BusyDate,
   type Lesson,
   type LessonChanges,
   type OwnStudent,
   type SaveResult,
+  type SeriesResult,
 } from './lessons'
 
 /** Порядок полів на екрані: фокус переходить до першої помилки. */
@@ -46,7 +59,9 @@ const fieldOrder: (keyof LessonDraft)[] = [
   'note',
 ]
 
-const problems: Partial<Record<SaveResult, LessonErrors>> = {
+const problems: Partial<
+  Record<SaveResult | SeriesResult['result'], LessonErrors>
+> = {
   teacher_busy: { time: 'У цей час уже є урок. Виберіть інший.' },
   student_busy: { time: 'У цей час уже є урок: учень зайнятий.' },
   trial: { type: 'Пробний урок у цього учня вже є.' },
@@ -68,6 +83,8 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
   const [draft, setDraft] = useState(initial)
   const [errors, setErrors] = useState<LessonErrors>({})
   const [message, setMessage] = useState<string>()
+  // Дати, через які серію не збережено.
+  const [busy, setBusy] = useState<BusyDate[]>([])
   const [saving, setSaving] = useState(false)
   // undefined — ще завантажуються, null — не вдалося.
   const [students, setStudents] = useState<OwnStudent[] | null>()
@@ -98,6 +115,7 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
     options.unshift({ id: lesson.student_id, name: lesson.name })
 
   const change = (change: Partial<LessonDraft>) => {
+    setBusy([])
     setDraft((current) => ({ ...current, ...change }))
     setErrors((current) => {
       const next = { ...current }
@@ -107,6 +125,11 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
       return next
     })
   }
+  const inSeries = Boolean(lesson?.series_id)
+  const firstStart = draft.weeks && fromKyivFields(draft.date, draft.time)
+  const lastStart =
+    firstStart &&
+    addKyivWeeks(firstStart.toISOString(), Number(draft.weeks) - 1)
   const field = (name: keyof LessonDraft) => ({
     name,
     value: draft[name],
@@ -117,7 +140,9 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
 
   function changeType(type: LessonDraft['type']) {
     const minutes = type === 'trial' ? trialMinutes : ''
-    change(touched.current.minutes ? { type } : { type, minutes })
+    // Пробний урок не повторюється.
+    const weeks = type === 'trial' ? '' : draft.weeks
+    change(touched.current.minutes ? { type, weeks } : { type, weeks, minutes })
   }
 
   function changeStudent(studentId: string) {
@@ -139,23 +164,36 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
     if (control instanceof HTMLElement) control.focus()
   }
 
-  async function save(changes: LessonChanges) {
+  function savedText(changes: LessonChanges, following: boolean) {
+    if (draft.weeks) {
+      return `Додано ${plural(Number(draft.weeks), 'урок', 'уроки', 'уроків')}`
+    }
+    if (cancels(changes)) {
+      return following ? 'Цей і наступні уроки скасовано' : 'Урок скасовано'
+    }
+    if (following) return 'Цей і наступні уроки змінено'
+    return lesson ? 'Зміни збережено' : 'Урок додано'
+  }
+
+  /** following — «Цей і наступні», а не лише цей урок. */
+  async function save(changes: LessonChanges, following = false) {
     setAsking(null)
     setMessage(undefined)
+    setBusy([])
     setSaving(true)
-    const result = await saveLesson(lesson?.id, changes)
+    const { result, busy } =
+      lesson && following
+        ? await updateSeries(lesson.id, changes)
+        : draft.weeks
+          ? await createSeries(Number(draft.weeks), changes)
+          : { result: await saveLesson(lesson?.id, changes), busy: [] }
     setSaving(false)
     if (result === 'saved') {
-      showToast(
-        changes.status === 'cancelled' && lesson?.status !== 'cancelled'
-          ? 'Урок скасовано'
-          : lesson
-            ? 'Зміни збережено'
-            : 'Урок додано',
-      )
+      showToast(savedText(changes, following))
       onSaved(draft.date)
       return
     }
+    if (result === 'busy') return setBusy(busy)
     const found = problems[result]
     if (found) {
       showErrors(document.getElementById(formId) as HTMLFormElement, found)
@@ -173,11 +211,13 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
     event.preventDefault()
     if (saving) return
     setMessage(undefined)
+    setBusy([])
     const { changes, errors: found } = checkDraft(draft)
     if (!changes) return showErrors(event.currentTarget, found)
     setErrors({})
     if (
       cancels(changes) ||
+      (lesson && affectsSeries(lesson, draft)) ||
       isPast(lesson?.starts_at) ||
       isPast(changes.starts_at)
     ) {
@@ -226,6 +266,7 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
 
   if (asking) {
     const cancelling = cancels(asking)
+    const choosing = lesson !== undefined && affectsSeries(lesson, draft)
     return (
       <Modal
         open
@@ -233,9 +274,11 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
         title={
           cancelling
             ? 'Скасувати урок?'
-            : lesson
-              ? 'Змінити минулий урок?'
-              : 'Додати урок у минулому?'
+            : choosing
+              ? 'Які уроки змінити?'
+              : lesson
+                ? 'Змінити минулий урок?'
+                : 'Додати урок у минулому?'
         }
         actions={
           <>
@@ -246,16 +289,34 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
               variant={cancelling ? 'danger' : 'primary'}
               onClick={() => void save(asking)}
             >
-              {cancelling
-                ? 'Скасувати урок'
-                : lesson
-                  ? 'Зберегти зміни'
-                  : 'Додати урок'}
+              {choosing
+                ? 'Лише цей урок'
+                : cancelling
+                  ? 'Скасувати урок'
+                  : lesson
+                    ? 'Зберегти зміни'
+                    : 'Додати урок'}
             </Button>
+            {choosing && (
+              <Button
+                variant={cancelling ? 'danger' : 'primary'}
+                onClick={() => void save(asking, true)}
+              >
+                Цей і наступні
+              </Button>
+            )}
           </>
         }
       >
         <div className="space-y-3">
+          {choosing && (
+            <p>
+              Цей урок повторюється щотижня. «Цей і наступні» не торкається
+              минулих, проведених і скасованих уроків.
+              {!cancelling &&
+                ' Наступним передасться лише те, що ви змінили; приватна нотатка — ні.'}
+            </p>
+          )}
           {cancelling && (
             <p>
               Урок лишиться в календарі як скасований, а час звільниться. Інші
@@ -299,9 +360,20 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
         className="space-y-5"
       >
         <FormMessage error={message} />
+        {busy.length > 0 && (
+          <BusyDates
+            title={
+              lesson
+                ? 'Жодного уроку не змінено. Ці дати не підходять:'
+                : 'Жодного уроку не додано. Ці дати не підходять:'
+            }
+            dates={busy}
+          />
+        )}
         <div className="grid gap-5 sm:grid-cols-2">
           <Select
             label="Тип"
+            disabled={inSeries}
             {...field('type')}
             onChange={(event) =>
               changeType(event.target.value as LessonDraft['type'])
@@ -313,10 +385,13 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
           <Select
             label="Учень"
             required
+            disabled={inSeries}
             hint={
-              students?.length === 0
-                ? 'У вас поки немає активних індивідуальних учнів'
-                : undefined
+              inSeries
+                ? 'У щотижневому уроці учня змінити не можна'
+                : students?.length === 0
+                  ? 'У вас поки немає активних індивідуальних учнів'
+                  : undefined
             }
             {...field('studentId')}
             onChange={(event) => changeStudent(event.target.value)}
@@ -376,6 +451,35 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
             </Select>
           )}
         </div>
+        {!lesson && draft.type === 'individual' && (
+          <div className="space-y-3">
+            <Checkbox
+              label="Повторювати щотижня"
+              name="repeat"
+              checked={draft.weeks !== ''}
+              onChange={(event) =>
+                change({ weeks: event.target.checked ? '4' : '' })
+              }
+            />
+            {draft.weeks && (
+              <Select
+                label="Скільки тижнів"
+                hint={
+                  lastStart
+                    ? `Останній урок: ${formatStart(lastStart)}`
+                    : 'Разом із першим уроком'
+                }
+                {...field('weeks')}
+              >
+                {Array.from({ length: 11 }, (_, index) => (
+                  <option key={index} value={index + 2}>
+                    {plural(index + 2, 'тиждень', 'тижні', 'тижнів')}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </div>
+        )}
         <TextField
           label="Посилання на урок"
           type="url"

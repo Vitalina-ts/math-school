@@ -21,10 +21,18 @@ type Props = {
   withNotes?: boolean
   /** Є — показуємо «Змінити». */
   onEdit?: () => void
+  /** Є — показуємо «Продовжити серію». */
+  onExtend?: () => void
   onClose: () => void
 }
 
-export function LessonDetails({ lesson, withNotes, onEdit, onClose }: Props) {
+export function LessonDetails({
+  lesson,
+  withNotes,
+  onEdit,
+  onExtend,
+  onClose,
+}: Props) {
   const status = lessonStatuses[lesson.status]
   const cancelled = lesson.status === 'cancelled'
   return (
@@ -50,6 +58,11 @@ export function LessonDetails({ lesson, withNotes, onEdit, onClose }: Props) {
               Змінити
             </Button>
           )}
+          {onExtend && (
+            <Button variant="outline" onClick={onExtend}>
+              Продовжити серію
+            </Button>
+          )}
           <Button variant="outline" onClick={onClose}>
             Закрити
           </Button>
@@ -60,6 +73,7 @@ export function LessonDetails({ lesson, withNotes, onEdit, onClose }: Props) {
         <div className="mb-3 flex flex-wrap gap-2">
           <Badge tone="line">{lessonTypes[lesson.type]}</Badge>
           <Badge tone={status.tone}>{status.label}</Badge>
+          {lesson.series_id && <Badge tone="yel">Щотижня</Badge>}
         </div>
         <dl>
           <Row label="Час (за Києвом)">

@@ -19,6 +19,8 @@ export type Lesson = {
   student_id: string | null
   /** Власне посилання уроку, без посилання групи. */
   lesson_url: string | null
+  /** Спільний для уроків, які повторюються щотижня. */
+  series_id: string | null
   type: keyof typeof lessonTypes
   status: keyof typeof lessonStatuses
   starts_at: string
@@ -66,7 +68,7 @@ export async function fetchLessons(
 ): Promise<Lesson[] | null> {
   if (!supabase) return null
   const columns = [
-    'id, student_id, type, status, starts_at, ends_at, topic, preparation, lesson_url',
+    'id, student_id, type, status, starts_at, ends_at, topic, preparation, lesson_url, series_id',
     'student:students(color, person:profiles!students_id_fkey(first_name, last_name))',
     'group:groups(name, color, lesson_url)',
     withNotes && 'note:lesson_notes(body)',
@@ -139,6 +141,75 @@ export async function saveLesson(
     p_note: changes.note,
   })
   return error || !data ? 'failed' : data
+}
+
+/** Дата, через яку серію не збережено. at — київський час: «2027-01-04T16:00». */
+export type BusyDate = { at: string; reason: 'teacher' | 'student' | 'no_time' }
+
+export type SeriesResult = {
+  result: 'saved' | 'busy' | 'missing' | 'student' | 'extended' | 'failed'
+  busy: BusyDate[]
+}
+
+async function callSeries(
+  name: string,
+  params: Record<string, unknown>,
+): Promise<SeriesResult> {
+  if (!supabase) return { result: 'failed', busy: [] }
+  const { data, error } = await supabase.rpc(name, params)
+  if (error || !data) return { result: 'failed', busy: [] }
+  return { busy: [], ...(data as Omit<SeriesResult, 'busy'>) }
+}
+
+/** Уся серія або жодного уроку. Дати наступних тижнів рахує база. */
+export const createSeries = (weeks: number, changes: LessonChanges) =>
+  callSeries('create_lesson_series', {
+    p_weeks: weeks,
+    p_student_id: changes.student_id,
+    p_starts_at: changes.starts_at,
+    p_ends_at: changes.ends_at,
+    p_lesson_url: changes.lesson_url,
+    p_topic: changes.topic,
+    p_preparation: changes.preparation,
+    p_note: changes.note,
+  })
+
+/** «Цей і наступні»: наступним передається лише те, що змінили. */
+export const updateSeries = (id: string, changes: LessonChanges) =>
+  callSeries('update_lesson_series', {
+    p_id: id,
+    p_starts_at: changes.starts_at,
+    p_ends_at: changes.ends_at,
+    p_cancel: changes.status === 'cancelled',
+    p_lesson_url: changes.lesson_url,
+    p_topic: changes.topic,
+    p_preparation: changes.preparation,
+    p_note: changes.note,
+  })
+
+/** lastId — останній урок, який бачить викладач: захист від дублікатів. */
+export const extendSeries = (seriesId: string, lastId: string, weeks: number) =>
+  callSeries('extend_lesson_series', {
+    p_series_id: seriesId,
+    p_last_id: lastId,
+    p_weeks: weeks,
+  })
+
+export type SeriesEnd = { id: string; starts_at: string }
+
+/** Останній урок серії. null — не вдалося завантажити. */
+export async function fetchLastInSeries(
+  seriesId: string,
+): Promise<SeriesEnd | null> {
+  if (!supabase) return null
+  const { data, error } = await supabase
+    .from('lessons')
+    .select('id, starts_at')
+    .eq('series_id', seriesId)
+    .order('starts_at', { ascending: false })
+    .order('id')
+    .limit(1)
+  return error ? null : ((data[0] as SeriesEnd | undefined) ?? null)
 }
 
 async function myId() {

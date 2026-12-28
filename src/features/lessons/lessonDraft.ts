@@ -14,6 +14,8 @@ export type LessonDraft = {
   topic: string
   preparation: string
   note: string
+  /** Скільки тижнів повторювати. '' — не повторювати. */
+  weeks: string
 }
 
 export type LessonErrors = Partial<Record<keyof LessonDraft, string>>
@@ -32,6 +34,7 @@ export const newDraft = (date = '', time = ''): LessonDraft => ({
   topic: '',
   preparation: '',
   note: '',
+  weeks: '',
 })
 
 export const toDraft = (lesson: Lesson): LessonDraft => ({
@@ -46,12 +49,28 @@ export const toDraft = (lesson: Lesson): LessonDraft => ({
   topic: lesson.topic ?? '',
   preparation: lesson.preparation ?? '',
   note: lesson.note ?? '',
+  weeks: '',
 })
 
 export const isChanged = (before: LessonDraft, after: LessonDraft) =>
   (Object.keys(before) as (keyof LessonDraft)[]).some(
     (field) => before[field] !== after[field],
   )
+
+/**
+ * Чи питати «Лише цей урок» чи «Цей і наступні». Нотатка в кожного уроку своя,
+ * а проведений, пропущений, скасований чи минулий урок змінюють окремо.
+ */
+export const affectsSeries = (
+  lesson: Lesson,
+  draft: LessonDraft,
+  now = Date.now(),
+) =>
+  lesson.series_id !== null &&
+  lesson.status === 'planned' &&
+  Date.parse(lesson.starts_at) > now &&
+  (draft.status === 'planned' || draft.status === 'cancelled') &&
+  isChanged(toDraft(lesson), { ...draft, note: lesson.note ?? '' })
 
 const limits = { topic: 200, preparation: 1000, note: 2000, url: 500 }
 
