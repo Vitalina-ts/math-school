@@ -7,7 +7,7 @@ import { useToast } from '../components/ui/Toast'
 import {
   connectionError,
   fetchTeachers,
-  setTeacherAccess,
+  setAccess,
   type Teacher,
 } from '../features/accounts/accounts'
 import { plural } from '../features/accounts/accountText'
@@ -47,7 +47,7 @@ function TeacherCard({
     setConfirming(false)
     setSaving(true)
     setError(undefined)
-    const saved = await setTeacherAccess(teacher.id, isActive)
+    const saved = await setAccess(teacher.id, 'teacher', isActive)
     if (saved) {
       showToast(`${name}: доступ ${isActive ? 'увімкнено' : 'вимкнено'}`)
       await reload()
@@ -93,7 +93,11 @@ function TeacherCard({
       </dl>
       <div className="mt-3 flex flex-wrap items-start gap-3">
         {teacher.is_pending && teacher.is_active && (
-          <ResendButton id={teacher.id} email={teacher.email} />
+          <ResendButton
+            id={teacher.id}
+            email={teacher.email}
+            onOutdated={() => void reload()}
+          />
         )}
         <Button
           variant={teacher.is_active ? 'danger' : 'primary'}

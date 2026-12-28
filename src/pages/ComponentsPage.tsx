@@ -4,6 +4,7 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Checkbox, Select, TextArea, TextField } from '../components/ui/Field'
 import { Modal } from '../components/ui/Modal'
+import { Table } from '../components/ui/Table'
 import { Tabs } from '../components/ui/Tabs'
 import { useToast } from '../components/ui/Toast'
 
@@ -118,6 +119,29 @@ export function ComponentsPage() {
             Пояснюємо теми, які не вдалося зрозуміти на уроці.
           </p>
         </Card>
+      </Section>
+
+      <Section title="Таблиця">
+        <Table
+          label="Приклад таблиці"
+          rows={[
+            { id: '1', topic: 'Дроби', done: true },
+            { id: '2', topic: 'Рівняння', done: false },
+          ]}
+          rowKey={(row) => row.id}
+          columns={[
+            { id: 'topic', label: 'Тема', cell: (row) => row.topic },
+            {
+              id: 'state',
+              label: 'Стан',
+              cell: (row) => (
+                <Badge tone={row.done ? 'mint' : 'line'}>
+                  {row.done ? 'Пройдено' : 'Попереду'}
+                </Badge>
+              ),
+            },
+          ]}
+        />
       </Section>
 
       <Section title="Вкладки">
