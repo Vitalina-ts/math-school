@@ -37,6 +37,8 @@ npm run build
 - `src/components/ui` — готові кнопки, поля, мітки, картки, вкладки, вікно, повідомлення. Використовуй їх.
 - `src/pages` — сторінки.
 - `src/features` — вхід (`auth`) і кабінети (`cabinet`).
+- `src/features/auth/RequireRole.tsx` — захист кабінету за роллю. Правила переходів — у `redirects.ts`.
+- `src/pages/NewPasswordPage.tsx` — новий пароль за посиланням із листа, також для запрошень (`type=invite`).
 - `src/lib/supabase.ts` — підключення до Supabase.
 - `supabase/migrations` — таблиці та правила доступу. Міграцію, яку вже застосовано до бази, не змінюй: додай нову.
 - `docs/access.md` — хто що може читати й змінювати.

@@ -1,10 +1,12 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, Navigate } from 'react-router'
+import { useState, type FormEvent } from 'react'
+import { Link, Navigate, useSearchParams } from 'react-router'
 import { Button } from '../components/ui/Button'
 import { TextField } from '../components/ui/Field'
+import { FormMessage } from '../features/auth/FormMessage'
 import { useAuth } from '../features/auth/authContext'
+import { AuthLayout } from '../features/auth/AuthLayout'
+import { afterSignIn } from '../features/auth/redirects'
 import { SignOutButton } from '../features/auth/SignOutButton'
-import { cabinetPath } from '../features/cabinet/cabinets'
 
 type Errors = { email?: string; password?: string; form?: string }
 
@@ -12,6 +14,10 @@ function LoginForm() {
   const { state, signIn } = useAuth()
   const [errors, setErrors] = useState<Errors>({})
   const [sending, setSending] = useState(false)
+  const blocked =
+    state.status === 'blocked'
+      ? 'Доступ вимкнено. Зверніться до школи.'
+      : undefined
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -52,6 +58,7 @@ function LoginForm() {
         type="email"
         autoComplete="username"
         autoCapitalize="none"
+        placeholder="name@example.com"
         spellCheck={false}
         required
         error={errors.email}
@@ -65,11 +72,13 @@ function LoginForm() {
         required
         error={errors.password}
       />
-      <div role="alert">
-        {errors.form && (
-          <p className="text-label font-medium text-redt">{errors.form}</p>
-        )}
-      </div>
+      <Link
+        to="/forgot-password"
+        className="inline-flex min-h-11 items-center font-bold text-blue underline underline-offset-4"
+      >
+        Забули пароль?
+      </Link>
+      <FormMessage error={errors.form ?? blocked} />
       <div className="grid">
         <Button type="submit" loading={sending || state.status === 'loading'}>
           Увійти
@@ -82,64 +91,30 @@ function LoginForm() {
   )
 }
 
-function Notice({
-  children,
-  action,
-}: {
-  children: ReactNode
-  action: ReactNode
-}) {
-  return (
-    <div role="alert" className="space-y-5">
-      <p>{children}</p>
-      <div className="flex flex-wrap gap-3">{action}</div>
-    </div>
-  )
-}
-
 export function LoginPage() {
   const { state, retry } = useAuth()
+  const [params] = useSearchParams()
   // Форму не ховаємо під час самого входу, лише поки перевіряємо збережений.
   const [checked, setChecked] = useState(state.status !== 'loading')
   if (!checked && state.status !== 'loading') setChecked(true)
 
   if (state.status === 'signedIn') {
-    return <Navigate to={cabinetPath(state.role)} replace />
+    return <Navigate to={afterSignIn(state.role, params.get('next'))} replace />
   }
 
-  return (
-    <main className="grid min-h-dvh place-items-center bg-paper px-4 py-8">
-      <div className="w-full max-w-md rounded-14 bg-white p-6 sm:p-8">
-        <Link
-          to="/"
-          className="inline-flex min-h-11 items-center font-heading text-h3"
-        >
-          Math School
-        </Link>
-        <h1 className="mt-4 mb-6 font-heading text-h2">Вхід у кабінет</h1>
-        {!checked && <p role="status">Перевіряємо вхід…</p>}
-        {checked && state.status === 'blocked' && (
-          <Notice action={<SignOutButton />}>
-            Доступ до кабінету вимкнено. Зверніться до адміністратора школи.
-          </Notice>
-        )}
-        {checked && state.status === 'failed' && (
-          <Notice
-            action={
-              <>
-                <Button onClick={retry}>Спробувати ще раз</Button>
-                <SignOutButton />
-              </>
-            }
-          >
-            Не вдалося відкрити кабінет. Перевірте інтернет.
-          </Notice>
-        )}
-        {checked &&
-          (state.status === 'signedOut' || state.status === 'loading') && (
-            <LoginForm />
-          )}
+  function renderContent() {
+    if (!checked) return <p role="status">Перевіряємо вхід…</p>
+    if (state.status !== 'failed') return <LoginForm />
+    return (
+      <div role="alert" className="space-y-5">
+        <p>Не вдалося відкрити кабінет. Перевірте інтернет.</p>
+        <div className="flex flex-wrap gap-3">
+          <Button onClick={retry}>Спробувати ще раз</Button>
+          <SignOutButton />
+        </div>
       </div>
-    </main>
-  )
+    )
+  }
+
+  return <AuthLayout title="Вхід у кабінет">{renderContent()}</AuthLayout>
 }

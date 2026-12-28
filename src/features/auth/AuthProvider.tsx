@@ -12,6 +12,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
   const [profile, setProfile] = useState<LoadedProfile | null>(null)
   const [attempt, setAttempt] = useState(0)
+  // Кого щойно вивели, бо доступ вимкнено: памʼятаємо, щоб пояснити чому.
+  const [disabledId, setDisabledId] = useState<string | null>(null)
 
   useEffect(() => {
     if (!supabase) return
@@ -26,6 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!supabase || !userId) return
+    const { auth } = supabase
     let current = true
     void supabase
       .from('profiles')
@@ -35,6 +38,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(({ data, error }) => {
         if (!current) return
         setProfile({ userId, role: data?.role ?? null, failed: error !== null })
+        // База не віддає профіль вимкненого акаунта.
+        if (!data && !error) {
+          setDisabledId(userId)
+          void auth.signOut({ scope: 'local' })
+        }
       })
     return () => {
       current = false
@@ -43,6 +51,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   function getState(): AuthState {
     if (userId === undefined) return { status: 'loading' }
+    if (disabledId && (userId === null || userId === disabledId)) {
+      return { status: 'blocked' }
+    }
     if (userId === null) return { status: 'signedOut' }
     if (profile?.userId !== userId) return { status: 'loading' }
     if (profile.failed) return { status: 'failed' }
@@ -53,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function signIn(email: string, password: string) {
     if (!supabase)
       return 'Вхід ще не налаштовано. Зверніться до адміністратора.'
+    setDisabledId(null)
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,

@@ -7,14 +7,11 @@ export type Section = {
 }
 
 export type Cabinet = {
+  role: Role
   path: string
   name: string
   menu: 'side' | 'top'
   sections: Section[]
-}
-
-export function cabinetPath(role: Role) {
-  return `/${role}`
 }
 
 /*
@@ -23,6 +20,7 @@ export function cabinetPath(role: Role) {
  */
 export const cabinets: Cabinet[] = [
   {
+    role: 'admin',
     path: '/admin',
     name: 'Адміністратор',
     menu: 'side',
@@ -35,6 +33,7 @@ export const cabinets: Cabinet[] = [
     ],
   },
   {
+    role: 'teacher',
     path: '/teacher',
     name: 'Викладач',
     menu: 'side',
@@ -45,6 +44,7 @@ export const cabinets: Cabinet[] = [
     ],
   },
   {
+    role: 'student',
     path: '/student',
     name: 'Учень',
     menu: 'top',
