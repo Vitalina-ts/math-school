@@ -51,3 +51,38 @@ export function formatPeriod(startIso: string, endIso: string) {
       : `${longDay.format(end)}, ${time.format(end)}`
   return `${longDay.format(start)}, ${time.format(start)}–${endText}`
 }
+
+const wall = new Intl.DateTimeFormat('sv-SE', {
+  timeZone,
+  dateStyle: 'short',
+  timeStyle: 'short',
+})
+
+/** Дата й час за Києвом у вигляді, який розуміють поля вводу. */
+export function toKyivFields(moment: string | Date) {
+  const [date, time] = wall.format(new Date(moment)).split(' ')
+  return { date, time }
+}
+
+/**
+ * Київські дата й час («2027-01-04», «16:00») → момент у UTC. Пояс компʼютера
+ * не важливий. null — такого часу немає: його пропустило переведення
+ * годинника. Восени з двох однакових годин беремо першу.
+ */
+export function fromKyivFields(date: string, time: string) {
+  const asUtc = Date.parse(`${date}T${time}:00Z`)
+  if (Number.isNaN(asUtc)) return null
+  const hour = 3_600_000
+  // Різниця з UTC за добу до й після: у день переведення вони різні.
+  const offsets = [-24 * hour, 24 * hour].map((shift) => {
+    const near = new Date(asUtc + shift)
+    const fields = toKyivFields(near)
+    return Date.parse(`${fields.date}T${fields.time}:00Z`) - near.getTime()
+  })
+  for (const offset of offsets.sort((a, b) => b - a)) {
+    const moment = new Date(asUtc - offset)
+    const fields = toKyivFields(moment)
+    if (fields.date === date && fields.time === time) return moment
+  }
+  return null
+}

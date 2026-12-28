@@ -4,7 +4,7 @@ export function TeacherCalendarPage() {
   return (
     <>
       <h1 className="mb-6 font-heading text-h2">Календар</h1>
-      <LessonCalendar onlyOwn withNotes />
+      <LessonCalendar onlyOwn withNotes canEdit />
     </>
   )
 }

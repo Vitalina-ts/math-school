@@ -1,3 +1,4 @@
+import { isHttpsUrl } from '../../lib/httpsUrl.ts'
 import type { Group, GroupChanges } from './groups'
 
 /** Поля форми. Усе — рядки, як у полях вводу. */
@@ -22,9 +23,6 @@ export const isChanged = (before: GroupDraft, after: GroupDraft) =>
     (field) => before[field] !== after[field],
   )
 
-const isHttps = (value: string) =>
-  /^https:\/\/\S+$/.test(value) && URL.canParse(value)
-
 export function checkDraft(draft: GroupDraft): {
   changes?: GroupChanges
   errors: GroupErrors
@@ -36,7 +34,7 @@ export function checkDraft(draft: GroupDraft): {
   if (!name) errors.name = 'Введіть назву групи'
   else if (name.length > 100) errors.name = 'Назва задовга'
   if (!draft.teacherId) errors.teacherId = 'Виберіть викладача'
-  if (lessonUrl && !isHttps(lessonUrl)) {
+  if (lessonUrl && !isHttpsUrl(lessonUrl)) {
     errors.lessonUrl = 'Посилання має починатися з https://'
   } else if (lessonUrl.length > 500) errors.lessonUrl = 'Посилання задовге'
 

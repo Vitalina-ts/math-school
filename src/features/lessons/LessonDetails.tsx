@@ -19,10 +19,12 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 type Props = {
   lesson: Lesson
   withNotes?: boolean
+  /** Є — показуємо «Змінити». */
+  onEdit?: () => void
   onClose: () => void
 }
 
-export function LessonDetails({ lesson, withNotes, onClose }: Props) {
+export function LessonDetails({ lesson, withNotes, onEdit, onClose }: Props) {
   const status = lessonStatuses[lesson.status]
   const cancelled = lesson.status === 'cancelled'
   return (
@@ -42,6 +44,11 @@ export function LessonDetails({ lesson, withNotes, onClose }: Props) {
               Приєднатися
               <span className="sr-only"> (відкриється нова вкладка)</span>
             </a>
+          )}
+          {onEdit && (
+            <Button variant="outline" onClick={onEdit}>
+              Змінити
+            </Button>
           )}
           <Button variant="outline" onClick={onClose}>
             Закрити
