@@ -4,13 +4,16 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/ui/Toast'
 import { AuthProvider } from './features/auth/AuthProvider'
+import { RequireRole } from './features/auth/RequireRole'
 import { CabinetLayout } from './features/cabinet/CabinetLayout'
 import { cabinets } from './features/cabinet/cabinets'
 import { SectionPage } from './features/cabinet/SectionPage'
 import { AboutPage } from './pages/AboutPage'
 import { ComponentsPage } from './pages/ComponentsPage'
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { NewPasswordPage } from './pages/NewPasswordPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { StylesPage } from './pages/StylesPage'
 import './styles.css'
@@ -35,11 +38,17 @@ createRoot(root).render(
               <Route path="*" element={<NotFoundPage />} />
             </Route>
             <Route path="login" element={<LoginPage />} />
+            <Route path="forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="new-password" element={<NewPasswordPage />} />
             {cabinets.map((cabinet) => (
               <Route
                 key={cabinet.path}
                 path={cabinet.path}
-                element={<CabinetLayout cabinet={cabinet} />}
+                element={
+                  <RequireRole role={cabinet.role}>
+                    <CabinetLayout cabinet={cabinet} />
+                  </RequireRole>
+                }
               >
                 {cabinet.sections.map(({ path, label }) =>
                   path ? (

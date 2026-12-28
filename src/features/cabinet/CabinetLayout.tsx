@@ -1,6 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
-import { useAuth } from '../auth/authContext'
 import { SignOutButton } from '../auth/SignOutButton'
 import type { Cabinet } from './cabinets'
 
@@ -25,7 +24,6 @@ const styles = {
 }
 
 export function CabinetLayout({ cabinet }: { cabinet: Cabinet }) {
-  const { state } = useAuth()
   const location = useLocation()
   const menuId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -101,11 +99,9 @@ export function CabinetLayout({ cabinet }: { cabinet: Cabinet }) {
                 </li>
               ))}
             </ul>
-            {state.status === 'signedIn' && (
-              <div className={`mt-4 ${style.signOut}`}>
-                <SignOutButton />
-              </div>
-            )}
+            <div className={`mt-4 ${style.signOut}`}>
+              <SignOutButton />
+            </div>
           </nav>
         </div>
       </header>
