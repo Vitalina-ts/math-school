@@ -1,0 +1,12 @@
+/* Кольори теми замість стандартних кольорів FullCalendar. */
+.lesson-calendar {
+  --fc-classic-primary: var(--color-blue);
+  --fc-classic-today: var(--color-tab);
+  --fc-classic-now: var(--color-red);
+  --fc-classic-background: #fff;
+  --fc-classic-foreground: var(--color-ink);
+  --fc-classic-faint-foreground: var(--color-dim);
+  --fc-classic-muted-foreground: var(--color-dim);
+  --fc-classic-border: var(--color-line);
+  --fc-classic-strong-border: var(--color-bline);
+}
