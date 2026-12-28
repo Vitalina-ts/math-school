@@ -30,8 +30,8 @@ createRoot(root).render(
       <AuthProvider>
         <BrowserRouter>
           <Routes>
+            <Route index element={<HomePage />} />
             <Route element={<Layout />}>
-              <Route index element={<HomePage />} />
               <Route path="about" element={<AboutPage />} />
               <Route path="components" element={<ComponentsPage />} />
               <Route path="styles" element={<StylesPage />} />

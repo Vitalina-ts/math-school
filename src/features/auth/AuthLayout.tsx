@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { AuthIllustration } from './AuthIllustration'
+import { MathIllustration } from '../../components/MathIllustration'
 
 /** Спільний вигляд сторінок входу й пароля. На телефоні — без малюнка. */
 export function AuthLayout({
@@ -27,7 +27,7 @@ export function AuthLayout({
         </div>
       </main>
       <div className="hidden bg-blue lg:sticky lg:top-0 lg:flex lg:h-dvh lg:items-end lg:overflow-hidden">
-        <AuthIllustration />
+        <MathIllustration />
       </div>
     </div>
   )

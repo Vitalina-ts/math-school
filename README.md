@@ -92,4 +92,8 @@ npm run db:reset
 2. Email Templates → Reset Password: тема й текст із `supabase/templates/recovery.html`. Стандартний лист із цим сайтом не працює.
 3. Вимкніть самостійну реєстрацію: акаунти створює адміністратор.
 
+Фото на головній (`src/assets/images/lesson.webp`) — обрізаний знімок з [Unsplash](https://unsplash.com/photos/young-boy-studies-at-a-laptop-and-notebook-qPl8Qy8NPyY), ліцензія Unsplash License.
+
+Картинка для соцмереж (`public/og.png`) потребує повної адреси сайту. Без налаштувань збірка бере адресу, яку дає Cloudflare. Коли зʼявиться власний домен, додайте в Production змінну `VITE_SITE_URL`, наприклад `https://адреса-сайту`.
+
 Публічні змінні налаштовуйте окремо для Preview і Production. Значення `VITE_*` доступні у браузерній збірці, тому секретні ключі в них зберігати не можна.
