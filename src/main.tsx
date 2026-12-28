@@ -15,6 +15,7 @@ import { RequireRole } from './features/auth/RequireRole'
 import { CabinetLayout } from './features/cabinet/CabinetLayout'
 import { cabinets } from './features/cabinet/cabinets'
 import { SectionPage } from './features/cabinet/SectionPage'
+import { LazyTeacherCalendar } from './features/lessons/LazyTeacherCalendar'
 import { AboutPage } from './pages/AboutPage'
 import { AdminGroupsPage } from './pages/AdminGroupsPage'
 import { AdminLeadsPage } from './pages/AdminLeadsPage'
@@ -78,6 +79,9 @@ const router = createBrowserRouter(
               />
               <Route path="teachers" element={<AdminTeachersPage />} />
             </>
+          )}
+          {cabinet.role === 'teacher' && (
+            <Route path="calendar" element={<LazyTeacherCalendar />} />
           )}
           {cabinet.sections.map(({ path, label }) =>
             path ? (

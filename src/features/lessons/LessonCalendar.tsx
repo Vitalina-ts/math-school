@@ -1,0 +1,256 @@
+import FullCalendar, {
+  useCalendarController,
+  type EventDisplayInfo,
+} from '@fullcalendar/react'
+import dayGridPlugin from '@fullcalendar/react/daygrid'
+import listPlugin from '@fullcalendar/react/list'
+import uk from '@fullcalendar/react/locales/uk'
+import themePlugin from '@fullcalendar/react/themes/classic'
+import timeGridPlugin from '@fullcalendar/react/timegrid'
+import '@fullcalendar/react/skeleton.css'
+import '@fullcalendar/react/themes/classic/theme.css'
+import '@fullcalendar/react/themes/classic/palette.css'
+import './calendar.css'
+import { useEffect, useMemo, useState } from 'react'
+import { Button } from '../../components/ui/Button'
+import { timeZone } from '../../lib/dates'
+import { plural } from '../accounts/accountText'
+import { lessonColors } from './lessonColors'
+import { LessonDetails } from './LessonDetails'
+import {
+  fetchLessons,
+  lessonTypes,
+  type Lesson,
+  type LessonScope,
+  type Period,
+} from './lessons'
+import { visibleHours } from './visibleHours'
+
+const views = {
+  timeGridWeek: 'Тиждень',
+  dayGridMonth: 'Місяць',
+  listWeek: 'Список',
+}
+type View = keyof typeof views
+
+const plugins = [dayGridPlugin, timeGridPlugin, listPlugin, themePlugin]
+const weekTitle = { day: 'numeric', month: 'long', year: 'numeric' } as const
+const viewOptions = {
+  timeGridWeek: { titleFormat: weekTitle },
+  listWeek: { titleFormat: weekTitle },
+}
+const timeFormat = { hour: '2-digit', minute: '2-digit' } as const
+
+function LessonBlock({ event, timeText, view }: EventDisplayInfo) {
+  const { type, status } = event.extendedProps as Pick<
+    Lesson,
+    'type' | 'status'
+  >
+  const cancelled = status === 'cancelled'
+  const inWeek = view.type === 'timeGridWeek'
+  const minutes = (Number(event.end) - Number(event.start)) / 60_000
+  // Висота в тижні залежить від тривалості: короткому уроку — два рядки.
+  // Повний текст завжди є у вікні з деталями.
+  const nameClass = !inWeek
+    ? 'wrap-anywhere'
+    : minutes < 60
+      ? ''
+      : 'line-clamp-3 wrap-anywhere'
+  return (
+    <span
+      className={`block min-w-0 text-left ${view.type === 'listWeek' ? 'p-1 text-label' : 'text-[0.8125rem]/[1.2]'} ${cancelled ? 'line-through' : ''}`}
+    >
+      <span className={inWeek && minutes < 60 ? 'block truncate' : 'block'}>
+        <span className="font-bold">{timeText}</span>{' '}
+        <span className={`font-medium ${nameClass}`}>{event.title}</span>
+      </span>
+      <span
+        className={
+          inWeek && minutes < 60 ? 'block truncate' : 'block wrap-anywhere'
+        }
+      >
+        {lessonTypes[type]}
+      </span>
+      {cancelled && <span className="sr-only">Скасовано</span>}
+    </span>
+  )
+}
+
+type Props = LessonScope & {
+  /** Чи можна переносити уроки. База все одно перевіряє це сама. */
+  canEdit?: boolean
+}
+
+/** Календар уроків для всіх ролей. Час завжди за Києвом. */
+export function LessonCalendar({
+  onlyOwn = false,
+  withNotes = false,
+  canEdit = false,
+}: Props) {
+  const controller = useCalendarController()
+  const [initialView] = useState<View>(() =>
+    window.matchMedia('(min-width: 48rem)').matches
+      ? 'timeGridWeek'
+      : 'listWeek',
+  )
+  const [shown, setShown] = useState<Period & { title: string; view: View }>()
+  const [loaded, setLoaded] = useState<{
+    key: string
+    lessons: Lesson[] | null
+  }>()
+  const [attempt, setAttempt] = useState(0)
+  const [openId, setOpenId] = useState<string>()
+
+  const start = shown?.start
+  const end = shown?.end
+  const key = `${start} ${end} ${attempt}`
+
+  // Лише видимий період. Відповідь за попередній період уже не потрібна.
+  useEffect(() => {
+    if (!start || !end) return
+    let current = true
+    void fetchLessons({ start, end }, { onlyOwn, withNotes }).then(
+      (lessons) => {
+        if (current) setLoaded({ key, lessons })
+      },
+    )
+    return () => {
+      current = false
+    }
+  }, [key, start, end, onlyOwn, withNotes])
+
+  const loading = loaded?.key !== key
+  const lessons = loading ? undefined : loaded.lessons
+  const known = loaded?.lessons
+  const events = useMemo(
+    () =>
+      (known ?? []).map((lesson) => {
+        const { background, text } = lessonColors(
+          lesson.color,
+          lesson.status === 'cancelled',
+        )
+        return {
+          id: lesson.id,
+          title: lesson.name,
+          start: lesson.starts_at,
+          end: lesson.ends_at,
+          color: background,
+          contrastColor: text,
+          extendedProps: { type: lesson.type, status: lesson.status },
+        }
+      }),
+    [known],
+  )
+  const hours = useMemo(() => visibleHours(known ?? []), [known])
+  const opened = known?.find(({ id }) => id === openId)
+
+  let summary = 'Завантаження…'
+  if (lessons === null) summary = ''
+  else if (lessons?.length === 0) summary = 'У цьому періоді уроків немає.'
+  else if (lessons) {
+    summary = plural(lessons.length, 'урок', 'уроки', 'уроків')
+  }
+
+  return (
+    <div className="lesson-calendar rounded-14 border-2 border-line bg-white p-4 md:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            aria-label="Попередній період"
+            onClick={() => controller.prev()}
+          >
+            ←
+          </Button>
+          <Button
+            variant="outline"
+            aria-label="Наступний період"
+            onClick={() => controller.next()}
+          >
+            →
+          </Button>
+          <Button variant="outline" onClick={() => controller.today()}>
+            Сьогодні
+          </Button>
+        </div>
+        <div role="group" aria-label="Вигляд" className="flex flex-wrap gap-2">
+          {Object.entries(views).map(([view, label]) => (
+            <Button
+              key={view}
+              variant={(shown?.view ?? initialView) === view ? 'dark' : 'soft'}
+              aria-pressed={(shown?.view ?? initialView) === view}
+              onClick={() => controller.changeView(view)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      </div>
+      <h2
+        aria-live="polite"
+        className="mt-4 min-h-6 text-h3 first-letter:uppercase"
+      >
+        {shown?.title}
+      </h2>
+      <p role="status" className="mt-1 mb-4 min-h-5 text-label text-dim">
+        {summary}
+      </p>
+      {lessons === null && (
+        <div role="alert" className="mb-4">
+          <p className="mb-4">
+            Не вдалося завантажити уроки. Перевірте інтернет.
+          </p>
+          <Button onClick={() => setAttempt(attempt + 1)}>
+            Спробувати ще раз
+          </Button>
+        </div>
+      )}
+      {/* Сім днів не вміщуються на телефоні: гортається календар, а не сторінка. */}
+      <div aria-busy={loading} className="overflow-x-auto">
+        <div className={shown?.view === 'listWeek' ? '' : 'min-w-176'}>
+          <FullCalendar
+            controller={controller}
+            plugins={plugins}
+            initialView={initialView}
+            views={viewOptions}
+            locale={uk}
+            firstDay={1}
+            timeZone={timeZone}
+            headerToolbar={false}
+            height="auto"
+            editable={canEdit}
+            events={events}
+            allDaySlot={false}
+            slotMinTime={hours.min}
+            slotMaxTime={hours.max}
+            slotMinHeight={56}
+            slotHeaderFormat={timeFormat}
+            slotEventOverlap={false}
+            nowIndicator
+            eventDisplay="block"
+            eventTimeFormat={timeFormat}
+            displayEventEnd={false}
+            eventContent={(info) => <LessonBlock {...info} />}
+            eventClick={({ event }) => setOpenId(event.id)}
+            noEventsText={lessons?.length === 0 ? 'Уроків немає' : ' '}
+            datesSet={({ start, end, view }) =>
+              setShown({
+                start: start.toISOString(),
+                end: end.toISOString(),
+                title: view.title,
+                view: view.type as View,
+              })
+            }
+          />
+        </div>
+      </div>
+      {opened && (
+        <LessonDetails
+          lesson={opened}
+          withNotes={withNotes}
+          onClose={() => setOpenId(undefined)}
+        />
+      )}
+    </div>
+  )
+}

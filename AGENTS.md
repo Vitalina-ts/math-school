@@ -44,6 +44,7 @@ npm run build
 - `src/features/admin-leads` і `src/pages/AdminLeadsPage.tsx` — заявки в кабінеті адміністратора. Назви статусів — у `leadStatus.ts`.
 - `src/features/students`, `src/pages/AdminStudentsPage.tsx` і `AdminStudentPage.tsx` — список і профіль учня. Фільтри списку живуть в адресі: `filters.ts`.
 - `src/features/groups` і `src/pages/AdminGroupsPage.tsx` — групи та їхній склад. Колір вибирають у спільному `src/features/students/ColorPicker.tsx`.
+- `src/features/lessons` — уроки. `LessonCalendar.tsx` — спільний календар для всіх ролей на FullCalendar 7: чиї уроки, чи показувати нотатки й чи можна змінювати, задають параметри. Час за Києвом він рахує сам, окремий плагін поясів не потрібен.
 - `src/components/ui/Table.tsx` — спільна таблиця, на телефоні — картки.
 - `src/lib/dates.ts` — час за Києвом. `src/lib/unsavedChanges.ts` — попередження про незбережене.
 - `src/features/leads` — форма заявки. Сервер — `supabase/functions/create-lead`, правила полів спільні: `lead.ts`.
