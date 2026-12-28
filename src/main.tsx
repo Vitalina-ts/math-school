@@ -16,6 +16,7 @@ import { CabinetLayout } from './features/cabinet/CabinetLayout'
 import { cabinets } from './features/cabinet/cabinets'
 import { SectionPage } from './features/cabinet/SectionPage'
 import { AboutPage } from './pages/AboutPage'
+import { AdminGroupsPage } from './pages/AdminGroupsPage'
 import { AdminLeadsPage } from './pages/AdminLeadsPage'
 import { AdminStudentPage } from './pages/AdminStudentPage'
 import { AdminStudentsPage } from './pages/AdminStudentsPage'
@@ -69,6 +70,7 @@ const router = createBrowserRouter(
           {cabinet.role === 'admin' && (
             <>
               <Route path="leads/:leadId?" element={<AdminLeadsPage />} />
+              <Route path="groups/:groupId?" element={<AdminGroupsPage />} />
               <Route path="students" element={<AdminStudentsPage />} />
               <Route
                 path="students/:studentId"

@@ -7,7 +7,7 @@ import { connectionError, type Teacher } from '../accounts/accounts'
 import { plural } from '../accounts/accountText'
 import { formatNames } from '../admin-leads/leadText'
 import { FormMessage } from '../auth/FormMessage'
-import { studentColors } from './studentColors'
+import { ColorPicker } from './ColorPicker'
 import { checkDraft, type DraftErrors, type StudentDraft } from './studentDraft'
 import { saveStudent, type Student, type StudentChanges } from './students'
 
@@ -98,16 +98,6 @@ export function StudentForm({
       setMessage('Учня не знайдено або вхід завершився. Оновіть сторінку.')
     } else setMessage(`Не вдалося зберегти. ${connectionError}`)
   }
-
-  const customColor =
-    student.color && !studentColors.some(({ value }) => value === student.color)
-      ? [{ value: student.color, label: 'Теперішній', className: '' }]
-      : []
-  const colors = [
-    { value: '', label: 'Без кольору', className: 'bg-white' },
-    ...studentColors,
-    ...customColor,
-  ]
 
   return (
     <Card>
@@ -206,34 +196,11 @@ export function StudentForm({
               )}
             </div>
           )}
-          <fieldset>
-            <legend className="text-label font-medium">
-              Колір у календарі
-            </legend>
-            <div className="mt-1.5 flex flex-wrap gap-2">
-              {colors.map(({ value, label, className }) => (
-                <label
-                  key={value}
-                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-10 border-2 border-line px-3 text-label has-checked:border-blue has-checked:bg-tab has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue"
-                >
-                  <input
-                    type="radio"
-                    className="sr-only"
-                    name="color"
-                    onChange={field('color').onChange}
-                    value={value}
-                    checked={draft.color === value}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className={`size-5 rounded-7 border-2 border-bline ${className}`}
-                    style={className ? undefined : { backgroundColor: value }}
-                  />
-                  {label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <ColorPicker
+            value={draft.color}
+            saved={student.color}
+            onChange={(color) => onChange({ ...draft, color })}
+          />
         </fieldset>
         <div className="mt-5 space-y-3">
           <FormMessage error={message} />

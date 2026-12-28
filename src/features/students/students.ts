@@ -75,6 +75,15 @@ export async function fetchStudents(
   return { rows, total: rows[0]?.total ?? 0, page: rows[0]?.page ?? 1 }
 }
 
+/** null — учня немає або не вдалося завантажити. */
+export async function fetchStudent(id: string) {
+  if (!supabase) return null
+  const { data, error } = await supabase
+    .rpc('get_student', { p_id: id })
+    .maybeSingle()
+  return error ? null : (data as Student | null)
+}
+
 export type Profile = { student: Student; notes: Note[]; userId: string }
 
 /** 'missing' — такого учня немає, null — не вдалося завантажити. */
