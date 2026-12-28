@@ -192,6 +192,7 @@ export async function inTransaction(pg, run) {
           return {
             error: error.code,
             message: error.message,
+            detail: error.detail,
             rows: [],
             changed: 0,
           }

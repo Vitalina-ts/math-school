@@ -215,9 +215,10 @@ test('тему й статус можна змінити, навіть якщо 
   inTransaction(pg, async ({ as, server }) => {
     await save(as)
     const [lesson] = await future(server)
-    // Учня з індивідуальним уроком додали до групи пізніше.
-    await put(server, { student: id.solo })
-    await call(as, 'admin', 'add_group_member', [id.group, id.solo, true])
+    // Таке накладання могло лишитися з часу, коли вступ ще не перевіряли.
+    await server('alter table lessons disable trigger members_are_free')
+    await put(server, { student: id.hanna })
+    await server('alter table lessons enable trigger members_are_free')
     for (const change of [{ topic: 'Нова' }, { status: 'done' }]) {
       assert.equal(
         (await save(as, { id: lesson.id, ...change })).result,

@@ -36,7 +36,11 @@ export type AddResult =
   | 'member'
   | 'busy'
   | 'format'
+  | 'overlap'
   | 'failed'
+
+/** Урок учня, який накладається на урок групи. */
+export type OverlapLesson = { starts_at: string; ends_at: string }
 
 /** null — не вдалося завантажити. */
 export async function fetchGroups() {
@@ -112,14 +116,18 @@ export async function addMember(
   groupId: string,
   studentId: string,
   changeFormat: boolean,
-): Promise<AddResult> {
-  if (!supabase) return 'failed'
+): Promise<{ result: AddResult; lessons?: OverlapLesson[] }> {
+  if (!supabase) return { result: 'failed' }
   const { data, error } = await supabase.rpc('add_group_member', {
     p_group_id: groupId,
     p_student_id: studentId,
     p_change_format: changeFormat,
   })
-  return error ? 'failed' : data
+  // 23P01 — накладання: база нічого не змінила й назвала уроки учня.
+  if (error?.code === '23P01') {
+    return { result: 'overlap', lessons: JSON.parse(error.details) }
+  }
+  return { result: error ? 'failed' : data }
 }
 
 export async function removeMember(groupId: string, studentId: string) {
