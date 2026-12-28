@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { formatKyivFields } from '../../lib/dates'
+import { membersBusy } from './lessonDraft'
 import type { BusyDate } from './lessons'
 
-const reasons: Record<BusyDate['reason'], string> = {
+const reasons: Record<Exclude<BusyDate['reason'], 'members'>, string> = {
   teacher: 'у вас уже є урок',
   student: 'учень зайнятий',
+  group: 'у групи вже є урок',
   no_time: 'такого часу немає: переводять годинник',
 }
 
@@ -23,9 +25,10 @@ export function BusyDates({ title, dates }: Props) {
     >
       <p className="font-bold text-redt">{title}</p>
       <ul className="mt-2 list-disc space-y-1 pl-5">
-        {dates.map(({ at, reason }) => (
+        {dates.map(({ at, reason, students }) => (
           <li key={at}>
-            {formatKyivFields(at)} — {reasons[reason]}
+            {formatKyivFields(at)} —{' '}
+            {reason === 'members' ? membersBusy(students) : reasons[reason]}
           </li>
         ))}
       </ul>

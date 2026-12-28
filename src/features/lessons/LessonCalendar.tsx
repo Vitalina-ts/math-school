@@ -306,7 +306,7 @@ export function LessonCalendar({
           lesson={opened}
           withNotes={withNotes}
           onEdit={
-            canEdit && opened.type !== 'group'
+            canEdit && opened.group_active !== false
               ? () => {
                   setOpenId(undefined)
                   setForm({ draft: toDraft(opened), lesson: opened })
@@ -314,7 +314,7 @@ export function LessonCalendar({
               : undefined
           }
           onExtend={
-            canEdit && opened.series_id && opened.type === 'individual'
+            canEdit && opened.series_id && opened.group_active !== false
               ? () => {
                   setOpenId(undefined)
                   setExtending(opened)

@@ -19,6 +19,8 @@ const lesson = {
   type: 'individual',
   student_id: '2',
   series_id: null,
+  group_id: null,
+  group_url: null,
   status: 'planned',
   starts_at: '2027-07-05T13:00:00.000Z',
   ends_at: '2027-07-05T13:55:00.000Z',
@@ -101,4 +103,29 @@ test('про серію питаємо лише тоді, коли зміна ї
   assert.equal(asks({ topic: 'x' }, lesson), false)
   assert.equal(asks({ topic: 'x' }, { ...series, status: 'done' }), false)
   assert.equal(asks({ topic: 'x' }, series, before + 30 * 86_400_000), false)
+})
+
+test('груповий урок: група замість учня, посилання групи не копіюється', () => {
+  const url = 'https://example.test/group'
+  const group = {
+    ...lesson,
+    type: 'group',
+    student_id: null,
+    group_id: '7',
+    group_url: url,
+  }
+  const draft = toDraft(group)
+  assert.equal(draft.url, url, 'підставлено')
+  const saved = (change) => checkDraft({ ...draft, ...change }).changes
+  assert.equal(saved({}).student_id, null)
+  assert.equal(saved({}).group_id, '7')
+  assert.equal(saved({}).lesson_url, null)
+  assert.equal(saved({ url: '' }).lesson_url, null)
+  assert.equal(
+    saved({ url: 'https://example.test/one' }).lesson_url,
+    'https://example.test/one',
+  )
+  const { errors } = checkDraft({ ...newDraft(), type: 'group' })
+  assert.equal(errors.groupId, 'Виберіть групу')
+  assert.equal(errors.studentId, undefined)
 })

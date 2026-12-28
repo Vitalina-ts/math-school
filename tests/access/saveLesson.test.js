@@ -39,7 +39,7 @@ async function save(as, who, change = {}) {
     ],
   )
   assert.equal(error, undefined, message)
-  return rows[0].result
+  return rows[0].result.result
 }
 const added = async (server) =>
   server(`select l.id, l.teacher_id, l.updated_by, l.status, n.body as note

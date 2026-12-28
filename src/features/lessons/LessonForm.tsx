@@ -25,6 +25,7 @@ import {
   affectsSeries,
   checkDraft,
   isChanged,
+  membersBusy,
   trialMinutes,
   type LessonDraft,
   type LessonErrors,
@@ -32,6 +33,7 @@ import {
 import {
   createSeries,
   fetchLastUrl,
+  fetchOwnGroups,
   fetchOwnStudents,
   lessonStatuses,
   lessonTypes,
@@ -40,6 +42,7 @@ import {
   type BusyDate,
   type Lesson,
   type LessonChanges,
+  type OwnGroup,
   type OwnStudent,
   type SaveResult,
   type SeriesResult,
@@ -49,6 +52,7 @@ import {
 const fieldOrder: (keyof LessonDraft)[] = [
   'type',
   'studentId',
+  'groupId',
   'date',
   'time',
   'minutes',
@@ -64,8 +68,16 @@ const problems: Partial<
 > = {
   teacher_busy: { time: 'У цей час уже є урок. Виберіть інший.' },
   student_busy: { time: 'У цей час уже є урок: учень зайнятий.' },
+  group_busy: { time: 'У цей час у групи вже є урок. Виберіть інший.' },
+  group: { groupId: 'Ця група не ваша або вже закрита. Виберіть іншу.' },
   trial: { type: 'Пробний урок у цього учня вже є.' },
   student: { studentId: 'Це не ваш учень. Виберіть іншого.' },
+}
+
+type SaveAnswer = {
+  result: SaveResult | SeriesResult['result']
+  busy?: BusyDate[]
+  students?: string[]
 }
 
 type Props = {
@@ -88,6 +100,7 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
   const [saving, setSaving] = useState(false)
   // undefined — ще завантажуються, null — не вдалося.
   const [students, setStudents] = useState<OwnStudent[] | null>()
+  const [groups, setGroups] = useState<OwnGroup[] | null>()
   // Зміни, які чекають на підтвердження.
   const [asking, setAsking] = useState<LessonChanges | null>(null)
   const [leaving, setLeaving] = useState(false)
@@ -101,18 +114,34 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
   const dirty = isChanged(initial, draft)
   const blocker = useUnsavedChanges(dirty)
 
-  const loadStudents = useCallback(
-    () => fetchOwnStudents().then(setStudents),
+  const loadChoices = useCallback(
+    () =>
+      Promise.all([
+        fetchOwnStudents().then(setStudents),
+        fetchOwnGroups().then(setGroups),
+      ]),
     [],
   )
   useEffect(() => {
-    void loadStudents()
-  }, [loadStudents])
+    void loadChoices()
+  }, [loadChoices])
 
   const options = [...(students ?? [])]
   // Учень уроку міг стати неактивним або перейти в групу.
   if (lesson?.student_id && !options.some(({ id }) => id === lesson.student_id))
     options.unshift({ id: lesson.student_id, name: lesson.name })
+
+  const groupOptions = [...(groups ?? [])]
+  // Поки групи завантажуються або якщо групу вже закрили.
+  if (
+    lesson?.group_id &&
+    !groupOptions.some(({ id }) => id === lesson.group_id)
+  )
+    groupOptions.unshift({
+      id: lesson.group_id,
+      name: lesson.name,
+      lesson_url: lesson.group_url,
+    })
 
   const change = (change: Partial<LessonDraft>) => {
     setBusy([])
@@ -126,6 +155,7 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
     })
   }
   const inSeries = Boolean(lesson?.series_id)
+  const isGroup = draft.type === 'group'
   const firstStart = draft.weeks && fromKyivFields(draft.date, draft.time)
   const lastStart =
     firstStart &&
@@ -142,7 +172,22 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
     const minutes = type === 'trial' ? trialMinutes : ''
     // Пробний урок не повторюється.
     const weeks = type === 'trial' ? '' : draft.weeks
-    change(touched.current.minutes ? { type, weeks } : { type, weeks, minutes })
+    const next: Partial<LessonDraft> = { type, weeks }
+    if (!touched.current.minutes) next.minutes = minutes
+    // Учня замінює група, і навпаки. Підставлене посилання вже не підходить.
+    if ((type === 'group') !== isGroup) {
+      chosenStudent.current = ''
+      Object.assign(next, { studentId: '', groupId: '', groupUrl: '' })
+      if (!touched.current.url) next.url = ''
+    }
+    change(next)
+  }
+
+  function changeGroup(groupId: string) {
+    const groupUrl = groups?.find(({ id }) => id === groupId)?.lesson_url ?? ''
+    // Власне посилання уроку лишаємо, посилання групи міняємо разом із нею.
+    const own = touched.current.url && draft.url.trim() !== draft.groupUrl
+    change({ groupId, groupUrl, ...(own ? {} : { url: groupUrl }) })
   }
 
   function changeStudent(studentId: string) {
@@ -181,12 +226,15 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
     setMessage(undefined)
     setBusy([])
     setSaving(true)
-    const { result, busy } =
-      lesson && following
-        ? await updateSeries(lesson.id, changes)
-        : draft.weeks
-          ? await createSeries(Number(draft.weeks), changes)
-          : { result: await saveLesson(lesson?.id, changes), busy: [] }
+    const {
+      result,
+      busy = [],
+      students: busyStudents,
+    }: SaveAnswer = lesson && following
+      ? await updateSeries(lesson.id, changes)
+      : draft.weeks
+        ? await createSeries(Number(draft.weeks), changes)
+        : await saveLesson(lesson?.id, changes)
     setSaving(false)
     if (result === 'saved') {
       showToast(savedText(changes, following))
@@ -194,7 +242,10 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
       return
     }
     if (result === 'busy') return setBusy(busy)
-    const found = problems[result]
+    const found =
+      result === 'members_busy'
+        ? { time: `У цей час ${membersBusy(busyStudents)}.` }
+        : problems[result]
     if (found) {
       showErrors(document.getElementById(formId) as HTMLFormElement, found)
     } else if (result === 'missing') {
@@ -373,7 +424,7 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
         <div className="grid gap-5 sm:grid-cols-2">
           <Select
             label="Тип"
-            disabled={inSeries}
+            disabled={inSeries || lesson?.type === 'group'}
             {...field('type')}
             onChange={(event) =>
               changeType(event.target.value as LessonDraft['type'])
@@ -381,39 +432,73 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
           >
             <option value="individual">{lessonTypes.individual}</option>
             <option value="trial">{lessonTypes.trial}</option>
+            {/* Готовий урок не перетворюємо на груповий: створіть новий. */}
+            {(!lesson || lesson.type === 'group') && (
+              <option value="group">{lessonTypes.group}</option>
+            )}
           </Select>
-          <Select
-            label="Учень"
-            required
-            disabled={inSeries}
-            hint={
-              inSeries
-                ? 'У щотижневому уроці учня змінити не можна'
-                : students?.length === 0
-                  ? 'У вас поки немає активних індивідуальних учнів'
-                  : undefined
-            }
-            {...field('studentId')}
-            onChange={(event) => changeStudent(event.target.value)}
-          >
-            <option value="">
-              {students === undefined ? 'Завантаження…' : 'Виберіть учня'}
-            </option>
-            {options.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
+          {isGroup ? (
+            <Select
+              label="Група"
+              required
+              disabled={inSeries}
+              hint={
+                inSeries
+                  ? 'У щотижневому уроці групу змінити не можна'
+                  : groups?.length === 0
+                    ? 'У вас поки немає активних груп'
+                    : undefined
+              }
+              {...field('groupId')}
+              onChange={(event) => changeGroup(event.target.value)}
+            >
+              <option value="">
+                {groups === undefined ? 'Завантаження…' : 'Виберіть групу'}
               </option>
-            ))}
-          </Select>
+              {groupOptions.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </Select>
+          ) : (
+            <Select
+              label="Учень"
+              required
+              disabled={inSeries}
+              hint={
+                inSeries
+                  ? 'У щотижневому уроці учня змінити не можна'
+                  : students?.length === 0
+                    ? 'У вас поки немає активних індивідуальних учнів'
+                    : undefined
+              }
+              {...field('studentId')}
+              onChange={(event) => changeStudent(event.target.value)}
+            >
+              <option value="">
+                {students === undefined ? 'Завантаження…' : 'Виберіть учня'}
+              </option>
+              {options.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </Select>
+          )}
         </div>
-        {students === null && (
+        {(isGroup ? groups : students) === null && (
           <div role="alert" className="space-y-3 text-label">
-            <p>Не вдалося завантажити учнів. Перевірте інтернет.</p>
+            <p>
+              Не вдалося завантажити {isGroup ? 'групи' : 'учнів'}. Перевірте
+              інтернет.
+            </p>
             <Button
               variant="outline"
               onClick={() => {
                 setStudents(undefined)
-                void loadStudents()
+                setGroups(undefined)
+                void loadChoices()
               }}
             >
               Спробувати ще раз
@@ -451,7 +536,7 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
             </Select>
           )}
         </div>
-        {!lesson && draft.type === 'individual' && (
+        {!lesson && draft.type !== 'trial' && (
           <div className="space-y-3">
             <Checkbox
               label="Повторювати щотижня"
@@ -484,6 +569,11 @@ export function LessonForm({ initial, lesson, onClose, onSaved }: Props) {
           label="Посилання на урок"
           type="url"
           placeholder="https://"
+          hint={
+            isGroup
+              ? 'Підставлено посилання групи. Зміна діє лише для цього уроку або серії'
+              : undefined
+          }
           {...field('url')}
           onChange={(event) => {
             touched.current.url = true
