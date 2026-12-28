@@ -42,6 +42,8 @@ npm run build
 - `src/pages/NewPasswordPage.tsx` — новий пароль за посиланням із листа, також для запрошень (`type=invite`).
 - `src/lib/supabase.ts` — підключення до Supabase.
 - `src/features/admin-leads` і `src/pages/AdminLeadsPage.tsx` — заявки в кабінеті адміністратора. Назви статусів — у `leadStatus.ts`.
+- `src/features/students`, `src/pages/AdminStudentsPage.tsx` і `AdminStudentPage.tsx` — список і профіль учня. Фільтри списку живуть в адресі: `filters.ts`.
+- `src/components/ui/Table.tsx` — спільна таблиця, на телефоні — картки.
 - `src/lib/dates.ts` — час за Києвом. `src/lib/unsavedChanges.ts` — попередження про незбережене.
 - `src/features/leads` — форма заявки. Сервер — `supabase/functions/create-lead`, правила полів спільні: `lead.ts`.
 - `src/features/accounts` — запрошення та доступ. Акаунти створює лише `supabase/functions/invite-user`, правила полів спільні: `account.ts`.

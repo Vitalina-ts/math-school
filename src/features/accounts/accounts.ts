@@ -83,13 +83,17 @@ export async function fetchAccount(id: string) {
 }
 
 /** Доступ змінює база за правилом адміністратора. */
-export async function setTeacherAccess(id: string, isActive: boolean) {
+export async function setAccess(
+  id: string,
+  role: 'student' | 'teacher',
+  isActive: boolean,
+) {
   if (!supabase) return false
   const { data, error } = await supabase
     .from('profiles')
     .update({ is_active: isActive })
     .eq('id', id)
-    .eq('role', 'teacher')
+    .eq('role', role)
     .select('id')
   return !error && data.length === 1
 }
