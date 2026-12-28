@@ -23,18 +23,17 @@ function AccountStatus({ studentId }: { studentId: string }) {
     }
   }, [studentId, attempt])
 
+  function reload() {
+    setAccount(undefined)
+    setAttempt((value) => value + 1)
+  }
+
   if (account === undefined) return <p role="status">Завантаження…</p>
   if (account === null) {
     return (
       <div role="alert" className="space-y-3">
         <p>Не вдалося завантажити акаунт. Перевірте інтернет.</p>
-        <Button
-          variant="outline"
-          onClick={() => {
-            setAccount(undefined)
-            setAttempt((value) => value + 1)
-          }}
-        >
+        <Button variant="outline" onClick={reload}>
           Спробувати ще раз
         </Button>
       </div>
@@ -49,7 +48,11 @@ function AccountStatus({ studentId }: { studentId: string }) {
         </Badge>
       </div>
       {account.is_pending && (
-        <ResendButton id={studentId} email={account.email} />
+        <ResendButton
+          id={studentId}
+          email={account.email}
+          onOutdated={reload}
+        />
       )}
     </div>
   )

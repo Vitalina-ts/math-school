@@ -22,8 +22,8 @@ const messages: Record<string, string> = {
   teacher: 'Цей викладач уже недоступний. Виберіть іншого.',
   limited:
     'Забагато листів за короткий час. Зачекайте кілька хвилин і спробуйте ще раз.',
-  activated: 'Людина вже активувала запрошення. Оновіть сторінку.',
-  missing: 'Доступ вимкнено або акаунта немає. Оновіть сторінку.',
+  activated: 'Людина вже активувала запрошення.',
+  missing: 'Доступ вимкнено або акаунта немає.',
   signedOut: 'Вхід завершився. Увійдіть ще раз.',
   forbidden: 'Запрошувати може лише адміністратор.',
   cleanup:
@@ -35,6 +35,8 @@ export type InviteResult = {
   /** Текст для людини, якщо не вдалося. */
   message?: string
   fields?: AccountErrors
+  /** Акаунт змінився, доки сторінка була відкрита: дані треба оновити. */
+  outdated?: boolean
 }
 
 async function callInvite(body: object): Promise<InviteResult> {
@@ -55,7 +57,8 @@ async function callInvite(body: object): Promise<InviteResult> {
     return { ok: false, fields: reply.fields }
   }
   const message = messages[reply?.error]
-  return message ? { ok: false, message } : failed
+  const outdated = reply?.error === 'activated' || reply?.error === 'missing'
+  return message ? { ok: false, message, outdated } : failed
 }
 
 export const inviteAccount = (account: object) =>

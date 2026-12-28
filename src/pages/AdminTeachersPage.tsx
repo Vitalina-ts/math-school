@@ -93,7 +93,11 @@ function TeacherCard({
       </dl>
       <div className="mt-3 flex flex-wrap items-start gap-3">
         {teacher.is_pending && teacher.is_active && (
-          <ResendButton id={teacher.id} email={teacher.email} />
+          <ResendButton
+            id={teacher.id}
+            email={teacher.email}
+            onOutdated={() => void reload()}
+          />
         )}
         <Button
           variant={teacher.is_active ? 'danger' : 'primary'}
