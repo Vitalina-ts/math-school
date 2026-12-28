@@ -31,6 +31,13 @@ test('люди й група', async () => {
   assert.equal((await rows(`select id from groups`)).length, 1)
 })
 
+test('заявки в усіх статусах', async () => {
+  const [{ missing }] = await rows(`
+    select count(*)::int as missing from unnest(enum_range(null::lead_status)) needed
+    where needed not in (select status from leads)`)
+  assert.equal(missing, 0)
+})
+
 test('уроки на минулий, цей і наступний тижні', async () => {
   const weeks = await rows(`
     select distinct (date_trunc('week', starts_at at time zone 'Europe/Kyiv')::date

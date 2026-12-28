@@ -1,5 +1,5 @@
 /** Малюнок із Figma. Вбудований у сторінку, щоб формула мала шрифт сайту. */
-export function AuthIllustration() {
+export function MathIllustration() {
   return (
     <svg aria-hidden="true" viewBox="0 0 600 430" className="w-full">
       <circle cx="330" cy="230" r="205" fill="#3854e6" />

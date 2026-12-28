@@ -17,6 +17,8 @@
   --color-dim: #4d5376;
   --color-bline: #8b93bd;
   --color-tab: #eef1ff;
+  --color-photo: #dfe4ff;
+  --color-soft: #e0e5fb;
 
   --font-heading: 'Unbounded', 'Unbounded Fallback', sans-serif;
   --font-sans: 'Onest', 'Onest Fallback', sans-serif;
@@ -30,6 +32,9 @@
   --text-h3: 1.25rem; /* 20px */
   --text-h3--line-height: 1.15;
   --text-h3--font-weight: 700;
+  --text-symbol: 2.125rem; /* 34px, лише формули на картках напрямів */
+  --text-symbol--line-height: 1.15;
+  --text-symbol--font-weight: 700;
   --text-lead: 1.1875rem; /* 19px */
   --text-lead--line-height: 1.42;
   --text-body: 1.0625rem; /* 17px */
@@ -49,9 +54,25 @@
   --radius-14: 14px;
 }
 
+/* Тло в клітинку, як у зошиті. Колір самого тла задає bg-*. */
+@utility bg-squares {
+  background-image:
+    linear-gradient(to right, var(--color-soft) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-soft) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: 21px 7px;
+}
+
 @layer base {
   html {
     scrollbar-gutter: stable;
+  }
+
+  /* Плавно прокручуємо лише меню головної сторінки. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(#zapys) {
+      scroll-behavior: smooth;
+    }
   }
 
   html:has(dialog:modal) {

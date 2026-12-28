@@ -460,9 +460,15 @@
     },
   },
 
+  "functions": {
+    "create-lead": {
+      // Заявку надсилають без входу. Людину перевіряє Turnstile у самій функції.
+      "verify_jwt": false,
+    },
+  },
+
   "edge_runtime": {
-    // Увімкнути разом із першою Edge Function (картка 5).
-    "enabled": false,
+    "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.
     // `per_worker` (default) — enables hot reload during local development.
     // `oneshot` — fallback mode if hot reload causes issues (e.g. in large repos or with symlinks).

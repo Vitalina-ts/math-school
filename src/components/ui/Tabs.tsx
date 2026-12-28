@@ -12,16 +12,25 @@ type TabsProps = {
   /** Назва групи вкладок для програм зчитування з екрана. */
   label: string
   tabs: Tab[]
+  /** Вибрана вкладка, якщо нею керує сторінка. Разом з onSelect. */
+  selected?: string
+  onSelect?: (id: string) => void
 }
 
-export function Tabs({ label, tabs }: TabsProps) {
+export function Tabs({ label, tabs, selected, onSelect }: TabsProps) {
   const baseId = useId()
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
-  const [selectedId, setSelectedId] = useState(tabs[0]?.id)
+  const [ownId, setOwnId] = useState(tabs[0]?.id)
+  const selectedId = selected ?? ownId
   const selectedIndex = Math.max(
     0,
     tabs.findIndex((tab) => tab.id === selectedId),
   )
+
+  function select(id: string) {
+    setOwnId(id)
+    onSelect?.(id)
+  }
 
   function handleKeyDown(event: KeyboardEvent) {
     const last = tabs.length - 1
@@ -35,7 +44,7 @@ export function Tabs({ label, tabs }: TabsProps) {
     if (next === undefined) return
 
     event.preventDefault()
-    setSelectedId(tabs[next].id)
+    select(tabs[next].id)
     buttons.current[next]?.focus()
   }
 
@@ -59,7 +68,7 @@ export function Tabs({ label, tabs }: TabsProps) {
             aria-controls={`${baseId}-panel-${tab.id}`}
             aria-selected={index === selectedIndex}
             tabIndex={index === selectedIndex ? 0 : -1}
-            onClick={() => setSelectedId(tab.id)}
+            onClick={() => select(tab.id)}
             className="min-h-12 cursor-pointer rounded-10 bg-tab px-5 text-label font-bold text-ink aria-selected:bg-ink aria-selected:text-white"
           >
             {tab.label}

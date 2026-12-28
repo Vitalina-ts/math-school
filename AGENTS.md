@@ -36,10 +36,14 @@ npm run build
 
 - `src/components/ui` — готові кнопки, поля, мітки, картки, вкладки, вікно, повідомлення. Використовуй їх.
 - `src/pages` — сторінки.
+- `src/content/home.ts` — усі тексти головної сторінки.
 - `src/features` — вхід (`auth`) і кабінети (`cabinet`).
 - `src/features/auth/RequireRole.tsx` — захист кабінету за роллю. Правила переходів — у `redirects.ts`.
 - `src/pages/NewPasswordPage.tsx` — новий пароль за посиланням із листа, також для запрошень (`type=invite`).
 - `src/lib/supabase.ts` — підключення до Supabase.
+- `src/features/admin-leads` і `src/pages/AdminLeadsPage.tsx` — заявки в кабінеті адміністратора. Назви статусів — у `leadStatus.ts`.
+- `src/lib/dates.ts` — час за Києвом. `src/lib/unsavedChanges.ts` — попередження про незбережене.
+- `src/features/leads` — форма заявки. Сервер — `supabase/functions/create-lead`, правила полів спільні: `lead.ts`.
 - `supabase/migrations` — таблиці та правила доступу. Міграцію, яку вже застосовано до бази, не змінюй: додай нову.
 - `docs/access.md` — хто що може читати й змінювати.
 - `tests` — тести.
@@ -48,7 +52,7 @@ npm run build
 
 Кольори, шрифти й розміри задано в `src/styles.css`. Використовуй їх за назвами (`bg-blue`, `text-ink`), а не кодами.
 
-- Кольори: `ink`, `blue`, `yel`, `red`, `redt`, `lav`, `mint`, `pink`, `peach`, `paper`, `line`, `dim`, `bline`, `tab`
+- Кольори: `ink`, `blue`, `yel`, `red`, `redt`, `lav`, `mint`, `pink`, `peach`, `paper`, `line`, `dim`, `bline`, `tab`, `photo`, `soft`
 - Заголовки: шрифт Unbounded, `font-heading`. Решта тексту: Onest, `font-sans`
 - Розміри: `text-h1`, `text-h2`, `text-h3`, `text-lead`, `text-body`, `text-small`, `text-label`, `text-badge`
 - Скруглення: `rounded-7`, `rounded-10`, `rounded-14`
@@ -138,5 +142,5 @@ npm run build
 Не вибирай сам, запитай школу:
 
 - чи бачить новий викладач старі приватні нотатки
-- скільки триває звичайний і пробний урок
+- скільки триває звичайний урок (пробний — 30 хвилин)
 - чи бачить учень групові уроки, що були до його вступу

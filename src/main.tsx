@@ -1,20 +1,29 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import {
+  createBrowserRouter,
+  createRoutesFromElements,
+  Navigate,
+  Route,
+  RouterProvider,
+} from 'react-router'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/ui/Toast'
+import { AdminCabinet } from './features/admin-leads/AdminCabinet'
 import { AuthProvider } from './features/auth/AuthProvider'
 import { RequireRole } from './features/auth/RequireRole'
 import { CabinetLayout } from './features/cabinet/CabinetLayout'
 import { cabinets } from './features/cabinet/cabinets'
 import { SectionPage } from './features/cabinet/SectionPage'
 import { AboutPage } from './pages/AboutPage'
+import { AdminLeadsPage } from './pages/AdminLeadsPage'
 import { ComponentsPage } from './pages/ComponentsPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NewPasswordPage } from './pages/NewPasswordPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { PrivacyPage } from './pages/PrivacyPage'
 import { StylesPage } from './pages/StylesPage'
 import './styles.css'
 
@@ -24,62 +33,73 @@ if (!root) {
   throw new Error('Missing application root')
 }
 
+// Data router потрібен, щоб попередити про незбережене перед переходом.
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <>
+      {' '}
+      <Route index element={<HomePage />} />
+      <Route element={<Layout />}>
+        <Route path="about" element={<AboutPage />} />
+        <Route path="components" element={<ComponentsPage />} />
+        <Route path="styles" element={<StylesPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+      <Route path="privacy" element={<PrivacyPage />} />
+      <Route path="login" element={<LoginPage />} />
+      <Route path="forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="new-password" element={<NewPasswordPage />} />
+      {cabinets.map((cabinet) => (
+        <Route
+          key={cabinet.path}
+          path={cabinet.path}
+          element={
+            <RequireRole role={cabinet.role}>
+              {cabinet.role === 'admin' ? (
+                <AdminCabinet cabinet={cabinet} />
+              ) : (
+                <CabinetLayout cabinet={cabinet} />
+              )}
+            </RequireRole>
+          }
+        >
+          {cabinet.role === 'admin' && (
+            <Route path="leads/:leadId?" element={<AdminLeadsPage />} />
+          )}
+          {cabinet.sections.map(({ path, label }) =>
+            path ? (
+              <Route
+                key={path}
+                path={path}
+                element={<SectionPage title={label} />}
+              />
+            ) : (
+              <Route
+                key="index"
+                index
+                element={<SectionPage title={label} />}
+              />
+            ),
+          )}
+          {cabinet.sections[0].path && (
+            // replace: інакше «Назад» повертав би на це саме перенаправлення.
+            <Route
+              index
+              element={<Navigate to={cabinet.sections[0].path} replace />}
+            />
+          )}
+          <Route path="*" element={<NotFoundPage homePath={cabinet.path} />} />
+        </Route>
+      ))}
+    </>,
+  ),
+)
+
 createRoot(root).render(
   <StrictMode>
     <ToastProvider>
       <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route element={<Layout />}>
-              <Route index element={<HomePage />} />
-              <Route path="about" element={<AboutPage />} />
-              <Route path="components" element={<ComponentsPage />} />
-              <Route path="styles" element={<StylesPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
-            <Route path="login" element={<LoginPage />} />
-            <Route path="forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="new-password" element={<NewPasswordPage />} />
-            {cabinets.map((cabinet) => (
-              <Route
-                key={cabinet.path}
-                path={cabinet.path}
-                element={
-                  <RequireRole role={cabinet.role}>
-                    <CabinetLayout cabinet={cabinet} />
-                  </RequireRole>
-                }
-              >
-                {cabinet.sections.map(({ path, label }) =>
-                  path ? (
-                    <Route
-                      key={path}
-                      path={path}
-                      element={<SectionPage title={label} />}
-                    />
-                  ) : (
-                    <Route
-                      key="index"
-                      index
-                      element={<SectionPage title={label} />}
-                    />
-                  ),
-                )}
-                {cabinet.sections[0].path && (
-                  // replace: інакше «Назад» повертав би на це саме перенаправлення.
-                  <Route
-                    index
-                    element={<Navigate to={cabinet.sections[0].path} replace />}
-                  />
-                )}
-                <Route
-                  path="*"
-                  element={<NotFoundPage homePath={cabinet.path} />}
-                />
-              </Route>
-            ))}
-          </Routes>
-        </BrowserRouter>
+        <RouterProvider router={router} />
       </AuthProvider>
     </ToastProvider>
   </StrictMode>,
