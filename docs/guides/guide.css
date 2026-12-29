@@ -1,4 +1,4 @@
-/* Одна інструкція — одна сторінка A4. Кольори як на сайті. */
+/* Кожен .page — одна сторінка A4. Кольори як на сайті. */
 @font-face {
   font-family: Onest;
   src: url('../../src/assets/fonts/onest-cyrillic.woff2');
@@ -31,16 +31,21 @@
 }
 body {
   width: 210mm;
-  height: 297mm;
   margin: 0 auto;
-  padding: 10mm;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 5mm;
   color: #161a3a;
   font:
     10.5pt/1.36 Onest,
     sans-serif;
+}
+.page {
+  height: 297mm;
+  padding: 10mm;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 5mm;
+}
+.page + .page {
+  break-before: page;
 }
 h1,
 h2 {
@@ -97,6 +102,23 @@ img {
   max-height: 100%;
   border: 0.3mm solid #d5daf0;
   border-radius: 2mm;
+}
+/* Остання картка на всю ширину: текст і знімок поруч. */
+.wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+}
+.wide > div {
+  flex: 1;
+}
+.shots {
+  display: flex;
+  flex-direction: column;
+  gap: 3mm;
+  min-height: 0;
+}
+.shots img {
+  flex: 0 1 auto;
 }
 footer {
   display: grid;
