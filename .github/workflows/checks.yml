@@ -1,0 +1,36 @@
+name: Перевірки
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Лише читання коду. Ключів, публікації сайту й бази тут немає.
+permissions:
+  contents: read
+
+# Новий коміт у pull request зупиняє перевірку попереднього.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Назву checks вказано в правилі гілки main на GitHub: не змінюйте її.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Дії закріплено за комітом: чужий код не зміниться без нашого відома.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Така сама, як NODE_VERSION на Cloudflare Pages.
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build
