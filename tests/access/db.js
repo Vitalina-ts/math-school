@@ -104,6 +104,8 @@ export const id = {
   oldMaterial: uuid(124), // не призначено, прибрано
   soloMove: uuid(111),
   otherMove: uuid(112),
+  soloPackage: uuid(131),
+  soloPayment: uuid(132), // 1000 грн із 2800 за пакет
 }
 
 const people = [
@@ -208,6 +210,11 @@ const seed = `
       ('${id.soloMove}', '${id.soloLesson}', '${id.solo}'),
       ('${id.otherMove}', '${id.otherLesson}', '${id.otherTeacher}')
     ) r (id, lesson_id, asked_by) join lessons l on l.id = r.lesson_id::uuid;
+  insert into student_prices (student_id, lesson_price) values ('${id.solo}', 40000);
+  insert into charges (id, student_id, kind, amount, lessons, charged_on) values
+    ('${id.soloPackage}', '${id.solo}', 'package', 280000, 8, '2026-01-10');
+  insert into payments (id, student_id, kind, amount, paid_on, charge_id) values
+    ('${id.soloPayment}', '${id.solo}', 'package', 100000, '2026-01-10', '${id.soloPackage}');
   -- Сповіщення, які створили самі ці дані, замінюємо на відомі.
   set constraints all immediate;
   delete from notifications;

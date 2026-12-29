@@ -11,6 +11,7 @@ import {
 } from '../features/accounts/accounts'
 import { ResendButton } from '../features/accounts/ResendButton'
 import { leadSummary } from '../features/admin-leads/leadText'
+import { LessonPrice } from '../features/payments/LessonPrice'
 import { studentStates } from '../features/students/filters'
 import { StudentActions } from '../features/students/StudentActions'
 import { colorClass } from '../features/students/studentColors'
@@ -130,24 +131,28 @@ function StudentProfile({ initial }: { initial: Data }) {
           }}
           onOutdated={() => void refresh()}
         />
-        <StudentNotes
-          studentId={student.id}
-          own={own}
-          others={data.notes.filter((note) => note !== own)}
-          text={noteDraft ?? own?.body ?? ''}
-          dirty={noteDirty}
-          onChange={setNoteDraft}
-          onSaved={({ id, body }) => {
-            const rest = data.notes.filter((note) => note !== own)
-            const created_at = own?.created_at ?? new Date().toISOString()
-            const note = { created_at, author_id: userId, author: null }
-            setData({
-              ...data,
-              notes: id ? [{ ...note, id, body }, ...rest] : rest,
-            })
-            setNoteDraft(null)
-          }}
-        />
+        <div className="space-y-6">
+          {/* Звичайна ціна залежить від формату: змінили його — питаємо знову. */}
+          <LessonPrice key={student.format} studentId={student.id} />
+          <StudentNotes
+            studentId={student.id}
+            own={own}
+            others={data.notes.filter((note) => note !== own)}
+            text={noteDraft ?? own?.body ?? ''}
+            dirty={noteDirty}
+            onChange={setNoteDraft}
+            onSaved={({ id, body }) => {
+              const rest = data.notes.filter((note) => note !== own)
+              const created_at = own?.created_at ?? new Date().toISOString()
+              const note = { created_at, author_id: userId, author: null }
+              setData({
+                ...data,
+                notes: id ? [{ ...note, id, body }, ...rest] : rest,
+              })
+              setNoteDraft(null)
+            }}
+          />
+        </div>
       </div>
       <Modal
         open={blocker.state === 'blocked'}

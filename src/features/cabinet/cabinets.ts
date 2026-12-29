@@ -14,9 +14,7 @@ export type Cabinet = {
   sections: Section[]
 }
 
-/*
- * Розділи першої версії. Оплати додамо сюди, коли вони зʼявляться.
- */
+/* Оплати бачить лише адміністратор. */
 export const cabinets: Cabinet[] = [
   {
     role: 'admin',
@@ -30,6 +28,7 @@ export const cabinets: Cabinet[] = [
       { path: 'groups', label: 'Групи' },
       { path: 'calendar', label: 'Календар' },
       { path: 'library', label: 'Бібліотека' },
+      { path: 'payments', label: 'Оплати' },
       { path: 'errors', label: 'Помилки' },
       { path: 'notifications', label: 'Сповіщення' },
     ],
