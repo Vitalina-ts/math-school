@@ -205,6 +205,17 @@ function Work({ id }: { id: string }) {
               </p>
             </section>
           )}
+          {work.status === 'reviewed' && last && (
+            <section className="rounded-14 border-2 border-line bg-white p-4 sm:p-6">
+              <h2 className="text-h3">Оцінка</h2>
+              <p className="mt-2 font-heading text-h2">{last.score} зі 100</p>
+              {last.teacher_comment && (
+                <p className="mt-2 wrap-anywhere whitespace-pre-line">
+                  {last.teacher_comment}
+                </p>
+              )}
+            </section>
+          )}
           <section className="min-w-0 rounded-14 border-2 border-line bg-white p-4 sm:p-6">
             <h2 className="text-h3">Завдання</h2>
             {task.description && (

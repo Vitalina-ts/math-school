@@ -85,6 +85,16 @@ export async function homeworkFileUrl(path: string, fileName: string) {
   return answer.data.signedUrl
 }
 
+/** Скільки секунд діє посилання для перегляду на сторінці. */
+export const viewSeconds = 300
+
+/** Посилання, щоб показати файл, а не завантажити його. */
+export async function homeworkViewUrl(path: string) {
+  const answer = await homeworkStorage()?.createSignedUrl(path, viewSeconds)
+  if (!answer || answer.error) throw new Error('Не вдалося відкрити файл.')
+  return answer.data.signedUrl
+}
+
 export async function removeHomeworkFiles(paths: string[]) {
   if (!paths.length) return true
   const answer = await homeworkStorage()?.remove(paths)

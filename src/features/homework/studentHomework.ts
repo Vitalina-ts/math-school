@@ -8,10 +8,13 @@ export type WorkRow = {
   assignments: { title: string; due_at: string | null }
 }
 export type WorkAttempt = {
+  id: string
   number: number
   student_comment: string | null
   submitted_at: string
   result: 'returned' | 'reviewed' | null
+  score: number | null
+  reviewed_at: string | null
   teacher_comment: string | null
   submission_files: (HomeworkFile & { position: number })[]
 }
@@ -30,15 +33,35 @@ export async function getMyWorks() {
   return answer && !answer.error ? (answer.data as unknown as WorkRow[]) : null
 }
 
-export async function getMyWork(id: string) {
+export type ResultRow = WorkRow & {
+  submission_attempts: Pick<
+    WorkAttempt,
+    'number' | 'score' | 'teacher_comment' | 'reviewed_at'
+  >[]
+}
+
+/** Перевірені роботи учня з оцінками. null — не вдалося завантажити. */
+export async function getMyResults() {
   const answer = await supabase
     ?.from('submissions')
     .select(
-      `id, status,
-      assignments!inner(title, description, due_at, link_url, assignment_files(path, file_name)),
-      submission_attempts(number, student_comment, submitted_at, result, teacher_comment,
-        submission_files(path, file_name, position))`,
+      'id, status, assignments!inner(title, due_at), submission_attempts(number, score, teacher_comment, reviewed_at)',
     )
+    .eq('status', 'reviewed')
+  return answer && !answer.error
+    ? (answer.data as unknown as ResultRow[])
+    : null
+}
+
+export const workColumns = `id, status,
+  assignments!inner(title, description, due_at, link_url, assignment_files(path, file_name)),
+  submission_attempts(id, number, student_comment, submitted_at, result, score, teacher_comment,
+    reviewed_at, submission_files(path, file_name, position))`
+
+export async function getMyWork(id: string) {
+  const answer = await supabase
+    ?.from('submissions')
+    .select(workColumns)
     .eq('id', id)
     .order('number', { referencedTable: 'submission_attempts' })
     .maybeSingle()
