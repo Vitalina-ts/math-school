@@ -67,6 +67,7 @@ const nothing = {
   student_prices: [],
   charges: [],
   payments: [],
+  site_versions: [],
 }
 const tables = Object.keys(nothing)
 const keyColumn = {
@@ -106,6 +107,7 @@ const visible = {
     student_prices: ['solo'],
     charges: ['soloPackage'],
     payments: ['soloPayment'],
+    site_versions: ['oldSite', 'liveSite', 'draftSite'],
   },
   teacher: {
     ...nothing,
@@ -203,11 +205,11 @@ describe('Читання: кожен бачить рівно свої рядки
 })
 
 describe('База закрита за замовчуванням', () => {
-  check('перевірка читання охоплює всі 23 таблиці', async ({ server }) => {
+  check('перевірка читання охоплює всі 24 таблиці', async ({ server }) => {
     const rows = await server(
       `select tablename from pg_tables where schemaname = 'public'`,
     )
-    assert.equal(rows.length, 23)
+    assert.equal(rows.length, 24)
     assert.deepEqual(rows.map((row) => row.tablename).sort(), tables.sort())
   })
   check('RLS увімкнено на кожній таблиці', async ({ server }) => {
@@ -229,7 +231,7 @@ describe('База закрита за замовчуванням', () => {
       }
     },
   )
-  check('без входу немає жодного дозволу', async ({ server }) => {
+  check('без входу доступне лише опубліковане на сайті', async ({ server }) => {
     assert.deepEqual(
       await server(`
         select table_name, privilege_type from information_schema.column_privileges
@@ -240,8 +242,9 @@ describe('База закрита за замовчуванням', () => {
       await server(`
         select p.proname from pg_proc p
         where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
-          and has_function_privilege('anon', p.oid, 'execute')`),
-      [],
+          and has_function_privilege('anon', p.oid, 'execute')
+        order by 1`),
+      [{ proname: 'is_published_site_photo' }, { proname: 'published_site' }],
     )
   })
   check('токен без профілю не бачить нічого', async ({ server, as }) => {

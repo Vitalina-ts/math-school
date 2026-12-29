@@ -18,7 +18,7 @@ function toJpeg(canvas: HTMLCanvasElement, quality: number) {
  * Перемальовує фото: браузер сам повертає його правильно, а новий файл не має
  * прихованих даних, зокрема місця зйомки.
  */
-async function compressPhoto(file: File) {
+export async function compressPhoto(file: File, maxSide?: number) {
   const url = URL.createObjectURL(file)
   const image = new Image()
   image.src = url
@@ -34,7 +34,11 @@ async function compressPhoto(file: File) {
     URL.revokeObjectURL(url)
   }
 
-  const { width, height } = fitPhoto(image.naturalWidth, image.naturalHeight)
+  const { width, height } = fitPhoto(
+    image.naturalWidth,
+    image.naturalHeight,
+    maxSide,
+  )
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height

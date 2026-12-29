@@ -75,6 +75,19 @@
     }
   }
 
+  /* Головна чекає на тексти з бази: видно лише синій перший екран. */
+  .home-waiting > * {
+    visibility: hidden;
+  }
+  .home-waiting > :first-child {
+    visibility: visible;
+    & h1,
+    & p,
+    & a {
+      visibility: hidden;
+    }
+  }
+
   html:has(dialog:modal) {
     overflow: hidden;
   }

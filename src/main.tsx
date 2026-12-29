@@ -23,6 +23,7 @@ import { AdminErrorsPage } from './pages/AdminErrorsPage'
 import { AdminGroupsPage } from './pages/AdminGroupsPage'
 import { AdminLeadsPage } from './pages/AdminLeadsPage'
 import { AdminPaymentsPage } from './pages/AdminPaymentsPage'
+import { AdminSitePage } from './pages/AdminSitePage'
 import { AdminStudentPage } from './pages/AdminStudentPage'
 import { AdminStudentsPage } from './pages/AdminStudentsPage'
 import { AdminTeacherPage } from './pages/AdminTeacherPage'
@@ -107,6 +108,7 @@ const router = createBrowserRouter(
               <Route path="teachers" element={<AdminTeachersPage />} />
               <Route path="library" element={<LibraryPage isAdmin />} />
               <Route path="payments" element={<AdminPaymentsPage />} />
+              <Route path="site" element={<AdminSitePage />} />
               <Route path="errors" element={<AdminErrorsPage />} />
               <Route
                 path="teachers/:teacherId"
