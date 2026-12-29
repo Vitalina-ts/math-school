@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { SignOutButton } from '../auth/SignOutButton'
+import { UnreadContext, useUnreadCount } from '../notifications/notifications'
 import type { Cabinet } from './cabinets'
 
 const styles = {
@@ -32,6 +33,11 @@ export function CabinetLayout({
   news?: Record<string, number>
 }) {
   const location = useLocation()
+  const unread = useUnreadCount(location.pathname)
+  const counts: Record<string, number> = {
+    ...news,
+    notifications: unread.count,
+  }
   const menuId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
@@ -99,12 +105,12 @@ export function CabinetLayout({
                         : cabinet.path
                     }
                     end={section.path === ''}
-                    className="flex min-h-12 items-center rounded-10 px-4 text-label font-medium hover:bg-tab aria-[current=page]:bg-ink aria-[current=page]:font-bold aria-[current=page]:text-white"
+                    className="flex min-h-12 items-center gap-2 rounded-10 px-4 text-label font-medium hover:bg-tab aria-[current=page]:bg-ink aria-[current=page]:font-bold aria-[current=page]:text-white"
                   >
                     {section.label}
-                    {news[section.path] > 0 && (
+                    {counts[section.path] > 0 && (
                       <span className="ml-auto rounded-7 bg-yel px-2.5 py-0.75 text-badge text-ink">
-                        {news[section.path]}
+                        {counts[section.path]}
                         <span className="sr-only"> нових</span>
                       </span>
                     )}
@@ -121,7 +127,9 @@ export function CabinetLayout({
       <main
         className={`min-w-0 flex-1 px-4 py-8 md:px-8 ${cabinet.menu === 'top' ? 'mx-auto max-w-6xl' : ''}`}
       >
-        <Outlet />
+        <UnreadContext value={unread.refresh}>
+          <Outlet />
+        </UnreadContext>
       </main>
     </div>
   )

@@ -13,6 +13,7 @@ import '@fullcalendar/react/themes/classic/theme.css'
 import '@fullcalendar/react/themes/classic/palette.css'
 import './calendar.css'
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { timeZone, toKyivFields } from '../../lib/dates'
 import { plural } from '../accounts/accountText'
@@ -119,6 +120,14 @@ export function LessonCalendar({
   teacherId = '',
 }: Props) {
   const controller = useCalendarController()
+  // Зі сповіщення відкриваємо одразу тиждень потрібного уроку: ?date=2027-01-04.
+  const [params] = useSearchParams()
+  const date = params.get('date') ?? ''
+  const [initialDate] = useState(() =>
+    /^\d{4}-\d\d-\d\d$/.test(date) && !Number.isNaN(Date.parse(date))
+      ? date
+      : undefined,
+  )
   // На планшеті тиждень не вміщується поряд із меню: починаємо зі списку.
   const [initialView] = useState<View>(() =>
     window.matchMedia('(min-width: 64rem)').matches
@@ -288,6 +297,7 @@ export function LessonCalendar({
             controller={controller}
             plugins={plugins}
             initialView={initialView}
+            initialDate={initialDate}
             views={viewOptions}
             locale={uk}
             firstDay={1}

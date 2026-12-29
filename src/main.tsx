@@ -34,6 +34,7 @@ import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NewPasswordPage } from './pages/NewPasswordPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { NotificationsPage } from './pages/NotificationsPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { StudentResultsPage } from './pages/StudentResultsPage'
 import {
@@ -107,6 +108,10 @@ const router = createBrowserRouter(
           <Route
             path="calendar"
             element={<LazyCalendar role={cabinet.role} />}
+          />
+          <Route
+            path="notifications"
+            element={<NotificationsPage role={cabinet.role} />}
           />
           {cabinet.role !== 'admin' && (
             <Route index element={<CabinetHomePage role={cabinet.role} />} />

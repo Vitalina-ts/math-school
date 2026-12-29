@@ -58,6 +58,7 @@ const nothing = {
   submission_attempts: [],
   submission_files: [],
   error_log: [],
+  notifications: [],
 }
 const tables = Object.keys(nothing)
 const keyColumn = {
@@ -82,6 +83,7 @@ const visible = {
     submission_attempts: attempts,
     submission_files: attempts,
     error_log: ['loggedError'],
+    notifications: ['adminNews'],
   },
   teacher: {
     ...nothing,
@@ -97,6 +99,7 @@ const visible = {
     submissions: ['soloWork', 'hannaWork', 'hlibWork'],
     submission_attempts: ['hannaAttempt', 'hlibAttempt'],
     submission_files: ['hannaAttempt', 'hlibAttempt'],
+    notifications: ['teacherNews'],
   },
   otherTeacher: {
     ...nothing,
@@ -111,6 +114,7 @@ const visible = {
     submissions: ['otherWork'],
     submission_attempts: ['otherAttempt'],
     submission_files: ['otherAttempt'],
+    notifications: ['otherTeacherNews'],
   },
   solo: {
     ...nothing,
@@ -120,6 +124,7 @@ const visible = {
     assignments: ['soloTask'],
     assignment_files: ['soloTask'],
     submissions: ['soloWork'],
+    notifications: ['soloNews'],
   },
   hanna: {
     ...nothing,
@@ -133,6 +138,7 @@ const visible = {
     submissions: ['hannaWork'],
     submission_attempts: ['hannaAttempt'],
     submission_files: ['hannaAttempt'],
+    notifications: ['hannaNews'],
   },
   disabledTeacher: nothing,
   disabledStudent: nothing,
@@ -160,11 +166,11 @@ describe('Читання: кожен бачить рівно свої рядки
 })
 
 describe('База закрита за замовчуванням', () => {
-  check('перевірка читання охоплює всі 14 таблиць', async ({ server }) => {
+  check('перевірка читання охоплює всі 15 таблиць', async ({ server }) => {
     const rows = await server(
       `select tablename from pg_tables where schemaname = 'public'`,
     )
-    assert.equal(rows.length, 14)
+    assert.equal(rows.length, 15)
     assert.deepEqual(rows.map((row) => row.tablename).sort(), tables.sort())
   })
   check('RLS увімкнено на кожній таблиці', async ({ server }) => {
