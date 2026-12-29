@@ -63,6 +63,7 @@ const nothing = {
   time_off: [],
   materials: [],
   assignment_materials: [],
+  reschedule_requests: [],
 }
 const tables = Object.keys(nothing)
 const keyColumn = {
@@ -97,6 +98,7 @@ const visible = {
     time_off: ['teacherOff', 'otherTeacherOff'],
     materials: ['soloMaterial', 'groupMaterial', 'freeMaterial', 'oldMaterial'],
     assignment_materials: ['soloTask', 'groupTask'],
+    reschedule_requests: ['soloMove', 'otherMove'],
   },
   teacher: {
     ...nothing,
@@ -117,6 +119,7 @@ const visible = {
     time_off: ['teacherOff'],
     materials: ['soloMaterial', 'groupMaterial', 'freeMaterial'],
     assignment_materials: ['soloTask', 'groupTask'],
+    reschedule_requests: ['soloMove'],
   },
   otherTeacher: {
     ...nothing,
@@ -136,6 +139,7 @@ const visible = {
     time_off: ['otherTeacherOff'],
     materials: ['soloMaterial', 'freeMaterial'],
     assignment_materials: [],
+    reschedule_requests: ['otherMove'],
   },
   solo: {
     ...nothing,
@@ -148,6 +152,7 @@ const visible = {
     notifications: ['soloNews'],
     materials: ['soloMaterial'],
     assignment_materials: ['soloTask'],
+    reschedule_requests: ['soloMove'],
   },
   hanna: {
     ...nothing,
@@ -191,11 +196,11 @@ describe('Читання: кожен бачить рівно свої рядки
 })
 
 describe('База закрита за замовчуванням', () => {
-  check('перевірка читання охоплює всі 19 таблиць', async ({ server }) => {
+  check('перевірка читання охоплює всі 20 таблиць', async ({ server }) => {
     const rows = await server(
       `select tablename from pg_tables where schemaname = 'public'`,
     )
-    assert.equal(rows.length, 19)
+    assert.equal(rows.length, 20)
     assert.deepEqual(rows.map((row) => row.tablename).sort(), tables.sort())
   })
   check('RLS увімкнено на кожній таблиці', async ({ server }) => {

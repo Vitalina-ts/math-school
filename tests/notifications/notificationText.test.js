@@ -40,6 +40,21 @@ test('урок і серія', () => {
   assert.match(series.lines[0], /^Уроків: 8\. Перший: /)
 })
 
+test('перенесення уроку: запит, згода, відмова', () => {
+  const asked = item({ kind: 'reschedule_asked', student: marko, ...lesson })
+  const text = notificationText(asked)
+  assert.match(text.lines[0], /^Новий час: .*00:30–01:30/)
+  assert.equal(text.lines[1], 'Марко Перший')
+  assert.equal(notificationLink(asked, 'teacher').to, '/teacher')
+  const declined = item({ kind: 'reschedule_declined', ...lesson })
+  assert.match(notificationText(declined).lines[0], /^Урок лишається: /)
+  const accepted = item({ kind: 'reschedule_accepted', ...lesson })
+  assert.equal(
+    notificationLink(accepted, 'student').to,
+    '/student/calendar?date=2027-01-05',
+  )
+})
+
 test('робота: учень, викладач, рядок без доступу', () => {
   const work = item({
     kind: 'work_submitted',

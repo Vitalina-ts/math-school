@@ -25,6 +25,8 @@ type Props = {
   onEdit?: () => void
   /** Є — показуємо «Продовжити серію». */
   onExtend?: () => void
+  /** Перенесення за згодою обох. */
+  children?: ReactNode
   onClose: () => void
 }
 
@@ -34,6 +36,7 @@ export function LessonDetails({
   withNotes,
   onEdit,
   onExtend,
+  children,
   onClose,
 }: Props) {
   const status = lessonStatuses[lesson.status]
@@ -82,6 +85,7 @@ export function LessonDetails({
             )}
           </div>
         )}
+        {children && <div className="mb-4">{children}</div>}
         <dl>
           {lesson.teacher && <Row label="Викладач">{lesson.teacher}</Row>}
           <Row label="Тема">{lesson.topic}</Row>
