@@ -1,0 +1,113 @@
+/* Одна інструкція — одна сторінка A4. Кольори як на сайті. */
+@font-face {
+  font-family: Onest;
+  src: url('../../src/assets/fonts/onest-cyrillic.woff2');
+  font-weight: 100 900;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Onest;
+  src: url('../../src/assets/fonts/onest-latin.woff2');
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: Unbounded;
+  src: url('../../src/assets/fonts/unbounded-cyrillic.woff2');
+  font-weight: 200 900;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Unbounded;
+  src: url('../../src/assets/fonts/unbounded-latin.woff2');
+  font-weight: 200 900;
+}
+@page {
+  size: A4;
+  margin: 0;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto;
+  padding: 10mm;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 5mm;
+  color: #161a3a;
+  font:
+    10.5pt/1.36 Onest,
+    sans-serif;
+}
+h1,
+h2 {
+  font-family: Unbounded, sans-serif;
+  line-height: 1.2;
+}
+h1 {
+  font-size: 18pt;
+}
+h2 {
+  font-size: 11.5pt;
+  margin-bottom: 2mm;
+}
+main {
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  gap: 5mm;
+  min-height: 0;
+}
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 3mm;
+  min-height: 0;
+  padding: 4mm;
+  border: 0.5mm solid #d5daf0;
+  border-radius: 4mm;
+}
+ol {
+  padding-left: 5mm;
+}
+li + li {
+  margin-top: 0.8mm;
+}
+img {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center top;
+}
+/* Знімок із телефона вузький: ставимо поруч із текстом. */
+.phone section {
+  font-size: 10pt;
+  flex-direction: row;
+}
+.phone section > div {
+  flex: 1;
+}
+.phone img {
+  flex: 0 0 38mm;
+  align-self: flex-start;
+  max-height: 100%;
+  border: 0.3mm solid #d5daf0;
+  border-radius: 2mm;
+}
+footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5mm;
+}
+footer div {
+  padding: 4mm;
+  border-radius: 4mm;
+  background: #ffedb2;
+}
+footer div + div {
+  background: #eef1ff;
+}
