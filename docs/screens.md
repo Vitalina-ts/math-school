@@ -42,25 +42,27 @@
 | `/teacher/homework/:workId`            | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/teacher/homework/new`                | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/teacher/homework/:assignmentId/edit` | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/teacher/hours`                       | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/teacher/notifications`               | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | Невідома адреса                        | ✓   | ✓   | ✓   | ✓    | «Не знайдено» |
 
 ## Адміністратор
 
-| Адреса                       | 360 | 390 | 768 | 1440 | Стани         |
-| ---------------------------- | --- | --- | --- | ---- | ------------- |
-| `/admin/leads`               | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
-| `/admin/leads/:leadId`       | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
-| `/admin/students`            | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
-| `/admin/students/:studentId` | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
-| `/admin/teachers`            | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
-| `/admin/teachers/:teacherId` | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
-| `/admin/groups`              | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
-| `/admin/groups/:groupId`     | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
-| `/admin/calendar`            | ✓   | ✓   | ✓   | ✓¹   | З П ! Д       |
-| `/admin/errors`              | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
-| `/admin/notifications`       | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
-| Невідома адреса              | ✓   | ✓   | ✓   | ✓    | «Не знайдено» |
+| Адреса                             | 360 | 390 | 768 | 1440 | Стани         |
+| ---------------------------------- | --- | --- | --- | ---- | ------------- |
+| `/admin/leads`                     | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/admin/leads/:leadId`             | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/admin/students`                  | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/admin/students/:studentId`       | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/admin/teachers`                  | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/admin/teachers/:teacherId`       | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/admin/teachers/:teacherId/hours` | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/admin/groups`                    | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/admin/groups/:groupId`           | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/admin/calendar`                  | ✓   | ✓   | ✓   | ✓¹   | З П ! Д       |
+| `/admin/errors`                    | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/admin/notifications`             | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| Невідома адреса                    | ✓   | ✓   | ✓   | ✓    | «Не знайдено» |
 
 `/admin` одразу відкриває `/admin/leads`.
 

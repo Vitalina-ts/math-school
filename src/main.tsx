@@ -47,6 +47,10 @@ import {
   TeacherHomeworkPage,
 } from './pages/TeacherHomeworkPage'
 import { TeacherReviewPage } from './pages/TeacherReviewPage'
+import {
+  AdminTeacherHoursPage,
+  TeacherHoursPage,
+} from './pages/WorkingHoursPage'
 import './styles.css'
 
 const root = document.getElementById('root')
@@ -103,6 +107,10 @@ const router = createBrowserRouter(
                 path="teachers/:teacherId"
                 element={<AdminTeacherPage />}
               />
+              <Route
+                path="teachers/:teacherId/hours"
+                element={<AdminTeacherHoursPage />}
+              />
             </>
           )}
           <Route
@@ -118,6 +126,7 @@ const router = createBrowserRouter(
           )}
           {cabinet.role === 'teacher' && (
             <>
+              <Route path="hours" element={<TeacherHoursPage />} />
               <Route path="homework" element={<TeacherHomeworkPage />} />
               <Route path="homework/:workId" element={<TeacherReviewPage />} />
               <Route

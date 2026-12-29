@@ -155,6 +155,15 @@ export async function fetchNextLesson(scope: LessonScope, now = new Date()) {
   return lessons && lessons[0]
 }
 
+/** Майбутні заплановані уроки: власні або, для адміністратора, викладача. */
+export const fetchPlannedLessons = (ofTeacher?: string, now = new Date()) =>
+  selectLessons({ onlyOwn: ofTeacher === undefined }, (query) => {
+    const planned = query
+      .eq('status', 'planned')
+      .gt('starts_at', now.toISOString())
+    return ofTeacher ? planned.eq('teacher_id', ofTeacher) : planned
+  })
+
 export type LessonChanges = {
   /** Діє лише для адміністратора: викладач завжди ставить урок собі. */
   teacher_id: string | null
@@ -274,7 +283,30 @@ export const extendSeries = (seriesId: string, lastId: string, weeks: number) =>
     p_weeks: weeks,
   })
 
-export type SeriesEnd = { id: string; starts_at: string }
+/** Цей і наступні уроки серії, яких торкнеться updateSeries. */
+export async function fetchFollowing(
+  lesson: Lesson,
+  now = new Date(),
+): Promise<{ starts_at: string; ends_at: string }[] | null> {
+  if (!supabase || !lesson.series_id) return null
+  const { data, error } = await supabase
+    .from('lessons')
+    .select('starts_at, ends_at')
+    .eq('series_id', lesson.series_id)
+    .eq('teacher_id', lesson.teacher_id)
+    .eq('status', 'planned')
+    .gte('starts_at', lesson.starts_at)
+    .gt('starts_at', now.toISOString())
+    .order('starts_at')
+  return error ? null : data
+}
+
+export type SeriesEnd = {
+  id: string
+  teacher_id: string
+  starts_at: string
+  ends_at: string
+}
 
 /** Останній урок серії. null — не вдалося завантажити. */
 export async function fetchLastInSeries(
@@ -283,7 +315,7 @@ export async function fetchLastInSeries(
   if (!supabase) return null
   const { data, error } = await supabase
     .from('lessons')
-    .select('id, starts_at')
+    .select('id, teacher_id, starts_at, ends_at')
     .eq('series_id', seriesId)
     .order('starts_at', { ascending: false })
     .order('id')
@@ -291,7 +323,8 @@ export async function fetchLastInSeries(
   return error ? null : ((data[0] as SeriesEnd | undefined) ?? null)
 }
 
-async function myId() {
+/** id людини, яка зараз увійшла. */
+export async function myId() {
   const session = await supabase?.auth.getSession()
   return session?.data.session?.user.id
 }

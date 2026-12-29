@@ -129,6 +129,7 @@ export function AdminCalendarPage() {
         show="teacher"
         matches={matches}
         teachers={teachers}
+        hoursOf={teacher || undefined}
         teacherId={
           teachers.some(({ id, is_active }) => id === teacher && is_active)
             ? teacher

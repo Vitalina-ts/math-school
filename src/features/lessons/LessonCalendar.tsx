@@ -18,6 +18,8 @@ import { Button } from '../../components/ui/Button'
 import { timeZone, toKyivFields } from '../../lib/dates'
 import { plural } from '../accounts/accountText'
 import type { Teacher } from '../accounts/accounts'
+import { fetchSchedule } from '../hours/hours'
+import { offPeriods, type Schedule } from '../hours/workingHours'
 import { ExtendSeries } from './ExtendSeries'
 import { lessonColors } from './lessonColors'
 import { newDraft, toDraft, type LessonDraft } from './lessonDraft'
@@ -97,6 +99,11 @@ type Props = LessonScope & {
    * викладач, topic — лише тема, для учня.
    */
   show?: 'type' | 'teacher' | 'topic'
+  /**
+   * Чиї робочі години показати фоном: mine — власні, або id викладача для
+   * адміністратора. Учневі їх не показуємо.
+   */
+  hoursOf?: string
   /** Фільтр. Немає — показуємо все. Передавайте сталу функцію. */
   matches?: (lesson: Lesson) => boolean
   /** Для адміністратора: у формі зʼявиться вибір викладача. */
@@ -118,6 +125,7 @@ export function LessonCalendar({
   matches,
   teachers,
   teacherId = '',
+  hoursOf,
 }: Props) {
   const controller = useCalendarController()
   // Зі сповіщення відкриваємо одразу тиждень потрібного уроку: ?date=2027-01-04.
@@ -165,6 +173,43 @@ export function LessonCalendar({
       current = false
     }
   }, [key, start, end, onlyOwn, withNotes, teacherNames])
+
+  // Фон — лише підказка: якщо години не завантажились, календар працює без неї.
+  const [hoursLoaded, setHoursLoaded] = useState<{
+    of: string
+    schedule: Schedule | null
+  }>()
+  useEffect(() => {
+    if (!hoursOf) return
+    let current = true
+    void fetchSchedule(hoursOf === 'mine' ? undefined : hoursOf).then(
+      (schedule) => {
+        if (current) setHoursLoaded({ of: hoursOf, schedule })
+      },
+    )
+    return () => {
+      current = false
+    }
+  }, [hoursOf, attempt])
+  const schedule =
+    hoursOf && hoursLoaded?.of === hoursOf ? hoursLoaded.schedule : null
+  const view = shown?.view
+  const background = useMemo(() => {
+    if (!schedule || !start || !end) return []
+    const month = view === 'dayGridMonth'
+    return offPeriods(
+      schedule,
+      toKyivFields(start).date,
+      toKyivFields(end).date,
+      month,
+    ).map((period) => ({
+      ...period,
+      id: `off-${period.start}`,
+      allDay: month,
+      display: 'background',
+      color: 'var(--color-bline)',
+    }))
+  }, [schedule, start, end, view])
 
   const loading = loaded?.key !== key
   const all = loaded?.lessons
@@ -280,6 +325,15 @@ export function LessonCalendar({
       <p role="status" className="mt-1 mb-4 min-h-5 text-label text-dim">
         {summary}
       </p>
+      {background.length > 0 && shown?.view !== 'listWeek' && (
+        <p className="mb-4 flex items-center gap-2 text-label">
+          <span
+            aria-hidden="true"
+            className="size-5 shrink-0 rounded-7 border-2 border-line bg-bline/30"
+          />
+          Неробочий час
+        </p>
+      )}
       {lessons === null && (
         <div role="alert" className="mb-4">
           <p className="mb-4">
@@ -304,7 +358,7 @@ export function LessonCalendar({
             timeZone={timeZone}
             headerToolbar={false}
             height="auto"
-            events={events}
+            events={[...events, ...background]}
             allDaySlot={false}
             slotMinTime={hours.min}
             slotMaxTime={hours.max}
@@ -317,7 +371,9 @@ export function LessonCalendar({
             eventTimeFormat={timeFormat}
             displayEventEnd={false}
             eventContent={(info) => <LessonBlock {...info} />}
-            eventClick={({ event }) => setOpenId(event.id)}
+            eventClick={({ event }) => {
+              if (event.display !== 'background') setOpenId(event.id)
+            }}
             noEventsText={lessons?.length === 0 ? 'Уроків немає' : ' '}
             dateClick={
               canEdit
