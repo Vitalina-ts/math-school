@@ -52,6 +52,7 @@
 | `/admin/students`            | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/admin/students/:studentId` | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/admin/teachers`            | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/admin/teachers/:teacherId` | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/admin/groups`              | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/admin/groups/:groupId`     | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/admin/calendar`            | ✓   | ✓   | ✓   | ✓¹   | З П ! Д       |

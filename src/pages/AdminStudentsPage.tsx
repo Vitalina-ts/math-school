@@ -48,7 +48,7 @@ const columns = (search: string): Column<StudentRow>[] => [
     label: 'Викладач або група',
     cell: (student) =>
       student.format === 'individual' ? (
-        student.teacher_name
+        (student.teacher_name ?? 'Без викладача')
       ) : student.group_name ? (
         <>
           Група «{student.group_name}»

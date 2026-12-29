@@ -73,7 +73,9 @@ function StudentProfile({ initial }: { initial: Data }) {
     ? `Викладач: ${teacher.first_name} ${teacher.last_name}`
     : student.group_name
       ? `Група «${student.group_name}», викладач: ${student.group_teacher_name}`
-      : 'Учня ще не додано до групи'
+      : student.format === 'individual'
+        ? 'Без викладача'
+        : 'Учня ще не додано до групи'
 
   return (
     <>

@@ -44,6 +44,7 @@ npm run build
 - `src/pages/ErrorPage.tsx` — замість білого екрана. `src/lib/errorText.ts` — відмови бази без технічного тексту.
 - `src/features/admin-leads` і `src/pages/AdminLeadsPage.tsx` — заявки в кабінеті адміністратора. Назви статусів — у `leadStatus.ts`.
 - `src/features/students`, `src/pages/AdminStudentsPage.tsx` і `AdminStudentPage.tsx` — список і профіль учня. Фільтри списку живуть в адресі: `filters.ts`.
+- `src/features/teachers`, `src/pages/AdminTeachersPage.tsx` і `AdminTeacherPage.tsx` — картки викладачів і сторінка викладача: імʼя, доступ, учні. Прибраного учня передають іншому або лишають без викладача (`teacher_id` порожній).
 - `src/features/groups` і `src/pages/AdminGroupsPage.tsx` — групи та їхній склад. Колір вибирають у спільному `src/features/students/ColorPicker.tsx`.
 - `src/features/lessons` — уроки. `LessonCalendar.tsx` — спільний календар для всіх ролей на FullCalendar 7: чиї уроки, чи показувати нотатки, що на прямокутнику й чи можна змінювати, задають параметри. Сторінки ролей завантажує `LazyCalendar.tsx`. Найближчий урок на головних учня й викладача — `NextLesson.tsx`. Додає й змінює уроки `LessonForm.tsx` через функцію бази `save_lesson`: індивідуальні, пробні та групові. Щотижневі серії — `create_lesson_series`, `update_lesson_series`, `extend_lesson_series`: правила повторення немає, уроки серії мають спільний `series_id`, дати рахує база за Києвом. Час за Києвом календар рахує сам, окремий плагін поясів не потрібен.
 - `src/components/ui/Table.tsx` — спільна таблиця, на телефоні — картки.
