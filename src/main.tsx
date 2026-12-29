@@ -15,6 +15,7 @@ import { RequireRole } from './features/auth/RequireRole'
 import { CabinetLayout } from './features/cabinet/CabinetLayout'
 import { cabinets } from './features/cabinet/cabinets'
 import { SectionPage } from './features/cabinet/SectionPage'
+import { TeacherCabinet } from './features/homework/TeacherCabinet'
 import { LazyCalendar } from './features/lessons/LazyCalendar'
 import { AboutPage } from './pages/AboutPage'
 import { AdminGroupsPage } from './pages/AdminGroupsPage'
@@ -30,6 +31,7 @@ import { LoginPage } from './pages/LoginPage'
 import { NewPasswordPage } from './pages/NewPasswordPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PrivacyPage } from './pages/PrivacyPage'
+import { StudentResultsPage } from './pages/StudentResultsPage'
 import {
   StudentHomeworkPage,
   StudentWorkPage,
@@ -39,6 +41,7 @@ import {
   TeacherHomeworkFormPage,
   TeacherHomeworkPage,
 } from './pages/TeacherHomeworkPage'
+import { TeacherReviewPage } from './pages/TeacherReviewPage'
 import './styles.css'
 
 const root = document.getElementById('root')
@@ -71,6 +74,8 @@ const router = createBrowserRouter(
             <RequireRole role={cabinet.role}>
               {cabinet.role === 'admin' ? (
                 <AdminCabinet cabinet={cabinet} />
+              ) : cabinet.role === 'teacher' ? (
+                <TeacherCabinet cabinet={cabinet} />
               ) : (
                 <CabinetLayout cabinet={cabinet} />
               )}
@@ -99,6 +104,7 @@ const router = createBrowserRouter(
           {cabinet.role === 'teacher' && (
             <>
               <Route path="homework" element={<TeacherHomeworkPage />} />
+              <Route path="homework/:workId" element={<TeacherReviewPage />} />
               <Route
                 path="homework/new"
                 element={<TeacherHomeworkFormPage />}
@@ -113,10 +119,11 @@ const router = createBrowserRouter(
             <>
               <Route path="homework" element={<StudentHomeworkPage />} />
               <Route path="homework/:workId" element={<StudentWorkPage />} />
+              <Route path="results" element={<StudentResultsPage />} />
             </>
           )}
           {cabinet.sections
-            .filter(({ path }) => path !== 'homework')
+            .filter(({ path }) => path !== 'homework' && path !== 'results')
             .map(({ path, label }) =>
               path ? (
                 <Route
