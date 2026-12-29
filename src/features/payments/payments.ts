@@ -44,6 +44,31 @@ export const kindNames: Record<PaymentKind, string> = {
   package: 'Пакет',
   refund: 'Повернення',
 }
+export type AccountEntry = {
+  id: string
+  kind: keyof typeof entryNames
+  /** Вплив на залишок: платіж додає, нарахування віднімає. */
+  amount: number
+  /** Заняття пакета: +8 — новий пакет, −1 — урок із пакета. */
+  lessons: number
+  day: string
+  note: string | null
+  cancelled: boolean
+}
+export type Account = {
+  balance: number
+  lessons_left: number
+  entries: AccountEntry[]
+}
+export const entryNames = {
+  individual_lesson: 'Індивідуальний урок',
+  group_lesson: 'Груповий урок',
+  package: 'Новий пакет',
+  package_return: 'Заняття повернено',
+  payment: 'Платіж',
+  refund: 'Повернення грошей',
+}
+
 /** Ціна з головної сторінки: 2800 грн за 8 занять. */
 export const packagePrice = 280_000
 const maxAmount = 10_000_000

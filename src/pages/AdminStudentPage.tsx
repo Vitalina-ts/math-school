@@ -12,6 +12,7 @@ import {
 import { ResendButton } from '../features/accounts/ResendButton'
 import { leadSummary } from '../features/admin-leads/leadText'
 import { LessonPrice } from '../features/payments/LessonPrice'
+import { StudentAccount } from '../features/payments/StudentAccount'
 import { studentStates } from '../features/students/filters'
 import { StudentActions } from '../features/students/StudentActions'
 import { colorClass } from '../features/students/studentColors'
@@ -134,6 +135,7 @@ function StudentProfile({ initial }: { initial: Data }) {
         <div className="space-y-6">
           {/* Звичайна ціна залежить від формату: змінили його — питаємо знову. */}
           <LessonPrice key={student.format} studentId={student.id} />
+          <StudentAccount studentId={student.id} />
           <StudentNotes
             studentId={student.id}
             own={own}
