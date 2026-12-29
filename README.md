@@ -27,6 +27,14 @@ npm run dev
 | `npm run db:stop`      | Зупинити тестову базу                       |
 | `npm run preview`      | Локальний запуск збірки з `dist`            |
 
+### Автоматичні перевірки
+
+GitHub сам запускає `npm test`, `npm run lint`, `npm run format:check` і `npm run build` для кожного pull request і для `main`. Налаштування — у `.github/workflows/checks.yml`.
+
+Результат видно внизу pull request, у рядку `checks`: зелена позначка — усе гаразд, червона — щось не пройшло. Натисніть на рядок і відкрийте крок із червоною позначкою: там текст помилки. Усі запуски — у вкладці Actions.
+
+Перевірка не публікує сайт і не змінює базу. Версія Node у ній має збігатися з `NODE_VERSION` на Cloudflare Pages.
+
 ## Структура
 
 - `src/components` — спільні компоненти.
