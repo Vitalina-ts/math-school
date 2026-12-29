@@ -8,7 +8,10 @@ export const homeworkFileTypes = [
   'application/pdf',
 ]
 const maxBytes = 10 * 1024 * 1024
-export const homeworkStorage = () => supabase?.storage.from('homework')
+/** library — матеріали бібліотеки: ті самі типи й розмір, але окреме сховище. */
+export type FileBucket = 'homework' | 'library'
+const homeworkStorage = (bucket: FileBucket = 'homework') =>
+  supabase?.storage.from(bucket)
 
 export function homeworkFileError(file: File) {
   if (!homeworkFileTypes.includes(file.type))
@@ -16,10 +19,14 @@ export function homeworkFileError(file: File) {
   if (file.size > maxBytes) return 'Файл має бути до 10 МБ.'
 }
 
-export async function uploadHomeworkFile(path: string, file: File) {
+export async function uploadHomeworkFile(
+  path: string,
+  file: File,
+  bucket?: FileBucket,
+) {
   const validation = homeworkFileError(file)
   if (validation) throw new Error(validation)
-  const answer = await homeworkStorage()?.upload(path, file, {
+  const answer = await homeworkStorage(bucket)?.upload(path, file, {
     contentType: file.type,
   })
   if (!answer || answer.error)
@@ -91,8 +98,12 @@ export function homeworkFilePath(
 const openError =
   'Файл не відкрився. Варто перевірити інтернет і натиснути ще раз.'
 
-export async function homeworkFileUrl(path: string, fileName: string) {
-  const answer = await homeworkStorage()?.createSignedUrl(path, 60, {
+export async function homeworkFileUrl(
+  path: string,
+  fileName: string,
+  bucket?: FileBucket,
+) {
+  const answer = await homeworkStorage(bucket)?.createSignedUrl(path, 60, {
     download: fileName,
   })
   if (!answer || answer.error) throw new Error(openError)
@@ -103,21 +114,46 @@ export async function homeworkFileUrl(path: string, fileName: string) {
 export const viewSeconds = 300
 
 /** Посилання, щоб показати файл, а не завантажити його. */
-export async function homeworkViewUrl(path: string) {
-  const answer = await homeworkStorage()?.createSignedUrl(path, viewSeconds)
+export async function homeworkViewUrl(path: string, bucket?: FileBucket) {
+  const answer = await homeworkStorage(bucket)?.createSignedUrl(
+    path,
+    viewSeconds,
+  )
   if (!answer || answer.error) throw new Error(openError)
   return answer.data.signedUrl
 }
 
-export async function removeHomeworkFiles(paths: string[]) {
+export async function removeHomeworkFiles(
+  paths: string[],
+  bucket?: FileBucket,
+) {
   if (!paths.length) return true
-  const answer = await homeworkStorage()?.remove(paths)
+  const answer = await homeworkStorage(bucket)?.remove(paths)
   return !!answer && !answer.error
 }
 
 /** Відкриває файл за тимчасовим посиланням. */
-export async function openHomeworkFile(path: string, fileName: string) {
+export async function openHomeworkFile(
+  path: string,
+  fileName: string,
+  bucket?: FileBucket,
+) {
   const link = document.createElement('a')
-  link.href = await homeworkFileUrl(path, fileName)
+  link.href = await homeworkFileUrl(path, fileName, bucket)
   link.click()
+}
+
+/** Показує файл у новій вкладці, не завантажуючи його. */
+export async function viewHomeworkFile(path: string, bucket?: FileBucket) {
+  // Вкладку відкриваємо одразу: після очікування телефон її заблокує.
+  const tab = window.open('', '_blank')
+  try {
+    const url = await homeworkViewUrl(path, bucket)
+    if (!tab) return window.location.assign(url)
+    tab.opener = null
+    tab.location.href = url
+  } catch (error) {
+    tab?.close()
+    throw error
+  }
 }

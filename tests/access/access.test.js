@@ -61,12 +61,15 @@ const nothing = {
   notifications: [],
   working_hours: [],
   time_off: [],
+  materials: [],
+  assignment_materials: [],
 }
 const tables = Object.keys(nothing)
 const keyColumn = {
   group_members: 'student_id',
   lesson_notes: 'lesson_id',
   assignment_files: 'assignment_id',
+  assignment_materials: 'assignment_id',
   submission_files: 'attempt_id',
 }
 const visible = {
@@ -92,6 +95,8 @@ const visible = {
       'disabledTeacherHours',
     ],
     time_off: ['teacherOff', 'otherTeacherOff'],
+    materials: ['soloMaterial', 'groupMaterial', 'freeMaterial', 'oldMaterial'],
+    assignment_materials: ['soloTask', 'groupTask'],
   },
   teacher: {
     ...nothing,
@@ -110,6 +115,8 @@ const visible = {
     notifications: ['teacherNews'],
     working_hours: ['teacherHours'],
     time_off: ['teacherOff'],
+    materials: ['soloMaterial', 'groupMaterial', 'freeMaterial'],
+    assignment_materials: ['soloTask', 'groupTask'],
   },
   otherTeacher: {
     ...nothing,
@@ -127,6 +134,8 @@ const visible = {
     notifications: ['otherTeacherNews'],
     working_hours: ['otherTeacherHours'],
     time_off: ['otherTeacherOff'],
+    materials: ['soloMaterial', 'freeMaterial'],
+    assignment_materials: [],
   },
   solo: {
     ...nothing,
@@ -137,6 +146,8 @@ const visible = {
     assignment_files: ['soloTask'],
     submissions: ['soloWork'],
     notifications: ['soloNews'],
+    materials: ['soloMaterial'],
+    assignment_materials: ['soloTask'],
   },
   hanna: {
     ...nothing,
@@ -151,6 +162,8 @@ const visible = {
     submission_attempts: ['hannaAttempt'],
     submission_files: ['hannaAttempt'],
     notifications: ['hannaNews'],
+    materials: ['groupMaterial'],
+    assignment_materials: ['groupTask'],
   },
   disabledTeacher: nothing,
   disabledStudent: nothing,
@@ -178,11 +191,11 @@ describe('Читання: кожен бачить рівно свої рядки
 })
 
 describe('База закрита за замовчуванням', () => {
-  check('перевірка читання охоплює всі 17 таблиць', async ({ server }) => {
+  check('перевірка читання охоплює всі 19 таблиць', async ({ server }) => {
     const rows = await server(
       `select tablename from pg_tables where schemaname = 'public'`,
     )
-    assert.equal(rows.length, 17)
+    assert.equal(rows.length, 19)
     assert.deepEqual(rows.map((row) => row.tablename).sort(), tables.sort())
   })
   check('RLS увімкнено на кожній таблиці', async ({ server }) => {

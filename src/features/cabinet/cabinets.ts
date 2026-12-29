@@ -15,7 +15,7 @@ export type Cabinet = {
 }
 
 /*
- * Розділи першої версії. Оплати й бібліотеку додамо сюди, коли вони зʼявляться.
+ * Розділи першої версії. Оплати додамо сюди, коли вони зʼявляться.
  */
 export const cabinets: Cabinet[] = [
   {
@@ -29,6 +29,7 @@ export const cabinets: Cabinet[] = [
       { path: 'teachers', label: 'Викладачі' },
       { path: 'groups', label: 'Групи' },
       { path: 'calendar', label: 'Календар' },
+      { path: 'library', label: 'Бібліотека' },
       { path: 'errors', label: 'Помилки' },
       { path: 'notifications', label: 'Сповіщення' },
     ],
@@ -42,6 +43,7 @@ export const cabinets: Cabinet[] = [
       { path: '', label: 'Головна' },
       { path: 'calendar', label: 'Календар' },
       { path: 'homework', label: 'Домашні завдання' },
+      { path: 'library', label: 'Бібліотека' },
       { path: 'hours', label: 'Робочі години' },
       { path: 'notifications', label: 'Сповіщення' },
     ],
@@ -55,6 +57,7 @@ export const cabinets: Cabinet[] = [
       { path: '', label: 'Головна' },
       { path: 'calendar', label: 'Календар' },
       { path: 'homework', label: 'Домашні завдання' },
+      { path: 'materials', label: 'Матеріали' },
       { path: 'results', label: 'Результати' },
       { path: 'notifications', label: 'Сповіщення' },
     ],

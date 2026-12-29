@@ -98,6 +98,10 @@ export const id = {
   disabledTeacherHours: uuid(103),
   teacherOff: uuid(104),
   otherTeacherOff: uuid(105),
+  soloMaterial: uuid(111), // у завданні soloTask
+  groupMaterial: uuid(112), // у groupTask, з бібліотеки прибрано
+  freeMaterial: uuid(113), // нікому не призначено
+  oldMaterial: uuid(114), // не призначено, прибрано
 }
 
 const people = [
@@ -156,6 +160,17 @@ const seed = `
   insert into assignment_files (assignment_id, path, file_name) values
     ('${id.soloTask}', 'a/solo', '1.pdf'), ('${id.otherTask}', 'a/other', '1.pdf'),
     ('${id.groupTask}', 'a/group', '1.pdf');
+  insert into storage.objects (bucket_id, name, owner_id)
+    select 'library', unnest(array['${id.soloMaterial}', '${id.groupMaterial}',
+      '${id.freeMaterial}', '${id.oldMaterial}']), '${id.admin}';
+  insert into materials
+    (id, title, topic, grade_from, grade_to, level, kind, source, file_name, archived_at) values
+    ('${id.soloMaterial}', 'Дроби', 'Дроби', 5, 6, 'easy', 'notes', 'Тест', '1.pdf', null),
+    ('${id.groupMaterial}', 'Похідна', 'НМТ', 10, 11, 'hard', 'tasks', 'Тест', '2.pdf', now()),
+    ('${id.freeMaterial}', 'Кути', 'Геометрія', 7, 7, 'medium', 'test', 'Тест', '3.pdf', null),
+    ('${id.oldMaterial}', 'Старе', 'Алгебра', 7, 9, 'medium', 'notes', 'Тест', '4.pdf', now());
+  insert into assignment_materials (assignment_id, material_id) values
+    ('${id.soloTask}', '${id.soloMaterial}'), ('${id.groupTask}', '${id.groupMaterial}');
   insert into submissions (id, assignment_id, student_id, status) values
     ('${id.soloWork}', '${id.soloTask}', '${id.solo}', 'assigned'),
     ('${id.otherWork}', '${id.otherTask}', '${id.otherSolo}', 'returned'),

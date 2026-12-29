@@ -13,6 +13,7 @@ const styles = {
     nav: 'md:block',
     signOut: '',
     list: 'md:flex-col',
+    link: '',
   },
   top: {
     page: '',
@@ -20,7 +21,8 @@ const styles = {
     bar: 'md:mx-auto md:max-w-6xl md:px-8',
     nav: 'md:flex md:items-center',
     signOut: 'md:mt-0 md:ml-4',
-    list: 'md:flex-row',
+    list: 'md:flex-row md:flex-wrap',
+    link: 'md:px-2.5 lg:px-4',
   },
 }
 
@@ -105,7 +107,7 @@ export function CabinetLayout({
                         : cabinet.path
                     }
                     end={section.path === ''}
-                    className="flex min-h-12 items-center gap-2 rounded-10 px-4 text-label font-medium hover:bg-tab aria-[current=page]:bg-ink aria-[current=page]:font-bold aria-[current=page]:text-white"
+                    className={`flex min-h-12 items-center gap-2 rounded-10 px-4 text-label font-medium hover:bg-tab aria-[current=page]:bg-ink aria-[current=page]:font-bold aria-[current=page]:text-white ${style.link}`}
                   >
                     {section.label}
                     {counts[section.path] > 0 && (

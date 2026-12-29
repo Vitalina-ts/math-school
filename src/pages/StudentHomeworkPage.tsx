@@ -20,6 +20,7 @@ import {
   worksToDo,
   worksWith,
 } from '../features/homework/workStatus'
+import { MaterialButtons } from '../features/library/MaterialButtons'
 import { formatDateTime } from '../lib/dates'
 import { openHomeworkFile } from '../lib/homeworkFiles'
 
@@ -252,6 +253,23 @@ function Work({ id }: { id: string }) {
                 <div className="border-t-2 border-line pt-3">
                   <dt>Файли</dt>
                   <dd>{fileList(task.assignment_files)}</dd>
+                </div>
+              )}
+              {task.assignment_materials.length > 0 && (
+                <div className="border-t-2 border-line pt-3">
+                  <dt>Матеріали</dt>
+                  <dd>
+                    <ul className="mt-2 grid gap-4">
+                      {task.assignment_materials.map(({ materials }) => (
+                        <li key={materials.id} className="grid gap-2">
+                          <span className="font-bold wrap-anywhere">
+                            {materials.title}
+                          </span>
+                          <MaterialButtons material={materials} />
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
                 </div>
               )}
             </dl>

@@ -55,7 +55,8 @@ export async function getMyResults() {
 }
 
 export const workColumns = `id, status,
-  assignments!inner(title, description, due_at, link_url, assignment_files(path, file_name)),
+  assignments!inner(title, description, due_at, link_url, assignment_files(path, file_name),
+    assignment_materials(materials(id, title, file_name))),
   submission_attempts(id, number, student_comment, submitted_at, result, score, teacher_comment,
     reviewed_at, submission_files(path, file_name, position))`
 
