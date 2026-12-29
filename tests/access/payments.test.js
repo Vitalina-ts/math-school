@@ -67,6 +67,10 @@ for (const who of [
   'disabledStudent',
 ]) {
   check(`${who}: оплат не видно й не змінити`, async (db) => {
+    const account = await db.as(who, 'select student_account($1) as value', [
+      id.solo,
+    ])
+    assert.ok(!account.rows.some((row) => row.value !== null))
     assert.equal(await db.overview('2026-01-01', who), null)
     const { rows } = await db.as(who, 'select get_student_price($1) as value', [
       id.solo,
@@ -91,6 +95,7 @@ check('відвідувач функцій не викликає', async ({ as }
   for (const call of [
     'payments_overview()',
     `get_student_price('${id.solo}')`,
+    `student_account('${id.solo}')`,
     `set_student_price('${id.solo}', 100)`,
     `add_payment('${randomUUID()}', '${id.solo}', 'lessons', 100, '2026-01-01')`,
     `cancel_payment('${id.soloPayment}', 'Причина')`,

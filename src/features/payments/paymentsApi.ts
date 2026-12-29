@@ -1,7 +1,12 @@
 import { signedOutText } from '../../lib/errorText'
 import { supabase } from '../../lib/supabase'
 import { connectionError } from '../accounts/accounts'
-import type { Overview, PaymentErrors, PaymentFields } from './payments'
+import type {
+  Account,
+  Overview,
+  PaymentErrors,
+  PaymentFields,
+} from './payments'
 
 /** month — «2026-12». null — не вдалося завантажити. */
 export async function fetchPayments(month: string) {
@@ -69,9 +74,19 @@ export async function cancelPayment(id: string, reason: string) {
     p_id: id,
     p_reason: reason,
   })
-  return result === 'refunded'
-    ? 'За цим платежем уже повертали гроші. Спершу скасуйте повернення.'
-    : message
+  if (result === 'refunded')
+    return 'За цим платежем уже повертали гроші. Спершу скасуйте повернення.'
+  if (result === 'used')
+    return 'Із цього пакета вже були уроки, тому скасувати його не можна. Щоб віддати гроші, запишіть повернення.'
+  return message
+}
+
+/** null — не вдалося завантажити. */
+export async function fetchStudentAccount(studentId: string) {
+  const answer = await supabase?.rpc('student_account', {
+    p_student_id: studentId,
+  })
+  return answer && !answer.error ? (answer.data as Account | null) : null
 }
 
 /** Ціна уроку в копійках. null — не вдалося завантажити. */
