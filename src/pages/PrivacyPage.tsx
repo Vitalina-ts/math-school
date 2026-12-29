@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { home } from '../content/home'
+import { privacy } from '../content/privacy'
 
 export function PrivacyPage() {
   return (
@@ -11,9 +12,27 @@ export function PrivacyPage() {
         ← {home.schoolName}
       </Link>
       <h1 className="mt-5 font-heading text-h3 min-[26rem]:text-h2 sm:text-h1">
-        {home.privacy.title}
+        {privacy.title}
       </h1>
-      <p className="mt-5">{home.privacy.text}</p>
+      <p className="mt-5 rounded-10 bg-peach px-4 py-3">{privacy.draft}</p>
+      {privacy.sections.map(({ title, paragraphs, list }) => (
+        <section key={title} className="mt-8">
+          <h2 className="font-heading text-h3">{title}</h2>
+          <p className="mt-3">{paragraphs[0]}</p>
+          {list && (
+            <ul className="mt-3 list-disc space-y-2 pl-6">
+              {list.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          )}
+          {paragraphs.slice(1).map((text) => (
+            <p key={text} className="mt-3">
+              {text}
+            </p>
+          ))}
+        </section>
+      ))}
     </main>
   )
 }
