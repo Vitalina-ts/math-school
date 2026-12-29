@@ -84,6 +84,7 @@ export const id = {
   soloNote: uuid(81),
   otherNote: uuid(82),
   adminNote: uuid(83),
+  loggedError: uuid(91),
 }
 
 const people = [
@@ -159,6 +160,8 @@ const seed = `
     ('${id.soloNote}', '${id.solo}', '${id.teacher}', 'Нотатка викладача'),
     ('${id.otherNote}', '${id.otherSolo}', '${id.otherTeacher}', 'Нотатка іншого'),
     ('${id.adminNote}', '${id.solo}', '${id.admin}', 'Нотатка адміністратора');
+  insert into error_log (id, kind, page, version, message) values
+    ('${id.loggedError}', 'page', '/student', 'dev', 'TypeError: failed');
 `
 
 /** Порожня база з усіма міграціями. */

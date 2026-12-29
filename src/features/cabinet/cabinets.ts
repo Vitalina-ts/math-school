@@ -30,6 +30,7 @@ export const cabinets: Cabinet[] = [
       { path: 'teachers', label: 'Викладачі' },
       { path: 'groups', label: 'Групи' },
       { path: 'calendar', label: 'Календар' },
+      { path: 'errors', label: 'Помилки' },
     ],
   },
   {

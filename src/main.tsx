@@ -17,7 +17,9 @@ import { cabinets } from './features/cabinet/cabinets'
 import { SectionPage } from './features/cabinet/SectionPage'
 import { TeacherCabinet } from './features/homework/TeacherCabinet'
 import { LazyCalendar } from './features/lessons/LazyCalendar'
+import { reportPageError, watchErrors } from './lib/errorReport'
 import { AboutPage } from './pages/AboutPage'
+import { AdminErrorsPage } from './pages/AdminErrorsPage'
 import { AdminGroupsPage } from './pages/AdminGroupsPage'
 import { AdminLeadsPage } from './pages/AdminLeadsPage'
 import { AdminStudentPage } from './pages/AdminStudentPage'
@@ -50,6 +52,8 @@ const root = document.getElementById('root')
 if (!root) {
   throw new Error('Missing application root')
 }
+
+watchErrors()
 
 // Data router потрібен, щоб попередити про незбережене перед переходом.
 const router = createBrowserRouter(
@@ -92,6 +96,7 @@ const router = createBrowserRouter(
                 element={<AdminStudentPage />}
               />
               <Route path="teachers" element={<AdminTeachersPage />} />
+              <Route path="errors" element={<AdminErrorsPage />} />
             </>
           )}
           <Route
@@ -153,7 +158,13 @@ const router = createBrowserRouter(
   ),
 )
 
-createRoot(root).render(
+createRoot(root, {
+  // Те, що показало людині ErrorPage.
+  onCaughtError(error) {
+    console.error(error)
+    reportPageError(error)
+  },
+}).render(
   <StrictMode>
     <ErrorBoundary>
       <ToastProvider>

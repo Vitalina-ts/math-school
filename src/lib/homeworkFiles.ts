@@ -1,4 +1,5 @@
-﻿import { supabase, supabaseKey, supabaseUrl } from './supabase'
+import { reportRequest } from './errorReport'
+import { supabase, supabaseKey, supabaseUrl } from './supabase'
 
 export const homeworkFileTypes = [
   'image/jpeg',
@@ -51,7 +52,8 @@ export async function uploadWithProgress(
       window.clearTimeout(timer)
       timer = window.setTimeout(() => request.abort(), stalledAfter)
     }
-    request.open('POST', `${supabaseUrl}/storage/v1/object/homework/${path}`)
+    const address = `${supabaseUrl}/storage/v1/object/homework/${path}`
+    request.open('POST', address)
     request.setRequestHeader('Authorization', `Bearer ${token}`)
     request.setRequestHeader('apikey', supabaseKey)
     request.setRequestHeader('Content-Type', file.type)
@@ -61,12 +63,17 @@ export async function uploadWithProgress(
         onProgress(Math.round((event.loaded / event.total) * 100))
     }
     request.onload = () => {
-      if (request.status !== 200)
+      if (request.status !== 200) {
+        reportRequest('POST', address, request.status)
         return fail('Файл не прийнято. Спробуй ще раз або вибери інший.')
+      }
       window.clearTimeout(timer)
       resolve()
     }
-    request.onerror = () => fail('Не завантажено. Перевір інтернет.')
+    request.onerror = () => {
+      reportRequest('POST', address, 0)
+      fail('Не завантажено. Перевір інтернет.')
+    }
     request.onabort = request.onerror
     watch()
     request.send(file)

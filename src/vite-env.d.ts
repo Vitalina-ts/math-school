@@ -1,3 +1,6 @@
+/** Перші 7 знаків коміту, з якого зібрано сайт, або dev. */
+declare const __APP_VERSION__: string
+
 interface ImportMetaEnv {
   readonly VITE_APP_ENV?: string
   readonly VITE_SUPABASE_URL?: string
