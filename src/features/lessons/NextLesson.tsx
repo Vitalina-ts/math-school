@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { dayName, formatTimes } from '../../lib/dates'
@@ -11,13 +11,19 @@ const scopes: Record<Props['role'], LessonScope> = {
 }
 const minute = 60_000
 
-type Props = { role: 'student' | 'teacher' }
+type Props = {
+  role: 'student' | 'teacher'
+  /** Інше число — завантажити урок знову. */
+  version?: number
+  /** Кнопка поруч із «Приєднатися». */
+  action?: (lesson: Lesson) => ReactNode
+}
 
 /**
  * Найближчий урок. Перевіряє розклад щохвилини, після повернення на вкладку й
  * одразу, коли урок закінчився, тож сторінку оновлювати не треба.
  */
-export function NextLesson({ role }: Props) {
+export function NextLesson({ role, version = 0, action }: Props) {
   // undefined — завантажується, null — не вдалося.
   const [found, setFound] = useState<{ lesson?: Lesson } | null>()
   const [now, setNow] = useState(() => Date.now())
@@ -61,7 +67,7 @@ export function NextLesson({ role }: Props) {
       window.clearTimeout(timer)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [role, attempt])
+  }, [role, attempt, version])
 
   if (found === undefined) return <p role="status">Завантаження…</p>
   if (found === null) {
@@ -118,12 +124,13 @@ export function NextLesson({ role }: Props) {
       {lesson.topic && (
         <p className="mt-1 line-clamp-3 wrap-anywhere">{lesson.topic}</p>
       )}
-      <div className="mt-5">
+      <div className="mt-5 flex flex-wrap items-center gap-3">
         {lesson.url ? (
           <JoinLink url={lesson.url} variant="accent" />
         ) : (
           <p className="text-label">Посилання на урок ще не додано.</p>
         )}
+        {action?.(lesson)}
       </div>
     </section>
   )

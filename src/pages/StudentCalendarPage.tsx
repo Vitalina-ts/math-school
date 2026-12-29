@@ -5,7 +5,7 @@ export function StudentCalendarPage() {
   return (
     <>
       <h1 className="mb-6 font-heading text-h2">Календар</h1>
-      <LessonCalendar teacherNames="mine" show="topic" />
+      <LessonCalendar teacherNames="mine" show="topic" moveRole="student" />
     </>
   )
 }
