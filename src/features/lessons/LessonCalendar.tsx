@@ -20,6 +20,10 @@ import { plural } from '../accounts/accountText'
 import type { Teacher } from '../accounts/accounts'
 import { fetchSchedule } from '../hours/hours'
 import { offPeriods, type Schedule } from '../hours/workingHours'
+import { LessonReschedule } from '../reschedule/LessonReschedule'
+import type { MoveRole } from '../reschedule/reschedule'
+import { RescheduleForm } from '../reschedule/RescheduleForm'
+import { canAsk } from '../reschedule/rescheduleRules'
 import { ExtendSeries } from './ExtendSeries'
 import { lessonColors } from './lessonColors'
 import { newDraft, toDraft, type LessonDraft } from './lessonDraft'
@@ -110,6 +114,8 @@ type Props = LessonScope & {
   teachers?: Teacher[]
   /** Кого підставити в новий урок. */
   teacherId?: string
+  /** Хто просить перенести урок і відповідає. Адміністратор змінює час сам. */
+  moveRole?: MoveRole
 }
 
 const titleOf = (lesson: Lesson, show: Props['show']) =>
@@ -126,6 +132,7 @@ export function LessonCalendar({
   teachers,
   teacherId = '',
   hoursOf,
+  moveRole,
 }: Props) {
   const controller = useCalendarController()
   // Зі сповіщення відкриваємо одразу тиждень потрібного уроку: ?date=2027-01-04.
@@ -154,6 +161,8 @@ export function LessonCalendar({
 
   // Урок, серію якого продовжуємо.
   const [extending, setExtending] = useState<Lesson>()
+  // Урок, для якого вибирають новий час.
+  const [moving, setMoving] = useState<{ lesson: Lesson; answerTo?: string }>()
 
   const start = shown?.start
   const end = shown?.end
@@ -439,6 +448,30 @@ export function LessonCalendar({
               : undefined
           }
           onClose={() => setOpenId(undefined)}
+        >
+          {moveRole && canAsk(opened) !== 'no' && (
+            <LessonReschedule
+              lesson={opened}
+              role={moveRole}
+              onMove={(answerTo) => {
+                setOpenId(undefined)
+                setMoving({ lesson: opened, answerTo })
+              }}
+              onDone={() => {
+                setOpenId(undefined)
+                setAttempt((value) => value + 1)
+              }}
+            />
+          )}
+        </LessonDetails>
+      )}
+      {moving && moveRole && (
+        <RescheduleForm
+          lesson={moving.lesson}
+          role={moveRole}
+          answerTo={moving.answerTo}
+          onClose={() => setMoving(undefined)}
+          onSaved={() => setMoving(undefined)}
         />
       )}
     </div>

@@ -10,6 +10,9 @@ export type Notification = {
     | 'lesson_moved'
     | 'lesson_cancelled'
     | 'lesson_soon'
+    | 'reschedule_asked'
+    | 'reschedule_accepted'
+    | 'reschedule_declined'
     | 'homework_new'
     | 'homework_due'
     | 'homework_reviewed'
@@ -40,6 +43,9 @@ const titles: Record<Notification['kind'], string> = {
   lesson_moved: 'Змінено час уроку',
   lesson_cancelled: 'Урок скасовано',
   lesson_soon: 'Скоро урок',
+  reschedule_asked: 'Просять перенести урок',
+  reschedule_accepted: 'Урок перенесено',
+  reschedule_declined: 'Перенести урок не погодились',
   homework_new: 'Нове домашнє завдання',
   homework_due: 'Скоро термін домашнього завдання',
   homework_reviewed: 'Роботу перевірено',
@@ -68,6 +74,10 @@ export function notificationText(item: Notification) {
     if (item.lesson_count > 1) {
       title = seriesTitles[item.kind] ?? title
       lines.push(`Уроків: ${item.lesson_count}. Перший: ${period}`)
+    } else if (item.kind === 'reschedule_asked') {
+      lines.push(`Новий час: ${period}`)
+    } else if (item.kind === 'reschedule_declined') {
+      lines.push(`Урок лишається: ${period}`)
     } else lines.push(period)
   }
   const { submission } = item
@@ -95,6 +105,10 @@ export function notificationLink(item: Notification, role: Role) {
       to: `/${role}/homework/${item.submission_id}`,
       label: role === 'teacher' ? 'Відкрити роботу' : 'Відкрити завдання',
     }
+  }
+  if (item.kind === 'reschedule_asked') {
+    // Відповідають на головній: там усі запити.
+    return { to: `/${role}`, label: 'Відкрити запит' }
   }
   const date = item.event_at && toKyivFields(item.event_at).date
   return {
