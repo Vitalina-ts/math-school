@@ -1,4 +1,4 @@
-﻿import { supabase } from './supabase'
+﻿import { supabase, supabaseKey, supabaseUrl } from './supabase'
 
 export const homeworkFileTypes = [
   'image/jpeg',
@@ -25,6 +25,51 @@ export async function uploadHomeworkFile(path: string, file: File) {
     throw new Error('Не вдалося завантажити файл. Спробуйте ще раз.')
 }
 
+/** Скільки чекаємо, коли завантаження не рухається. */
+const stalledAfter = 45_000
+
+/** Те саме, що uploadHomeworkFile, але повідомляє хід від 0 до 100. */
+export async function uploadWithProgress(
+  path: string,
+  file: File,
+  onProgress: (percent: number) => void,
+) {
+  const answer = await supabase?.auth.getSession()
+  const token = answer?.data.session?.access_token
+  if (!token) throw new Error('Немає звʼязку. Перевір інтернет.')
+
+  await new Promise<void>((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    let timer: number | undefined
+    const fail = (message: string) => {
+      window.clearTimeout(timer)
+      reject(new Error(message))
+    }
+    const watch = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => request.abort(), stalledAfter)
+    }
+    request.open('POST', `${supabaseUrl}/storage/v1/object/homework/${path}`)
+    request.setRequestHeader('Authorization', `Bearer ${token}`)
+    request.setRequestHeader('apikey', supabaseKey)
+    request.setRequestHeader('Content-Type', file.type)
+    request.upload.onprogress = (event) => {
+      watch()
+      if (event.lengthComputable)
+        onProgress(Math.round((event.loaded / event.total) * 100))
+    }
+    request.onload = () => {
+      if (request.status !== 200) return fail('Сервер не прийняв файл.')
+      window.clearTimeout(timer)
+      resolve()
+    }
+    request.onerror = () => fail('Не завантажено. Перевір інтернет.')
+    request.onabort = request.onerror
+    watch()
+    request.send(file)
+  })
+}
+
 export function homeworkFilePath(
   folder: 'assignments' | 'submissions',
   id: string,
@@ -44,4 +89,11 @@ export async function removeHomeworkFiles(paths: string[]) {
   if (!paths.length) return true
   const answer = await homeworkStorage()?.remove(paths)
   return !!answer && !answer.error
+}
+
+/** Відкриває файл за тимчасовим посиланням. */
+export async function openHomeworkFile(path: string, fileName: string) {
+  const link = document.createElement('a')
+  link.href = await homeworkFileUrl(path, fileName)
+  link.click()
 }

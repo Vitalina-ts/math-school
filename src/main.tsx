@@ -30,6 +30,10 @@ import { LoginPage } from './pages/LoginPage'
 import { NewPasswordPage } from './pages/NewPasswordPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PrivacyPage } from './pages/PrivacyPage'
+import {
+  StudentHomeworkPage,
+  StudentWorkPage,
+} from './pages/StudentHomeworkPage'
 import { StylesPage } from './pages/StylesPage'
 import {
   TeacherHomeworkFormPage,
@@ -105,10 +109,14 @@ const router = createBrowserRouter(
               />
             </>
           )}
+          {cabinet.role === 'student' && (
+            <>
+              <Route path="homework" element={<StudentHomeworkPage />} />
+              <Route path="homework/:workId" element={<StudentWorkPage />} />
+            </>
+          )}
           {cabinet.sections
-            .filter(
-              ({ path }) => cabinet.role !== 'teacher' || path !== 'homework',
-            )
+            .filter(({ path }) => path !== 'homework')
             .map(({ path, label }) =>
               path ? (
                 <Route

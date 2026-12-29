@@ -48,6 +48,7 @@ npm run build
 - `src/components/ui/Table.tsx` — спільна таблиця, на телефоні — картки.
 - `src/lib/dates.ts` — час за Києвом, зокрема переведення з полів форми в UTC. `src/lib/unsavedChanges.ts` — попередження про незбережене.
 - `src/features/leads` — форма заявки. Сервер — `supabase/functions/create-lead`, правила полів спільні: `lead.ts`.
+- `src/features/homework` — домашні завдання. Викладач: `HomeworkForm.tsx` і `src/pages/TeacherHomeworkPage.tsx`. Учень: `SubmitWork.tsx` (вибір, завантаження, здача) і `src/pages/StudentHomeworkPage.tsx`; стани й порядок — у `workStatus.ts`. Файли — `src/lib/homeworkFiles.ts`, стискання фото — `src/lib/photos.ts`.
 - `src/features/accounts` — запрошення та доступ. Акаунти створює лише `supabase/functions/invite-user`, правила полів спільні: `account.ts`.
 - `supabase/migrations` — таблиці та правила доступу. Міграцію, яку вже застосовано до бази, не змінюй: додай нову.
 - `docs/access.md` — хто що може читати й змінювати.

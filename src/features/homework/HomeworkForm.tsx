@@ -12,7 +12,7 @@ import { fromKyivFields, toKyivFields } from '../../lib/dates'
 import {
   homeworkFileError,
   homeworkFileTypes,
-  homeworkFileUrl,
+  openHomeworkFile,
 } from '../../lib/homeworkFiles'
 import { isHttpsUrl } from '../../lib/httpsUrl'
 import { FormMessage } from '../auth/FormMessage'
@@ -102,10 +102,7 @@ export function HomeworkForm({ assignmentId }: { assignmentId?: string }) {
 
   async function openFile(path: string, name: string) {
     try {
-      const url = await homeworkFileUrl(path, name)
-      const link = document.createElement('a')
-      link.href = url
-      link.click()
+      await openHomeworkFile(path, name)
     } catch (error) {
       setError((error as Error).message)
     }
