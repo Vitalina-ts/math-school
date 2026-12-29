@@ -12,6 +12,9 @@ import { useUnsavedChanges } from '../../lib/unsavedChanges'
 import { addKyivWeeks, formatStart, fromKyivFields } from '../../lib/dates'
 import { plural } from '../accounts/accountText'
 import { connectionError, type Teacher } from '../accounts/accounts'
+import { fetchSchedule } from '../hours/hours'
+import { OffDates } from '../hours/OffDates'
+import { movedLessons, offLessons, type OffLesson } from '../hours/workingHours'
 import { FormMessage } from '../auth/FormMessage'
 import { BusyDates } from './BusyDates'
 import {
@@ -25,6 +28,7 @@ import {
 } from './lessonDraft'
 import {
   createSeries,
+  fetchFollowing,
   fetchLastUrl,
   fetchOwnGroups,
   fetchOwnStudents,
@@ -114,6 +118,8 @@ export function LessonForm({
   const [groups, setGroups] = useState<OwnGroup[] | null>()
   // Зміни, які чекають на підтвердження.
   const [asking, setAsking] = useState<LessonChanges | null>(null)
+  // Уроки поза робочими годинами: про них попереджаємо перед збереженням.
+  const [offDates, setOffDates] = useState<OffLesson[]>([])
   const [leaving, setLeaving] = useState(false)
   // Надруковане людиною не замінюємо підказками.
   const touched = useRef({
@@ -299,7 +305,41 @@ export function LessonForm({
   const isPast = (startsAt?: string) =>
     startsAt !== undefined && Date.parse(startsAt) < Date.now()
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  /** Які з цих уроків поза робочими годинами. null — не вдалося перевірити. */
+  async function findOffDates(changes: LessonChanges, choosing: boolean) {
+    if (changes.status !== 'planned') return []
+    // Якщо час і викладач ті самі, про них уже попереджали.
+    if (
+      lesson?.status === 'planned' &&
+      !transfers &&
+      Date.parse(lesson.starts_at) === Date.parse(changes.starts_at) &&
+      Date.parse(lesson.ends_at) === Date.parse(changes.ends_at)
+    ) {
+      return []
+    }
+    const [schedule, following] = await Promise.all([
+      fetchSchedule(owner),
+      lesson && choosing ? fetchFollowing(lesson) : [],
+    ])
+    if (!schedule || !following) return null
+    const { starts_at, ends_at } = changes
+    const length = Date.parse(ends_at) - Date.parse(starts_at)
+    const planned = [{ starts_at, ends_at }]
+    if (lesson) {
+      planned.push(...movedLessons(following, lesson, changes).slice(1))
+    }
+    for (let week = 1; week < Number(draft.weeks); week++) {
+      const start = addKyivWeeks(starts_at, week)
+      if (!start) continue
+      planned.push({
+        starts_at: start.toISOString(),
+        ends_at: new Date(start.getTime() + length).toISOString(),
+      })
+    }
+    return offLessons(schedule, planned)
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (saving) return
     setMessage(undefined)
@@ -307,10 +347,21 @@ export function LessonForm({
     const { changes, errors: found } = checkDraft(draft, forAdmin)
     if (!changes) return showErrors(event.currentTarget, found)
     setErrors({})
+    const choosing = lesson !== undefined && affectsSeries(lesson, draft)
+    setSaving(true)
+    const off = await findOffDates(changes, choosing)
+    setSaving(false)
+    if (!off) {
+      return setMessage(
+        `Не вдалося перевірити робочі години. ${connectionError}`,
+      )
+    }
+    setOffDates(off)
     if (
+      off.length > 0 ||
       cancels(changes) ||
       transfers ||
-      (lesson && affectsSeries(lesson, draft)) ||
+      choosing ||
       isPast(lesson?.starts_at) ||
       isPast(changes.starts_at)
     ) {
@@ -371,9 +422,11 @@ export function LessonForm({
               ? 'Які уроки змінити?'
               : transfers
                 ? 'Передати урок іншому викладачу?'
-                : lesson
-                  ? 'Змінити минулий урок?'
-                  : 'Додати урок у минулому?'
+                : offDates.length > 0
+                  ? 'Поставити урок у неробочий час?'
+                  : lesson
+                    ? 'Змінити минулий урок?'
+                    : 'Додати урок у минулому?'
         }
         actions={
           <>
@@ -404,6 +457,7 @@ export function LessonForm({
         }
       >
         <div className="space-y-3">
+          {offDates.length > 0 && <OffDates dates={offDates} />}
           {choosing && (
             <p>
               Цей урок повторюється щотижня. «Цей і наступні» не торкається
@@ -458,7 +512,7 @@ export function LessonForm({
         method="post"
         noValidate
         autoComplete="off"
-        onSubmit={handleSubmit}
+        onSubmit={(event) => void handleSubmit(event)}
         className="space-y-5"
       >
         <FormMessage error={message} />

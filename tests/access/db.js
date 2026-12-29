@@ -93,6 +93,11 @@ export const id = {
   hlibNews: uuid(97),
   disabledTeacherNews: uuid(98),
   disabledStudentNews: uuid(99),
+  teacherHours: uuid(101),
+  otherTeacherHours: uuid(102),
+  disabledTeacherHours: uuid(103),
+  teacherOff: uuid(104),
+  otherTeacherOff: uuid(105),
 }
 
 const people = [
@@ -170,6 +175,13 @@ const seed = `
     ('${id.adminNote}', '${id.solo}', '${id.admin}', 'Нотатка адміністратора');
   insert into error_log (id, kind, page, version, message) values
     ('${id.loggedError}', 'page', '/student', 'dev', 'TypeError: failed');
+  insert into working_hours (id, teacher_id, weekday, starts_at, ends_at) values
+    ('${id.teacherHours}', '${id.teacher}', 1, '10:00', '18:00'),
+    ('${id.otherTeacherHours}', '${id.otherTeacher}', 2, '10:00', '18:00'),
+    ('${id.disabledTeacherHours}', '${id.disabledTeacher}', 3, '10:00', '18:00');
+  insert into time_off (id, teacher_id, starts_on, ends_on) values
+    ('${id.teacherOff}', '${id.teacher}', '2027-08-01', '2027-08-14'),
+    ('${id.otherTeacherOff}', '${id.otherTeacher}', '2027-08-01', '2027-08-14');
   -- Сповіщення, які створили самі ці дані, замінюємо на відомі.
   set constraints all immediate;
   delete from notifications;

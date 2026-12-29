@@ -6,6 +6,9 @@ import { useToast } from '../../components/ui/Toast'
 import { addKyivWeeks, formatStart, toKyivFields } from '../../lib/dates'
 import { plural } from '../accounts/accountText'
 import { connectionError } from '../accounts/accounts'
+import { fetchSchedule } from '../hours/hours'
+import { OffDates } from '../hours/OffDates'
+import { offLessons, type Schedule } from '../hours/workingHours'
 import { BusyDates } from './BusyDates'
 import {
   extendSeries,
@@ -34,6 +37,7 @@ export function ExtendSeries({
   const showToast = useToast()
   // undefined — ще завантажується, null — не вдалося.
   const [last, setLast] = useState<SeriesEnd | null>()
+  const [schedule, setSchedule] = useState<Schedule>()
   const [openedAt] = useState(() => Date.now())
   const [attempt, setAttempt] = useState(0)
   const [weeks, setWeeks] = useState('4')
@@ -43,8 +47,12 @@ export function ExtendSeries({
 
   useEffect(() => {
     let current = true
-    void fetchLastInSeries(seriesId).then((found) => {
-      if (current) setLast(found)
+    void fetchLastInSeries(seriesId).then(async (found) => {
+      // Без робочих годин не знаємо, про що попередити.
+      const hours = found && (await fetchSchedule(found.teacher_id))
+      if (!current) return
+      setSchedule(hours ?? undefined)
+      setLast(hours ? found : null)
     })
     return () => {
       current = false
@@ -58,6 +66,24 @@ export function ExtendSeries({
       )
     : []
   const [first] = dates
+  const length = last
+    ? Date.parse(last.ends_at) - Date.parse(last.starts_at)
+    : 0
+  const offDates = schedule
+    ? offLessons(
+        schedule,
+        dates.flatMap((date) =>
+          date
+            ? [
+                {
+                  starts_at: date.toISOString(),
+                  ends_at: new Date(date.getTime() + length).toISOString(),
+                },
+              ]
+            : [],
+        ),
+      )
+    : []
 
   function reload() {
     setLast(undefined)
@@ -160,6 +186,7 @@ export function ExtendSeries({
                 ))}
               </ul>
             </div>
+            {offDates.length > 0 && <OffDates dates={offDates} />}
             {first && first.getTime() < openedAt && (
               <p>Зверніть увагу: частина цих дат уже минула.</p>
             )}

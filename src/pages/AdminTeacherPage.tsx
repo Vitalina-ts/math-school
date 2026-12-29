@@ -4,6 +4,7 @@ import { isUuid } from '../../supabase/functions/invite-user/account.ts'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Modal } from '../components/ui/Modal'
+import { homeworkLink } from '../features/homework/homeworkStyles'
 import type { NameDraft } from '../features/teachers/nameDraft'
 import { TeacherAccess } from '../features/teachers/TeacherAccess'
 import { TeacherForm } from '../features/teachers/TeacherForm'
@@ -47,8 +48,11 @@ function Profile({ initial }: { initial: TeacherProfile }) {
         {!teacher.is_active && <Badge tone="pink">Доступ вимкнено</Badge>}
         {teacher.is_pending && <Badge>Ще не увійшов</Badge>}
       </div>
-      <div className="mt-5">
+      <div className="mt-5 flex flex-wrap items-start gap-3">
         <TeacherAccess teacher={teacher} reload={reload} />
+        <Link to="hours" className={homeworkLink}>
+          Робочі години
+        </Link>
       </div>
       {stale && (
         <div role="alert" className="mt-5 space-y-3">

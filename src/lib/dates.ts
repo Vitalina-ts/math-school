@@ -104,6 +104,13 @@ export function formatStart(moment: string | Date) {
   return `${longDay.format(date)}, ${time.format(date)}`
 }
 
+/** «2027-01-31» і 1 → «2027-02-01». */
+export function addDays(date: string, days: number) {
+  const next = new Date(`${date}T00:00:00Z`)
+  next.setUTCDate(next.getUTCDate() + days)
+  return next.toISOString().slice(0, 10)
+}
+
 const plainDay = new Intl.DateTimeFormat('uk-UA', {
   timeZone: 'UTC',
   weekday: 'long',
@@ -111,6 +118,10 @@ const plainDay = new Intl.DateTimeFormat('uk-UA', {
   month: 'long',
   year: 'numeric',
 })
+
+/** «понеділок, 4 січня 2027 р.» для «2027-01-04». */
+export const formatDay = (date: string) =>
+  plainDay.format(new Date(`${date}T00:00:00Z`))
 
 /** Те саме для «2027-03-28T03:30»: такого моменту може й не бути. */
 export function formatKyivFields(local: string) {

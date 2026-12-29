@@ -59,6 +59,8 @@ const nothing = {
   submission_files: [],
   error_log: [],
   notifications: [],
+  working_hours: [],
+  time_off: [],
 }
 const tables = Object.keys(nothing)
 const keyColumn = {
@@ -84,6 +86,12 @@ const visible = {
     submission_files: attempts,
     error_log: ['loggedError'],
     notifications: ['adminNews'],
+    working_hours: [
+      'teacherHours',
+      'otherTeacherHours',
+      'disabledTeacherHours',
+    ],
+    time_off: ['teacherOff', 'otherTeacherOff'],
   },
   teacher: {
     ...nothing,
@@ -100,6 +108,8 @@ const visible = {
     submission_attempts: ['hannaAttempt', 'hlibAttempt'],
     submission_files: ['hannaAttempt', 'hlibAttempt'],
     notifications: ['teacherNews'],
+    working_hours: ['teacherHours'],
+    time_off: ['teacherOff'],
   },
   otherTeacher: {
     ...nothing,
@@ -115,6 +125,8 @@ const visible = {
     submission_attempts: ['otherAttempt'],
     submission_files: ['otherAttempt'],
     notifications: ['otherTeacherNews'],
+    working_hours: ['otherTeacherHours'],
+    time_off: ['otherTeacherOff'],
   },
   solo: {
     ...nothing,
@@ -166,11 +178,11 @@ describe('Читання: кожен бачить рівно свої рядки
 })
 
 describe('База закрита за замовчуванням', () => {
-  check('перевірка читання охоплює всі 15 таблиць', async ({ server }) => {
+  check('перевірка читання охоплює всі 17 таблиць', async ({ server }) => {
     const rows = await server(
       `select tablename from pg_tables where schemaname = 'public'`,
     )
-    assert.equal(rows.length, 15)
+    assert.equal(rows.length, 17)
     assert.deepEqual(rows.map((row) => row.tablename).sort(), tables.sort())
   })
   check('RLS увімкнено на кожній таблиці', async ({ server }) => {
