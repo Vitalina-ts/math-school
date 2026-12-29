@@ -24,6 +24,7 @@ import { AdminGroupsPage } from './pages/AdminGroupsPage'
 import { AdminLeadsPage } from './pages/AdminLeadsPage'
 import { AdminStudentPage } from './pages/AdminStudentPage'
 import { AdminStudentsPage } from './pages/AdminStudentsPage'
+import { AdminTeacherPage } from './pages/AdminTeacherPage'
 import { AdminTeachersPage } from './pages/AdminTeachersPage'
 import { CabinetHomePage } from './pages/CabinetHomePage'
 import { ComponentsPage } from './pages/ComponentsPage'
@@ -97,6 +98,10 @@ const router = createBrowserRouter(
               />
               <Route path="teachers" element={<AdminTeachersPage />} />
               <Route path="errors" element={<AdminErrorsPage />} />
+              <Route
+                path="teachers/:teacherId"
+                element={<AdminTeacherPage />}
+              />
             </>
           )}
           <Route
