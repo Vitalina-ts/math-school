@@ -63,6 +63,7 @@
 | `/admin/groups/:groupId`           | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/admin/calendar`                  | ✓   | ✓   | ✓   | ✓¹   | З П ! Д       |
 | `/admin/library`                   | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/admin/payments`                  | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/admin/errors`                    | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/admin/notifications`             | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | Невідома адреса                    | ✓   | ✓   | ✓   | ✓    | «Не знайдено» |

@@ -64,6 +64,9 @@ const nothing = {
   materials: [],
   assignment_materials: [],
   reschedule_requests: [],
+  student_prices: [],
+  charges: [],
+  payments: [],
 }
 const tables = Object.keys(nothing)
 const keyColumn = {
@@ -72,6 +75,7 @@ const keyColumn = {
   assignment_files: 'assignment_id',
   assignment_materials: 'assignment_id',
   submission_files: 'attempt_id',
+  student_prices: 'student_id',
 }
 const visible = {
   admin: {
@@ -99,6 +103,9 @@ const visible = {
     materials: ['soloMaterial', 'groupMaterial', 'freeMaterial', 'oldMaterial'],
     assignment_materials: ['soloTask', 'groupTask'],
     reschedule_requests: ['soloMove', 'otherMove'],
+    student_prices: ['solo'],
+    charges: ['soloPackage'],
+    payments: ['soloPayment'],
   },
   teacher: {
     ...nothing,
@@ -196,11 +203,11 @@ describe('Читання: кожен бачить рівно свої рядки
 })
 
 describe('База закрита за замовчуванням', () => {
-  check('перевірка читання охоплює всі 20 таблиць', async ({ server }) => {
+  check('перевірка читання охоплює всі 23 таблиці', async ({ server }) => {
     const rows = await server(
       `select tablename from pg_tables where schemaname = 'public'`,
     )
-    assert.equal(rows.length, 20)
+    assert.equal(rows.length, 23)
     assert.deepEqual(rows.map((row) => row.tablename).sort(), tables.sort())
   })
   check('RLS увімкнено на кожній таблиці', async ({ server }) => {
