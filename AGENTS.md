@@ -40,7 +40,8 @@ npm run build
 - `src/features` — вхід (`auth`) і кабінети (`cabinet`).
 - `src/features/auth/RequireRole.tsx` — захист кабінету за роллю. Правила переходів — у `redirects.ts`.
 - `src/pages/NewPasswordPage.tsx` — новий пароль за посиланням із листа, також для запрошень (`type=invite`).
-- `src/lib/supabase.ts` — підключення до Supabase.
+- `src/lib/supabase.ts` — підключення до Supabase. Без інтернету читання не повторюється: сторінка одразу показує помилку.
+- `src/pages/ErrorPage.tsx` — замість білого екрана. `src/lib/errorText.ts` — відмови бази без технічного тексту.
 - `src/features/admin-leads` і `src/pages/AdminLeadsPage.tsx` — заявки в кабінеті адміністратора. Назви статусів — у `leadStatus.ts`.
 - `src/features/students`, `src/pages/AdminStudentsPage.tsx` і `AdminStudentPage.tsx` — список і профіль учня. Фільтри списку живуть в адресі: `filters.ts`.
 - `src/features/groups` і `src/pages/AdminGroupsPage.tsx` — групи та їхній склад. Колір вибирають у спільному `src/features/students/ColorPicker.tsx`.
@@ -52,6 +53,7 @@ npm run build
 - `src/features/accounts` — запрошення та доступ. Акаунти створює лише `supabase/functions/invite-user`, правила полів спільні: `account.ts`.
 - `supabase/migrations` — таблиці та правила доступу. Міграцію, яку вже застосовано до бази, не змінюй: додай нову.
 - `docs/access.md` — хто що може читати й змінювати.
+- `docs/screens.md` — усі адреси, що на них перевірено і що перевірити на телефоні. Нову адресу додай сюди.
 - `tests` — тести.
 
 ## Вигляд

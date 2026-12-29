@@ -119,8 +119,9 @@ export function LessonCalendar({
   teacherId = '',
 }: Props) {
   const controller = useCalendarController()
+  // На планшеті тиждень не вміщується поряд із меню: починаємо зі списку.
   const [initialView] = useState<View>(() =>
-    window.matchMedia('(min-width: 48rem)').matches
+    window.matchMedia('(min-width: 64rem)').matches
       ? 'timeGridWeek'
       : 'listWeek',
   )
@@ -298,6 +299,7 @@ export function LessonCalendar({
             slotMinTime={hours.min}
             slotMaxTime={hours.max}
             slotMinHeight={56}
+            eventMinHeight={46}
             slotHeaderFormat={timeFormat}
             slotEventOverlap={false}
             nowIndicator

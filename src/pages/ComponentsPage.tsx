@@ -33,7 +33,9 @@ export function ComponentsPage() {
 
   return (
     <div className="space-y-12">
-      <h1 className="font-heading text-h1 wrap-anywhere">Компоненти</h1>
+      <h1 className="font-heading text-h2 sm:text-h1 wrap-anywhere">
+        Компоненти
+      </h1>
 
       <Section title="Кнопки">
         <div className="flex flex-wrap gap-4">

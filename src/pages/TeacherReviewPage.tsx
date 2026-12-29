@@ -57,9 +57,15 @@ function ReviewPage({ id }: { id: string }) {
     return (
       <>
         {back}
+        <h1 className="mb-4 font-heading text-h2">
+          {work === 'missing' ? 'Роботу не знайдено' : 'Робота учня'}
+        </h1>
         {work === undefined && <p role="status">Завантажуємо роботу…</p>}
         {work === 'missing' && (
-          <h1 className="font-heading text-h2">Роботу не знайдено</h1>
+          <p>
+            Можливо, завдання видалено або учня веде інший викладач. Усі роботи
+            є у списку.
+          </p>
         )}
         {work === null && (
           <div role="alert" className="grid justify-items-start gap-3">

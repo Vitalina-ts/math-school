@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import { refusalText, signedOutText } from '../../lib/errorText'
 import { supabase } from '../../lib/supabase'
 import { getHomeworkList, type HomeworkRow } from './homework'
 import {
@@ -84,7 +85,11 @@ export async function reviewWork(
   attemptId: string,
   review: Review,
 ): Promise<{ message: string; outdated: boolean } | null> {
-  if (!supabase) return { message: 'База даних недоступна.', outdated: false }
+  if (!supabase)
+    return {
+      message: 'Сайт ще не налаштовано. Зверніться до адміністратора.',
+      outdated: false,
+    }
   const { error } = await supabase.rpc('review_work', {
     p_submission_id: workId,
     p_attempt_id: attemptId,
@@ -94,7 +99,7 @@ export async function reviewWork(
   })
   if (!error) return null
   return ['22023', '42501'].includes(error.code)
-    ? { message: error.message, outdated: true }
+    ? { message: refusalText(error.message, signedOutText), outdated: true }
     : {
         message: 'Не вдалося зберегти. Перевірте інтернет і спробуйте ще раз.',
         outdated: false,

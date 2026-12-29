@@ -134,9 +134,12 @@ function Work({ id }: { id: string }) {
     return (
       <>
         {back}
+        <h1 className="mb-4 font-heading text-h2">
+          {work === 'missing' ? 'Завдання не знайдено' : 'Завдання'}
+        </h1>
         {work === undefined && <p role="status">Завантажуємо завдання…</p>}
         {work === 'missing' && (
-          <h1 className="font-heading text-h2">Завдання не знайдено</h1>
+          <p>Можливо, викладач його видалив. Подивись усі завдання у списку.</p>
         )}
         {work === null && (
           <div role="alert" className="grid justify-items-start gap-3">

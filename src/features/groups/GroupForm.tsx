@@ -84,7 +84,7 @@ export function GroupForm({
       {/* Поки зберігаємо, поля не змінюються: інакше нове загубилося б. */}
       <fieldset disabled={saving} className="min-w-0 space-y-5">
         <TextField label="Назва" required {...field('name')} />
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 sm:max-md:grid-cols-2 lg:grid-cols-2">
           <Select
             label="Викладач"
             required

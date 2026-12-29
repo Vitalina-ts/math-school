@@ -39,7 +39,10 @@ async function compressPhoto(file: File) {
   canvas.width = width
   canvas.height = height
   const context = canvas.getContext('2d')
-  if (!context) throw new Error('Не вдалося підготувати фото.')
+  if (!context)
+    throw new Error(
+      'Не вдалося підготувати фото. Спробуй ще раз або вибери інше.',
+    )
   // Прозоре тло PNG у JPEG стало б чорним.
   context.fillStyle = 'white'
   context.fillRect(0, 0, width, height)
@@ -53,7 +56,10 @@ async function compressPhoto(file: File) {
   }
   // Safari тримає памʼять полотна, доки його не зменшити.
   canvas.width = canvas.height = 0
-  if (!blob) throw new Error('Не вдалося підготувати фото.')
+  if (!blob)
+    throw new Error(
+      'Не вдалося підготувати фото. Спробуй ще раз або вибери інше.',
+    )
   return new File([blob], jpegName(file.name), { type: 'image/jpeg' })
 }
 

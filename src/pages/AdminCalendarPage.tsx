@@ -44,29 +44,36 @@ export function AdminCalendarPage() {
     setParams(next, { replace: true })
   }
 
-  if (teachers === undefined) return <p role="status">Завантаження…</p>
-  if (teachers === null) {
+  const heading = <h1 className="mb-6 font-heading text-h2">Календар школи</h1>
+  if (!teachers) {
     return (
-      <div role="alert">
-        <p className="mb-4">
-          Не вдалося завантажити викладачів. Перевірте інтернет.
-        </p>
-        <Button
-          onClick={() => {
-            setTeachers(undefined)
-            setAttempt(attempt + 1)
-          }}
-        >
-          Спробувати ще раз
-        </Button>
-      </div>
+      <>
+        {heading}
+        {teachers === undefined ? (
+          <p role="status">Завантаження…</p>
+        ) : (
+          <div role="alert">
+            <p className="mb-4">
+              Не вдалося завантажити викладачів. Перевірте інтернет.
+            </p>
+            <Button
+              onClick={() => {
+                setTeachers(undefined)
+                setAttempt(attempt + 1)
+              }}
+            >
+              Спробувати ще раз
+            </Button>
+          </div>
+        )}
+      </>
     )
   }
 
   return (
     <>
-      <h1 className="mb-6 font-heading text-h2">Календар школи</h1>
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      {heading}
+      <div className="mb-6 grid gap-4 sm:max-md:grid-cols-3 lg:grid-cols-3">
         <Select
           label="Викладач"
           value={teacher}

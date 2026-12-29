@@ -10,7 +10,7 @@ export function PrivacyPage() {
       >
         ← {home.schoolName}
       </Link>
-      <h1 className="mt-5 font-heading text-h2 sm:text-h1">
+      <h1 className="mt-5 font-heading text-h3 min-[26rem]:text-h2 sm:text-h1">
         {home.privacy.title}
       </h1>
       <p className="mt-5">{home.privacy.text}</p>

@@ -65,7 +65,7 @@ function Photo({ file, label, turn, zoom }: PhotoProps) {
   if (failed) {
     return (
       <div role="alert" className="grid justify-items-center gap-3 p-4">
-        <p>Не вдалося відкрити файл.</p>
+        <p>Не вдалося відкрити файл. Перевірте інтернет.</p>
         <Button variant="outline" onClick={renew}>
           Спробувати ще раз
         </Button>
@@ -77,7 +77,7 @@ function Photo({ file, label, turn, zoom }: PhotoProps) {
     return (
       <div className="grid justify-items-center gap-3 p-4 text-center">
         <p className="font-heading text-h2">{isPdf ? 'PDF' : 'Файл'}</p>
-        {broken && <p>Не вдалося показати це фото.</p>}
+        {broken && <p>Не вдалося показати це фото. Відкрийте його окремо.</p>}
         <a
           href={url}
           target="_blank"

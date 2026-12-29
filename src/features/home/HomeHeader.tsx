@@ -2,7 +2,8 @@ import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
 import { home } from '../../content/home'
 
-const linkClass = 'flex min-h-12 items-center rounded-10 px-3 md:px-0'
+const linkClass =
+  'flex min-h-12 items-center rounded-10 px-3 md:min-w-11 md:justify-center md:px-0'
 
 export function HomeHeader() {
   const menuId = useId()

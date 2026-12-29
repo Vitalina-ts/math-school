@@ -172,7 +172,7 @@ export function AdminStudentsPage() {
           onChange={(event) => change('teacher', event.target.value)}
           error={
             teachers === null
-              ? 'Не вдалося завантажити викладачів. Оновіть сторінку.'
+              ? 'Не вдалося завантажити викладачів. Перевірте інтернет і оновіть сторінку.'
               : undefined
           }
         >

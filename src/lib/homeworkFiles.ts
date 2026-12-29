@@ -22,7 +22,9 @@ export async function uploadHomeworkFile(path: string, file: File) {
     contentType: file.type,
   })
   if (!answer || answer.error)
-    throw new Error('Не вдалося завантажити файл. Спробуйте ще раз.')
+    throw new Error(
+      'Не вдалося завантажити файл. Перевірте інтернет і спробуйте ще раз.',
+    )
 }
 
 /** Скільки чекаємо, коли завантаження не рухається. */
@@ -59,7 +61,8 @@ export async function uploadWithProgress(
         onProgress(Math.round((event.loaded / event.total) * 100))
     }
     request.onload = () => {
-      if (request.status !== 200) return fail('Сервер не прийняв файл.')
+      if (request.status !== 200)
+        return fail('Файл не прийнято. Спробуй ще раз або вибери інший.')
       window.clearTimeout(timer)
       resolve()
     }
@@ -77,11 +80,15 @@ export function homeworkFilePath(
   return `${folder}/${id}/${crypto.randomUUID()}`
 }
 
+// Той самий текст бачать і учень, і викладач.
+const openError =
+  'Файл не відкрився. Варто перевірити інтернет і натиснути ще раз.'
+
 export async function homeworkFileUrl(path: string, fileName: string) {
   const answer = await homeworkStorage()?.createSignedUrl(path, 60, {
     download: fileName,
   })
-  if (!answer || answer.error) throw new Error('Не вдалося відкрити файл.')
+  if (!answer || answer.error) throw new Error(openError)
   return answer.data.signedUrl
 }
 
@@ -91,7 +98,7 @@ export const viewSeconds = 300
 /** Посилання, щоб показати файл, а не завантажити його. */
 export async function homeworkViewUrl(path: string) {
   const answer = await homeworkStorage()?.createSignedUrl(path, viewSeconds)
-  if (!answer || answer.error) throw new Error('Не вдалося відкрити файл.')
+  if (!answer || answer.error) throw new Error(openError)
   return answer.data.signedUrl
 }
 
