@@ -6,6 +6,7 @@ import { Select, TextField } from '../components/ui/Field'
 import { Table, type Column } from '../components/ui/Table'
 import { fetchTeachers, type Teacher } from '../features/accounts/accounts'
 import { plural } from '../features/accounts/accountText'
+import { InviteModal } from '../features/accounts/InviteModal'
 import { formatNames } from '../features/admin-leads/leadText'
 import {
   changeFilters,
@@ -84,6 +85,7 @@ export function AdminStudentsPage() {
     result: StudentPage | null
   }>()
   const [attempt, setAttempt] = useState(0)
+  const [inviting, setInviting] = useState(false)
   const key = JSON.stringify([q, teacher, format, status, page, attempt])
 
   // Текст пошуку потрапляє в адресу, коли людина перестала друкувати.
@@ -132,6 +134,14 @@ export function AdminStudentsPage() {
   const change = (name: keyof StudentFilters, value: string) =>
     setParams(changeFilters(window.location.search, { [name]: value }))
 
+  function openInvite() {
+    setInviting(true)
+    // Викладачів могли запросити або вимкнути, доки сторінка була відкрита.
+    void fetchTeachers().then((fresh) => {
+      if (fresh) setTeachers(fresh)
+    })
+  }
+
   function reset() {
     setText('')
     setSentText('')
@@ -150,9 +160,12 @@ export function AdminStudentsPage() {
 
   return (
     <>
-      <h1 ref={heading} tabIndex={-1} className="font-heading text-h2">
-        Учні
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 ref={heading} tabIndex={-1} className="font-heading text-h2">
+          Учні
+        </h1>
+        <Button onClick={openInvite}>Додати учня</Button>
+      </div>
       <div
         role="search"
         className="mt-6 grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-4"
@@ -245,8 +258,8 @@ export function AdminStudentsPage() {
             </>
           ) : (
             <p>
-              Учнів ще немає. Акаунт учня створюють із заявки в розділі
-              «Заявки».
+              Учнів ще немає. Додайте першого або створіть акаунт із заявки в
+              розділі «Заявки».
             </p>
           )}
         </div>
@@ -291,6 +304,13 @@ export function AdminStudentsPage() {
           )}
         </div>
       )}
+      <InviteModal
+        role="student"
+        teachers={teachers === undefined ? [] : teachers}
+        open={inviting}
+        onClose={() => setInviting(false)}
+        onInvited={() => setAttempt((value) => value + 1)}
+      />
     </>
   )
 }
