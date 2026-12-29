@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+﻿import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   createBrowserRouter,
@@ -31,6 +31,10 @@ import { NewPasswordPage } from './pages/NewPasswordPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { StylesPage } from './pages/StylesPage'
+import {
+  TeacherHomeworkFormPage,
+  TeacherHomeworkPage,
+} from './pages/TeacherHomeworkPage'
 import './styles.css'
 
 const root = document.getElementById('root')
@@ -88,21 +92,38 @@ const router = createBrowserRouter(
           {cabinet.role !== 'admin' && (
             <Route index element={<CabinetHomePage role={cabinet.role} />} />
           )}
-          {cabinet.sections.map(({ path, label }) =>
-            path ? (
+          {cabinet.role === 'teacher' && (
+            <>
+              <Route path="homework" element={<TeacherHomeworkPage />} />
               <Route
-                key={path}
-                path={path}
-                element={<SectionPage title={label} />}
+                path="homework/new"
+                element={<TeacherHomeworkFormPage />}
               />
-            ) : (
               <Route
-                key="index"
-                index
-                element={<SectionPage title={label} />}
+                path="homework/:assignmentId/edit"
+                element={<TeacherHomeworkFormPage />}
               />
-            ),
+            </>
           )}
+          {cabinet.sections
+            .filter(
+              ({ path }) => cabinet.role !== 'teacher' || path !== 'homework',
+            )
+            .map(({ path, label }) =>
+              path ? (
+                <Route
+                  key={path}
+                  path={path}
+                  element={<SectionPage title={label} />}
+                />
+              ) : (
+                <Route
+                  key="index"
+                  index
+                  element={<SectionPage title={label} />}
+                />
+              ),
+            )}
           {cabinet.sections[0].path && (
             // replace: інакше «Назад» повертав би на це саме перенаправлення.
             <Route

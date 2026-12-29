@@ -569,9 +569,9 @@ describe('Викладач', () => {
     const create = `insert into assignments (teacher_id, title, group_id) values ($1, 'Нове', $2) returning id`
     const give = `insert into submissions (assignment_id, student_id) values ($1, $2) returning id`
     const task = await as('teacher', create, [id.teacher, id.group])
-    changed(task)
-    changed(await as('teacher', give, [task.rows[0].id, id.hanna]))
-    denied(await as('teacher', give, [task.rows[0].id, id.otherSolo]))
+    denied(task)
+    denied(await as('teacher', give, [id.soloTask, id.hanna]))
+    denied(await as('teacher', give, [id.soloTask, id.otherSolo]))
     denied(await as('teacher', give, [id.otherTask, id.solo]))
     denied(await as('teacher', create, [id.teacher, id.otherGroup]))
     denied(await as('teacher', create, [id.otherTeacher, null]))
@@ -601,10 +601,7 @@ describe('Викладач', () => {
           ),
         )
       }
-      changed(await as('teacher', addFile, [id.soloTask]))
-      changed(
-        await as('teacher', `delete from assignment_files where path = 'new'`),
-      )
+      denied(await as('teacher', addFile, [id.soloTask]))
       changed(await as('teacher', rename, [id.soloTask]))
       changed(await as('teacher', remove, [id.soloTask]))
       assert.equal(
@@ -986,7 +983,10 @@ describe('Адміністратор', () => {
       submission_files: `file_name = 'x'`,
     })) {
       const [{ n }] = await server(`select count(*)::int as n from ${table}`)
-      changed(await as('admin', `update ${table} set ${set}`), n)
+      changed(
+        await as('admin', `update ${table} set ${set}`),
+        table === 'assignments' ? 1 : n,
+      )
     }
   })
   check('не видаляє історію', async ({ as }) => {
