@@ -9,6 +9,7 @@ import {
   fetchTeachers,
   type Teacher,
 } from '../features/accounts/accounts'
+import { ResendButton } from '../features/accounts/ResendButton'
 import { leadSummary } from '../features/admin-leads/leadText'
 import { studentStates } from '../features/students/filters'
 import { StudentActions } from '../features/students/StudentActions'
@@ -29,7 +30,10 @@ import {
 } from '../features/students/students'
 import { useUnsavedChanges } from '../lib/unsavedChanges'
 
-type Data = Profile & { teachers: Teacher[]; email?: string }
+type Data = Profile & {
+  teachers: Teacher[]
+  account: Awaited<ReturnType<typeof fetchAccount>>
+}
 
 async function load(id: string): Promise<Data | 'missing' | null> {
   if (!isUuid(id)) return 'missing'
@@ -39,7 +43,7 @@ async function load(id: string): Promise<Data | 'missing' | null> {
     fetchAccount(id),
   ])
   if (profile === 'missing') return profile
-  return profile && teachers && { ...profile, teachers, email: account?.email }
+  return profile && teachers && { ...profile, teachers, account }
 }
 
 function StudentProfile({ initial }: { initial: Data }) {
@@ -48,7 +52,7 @@ function StudentProfile({ initial }: { initial: Data }) {
   const [draft, setDraft] = useState<StudentDraft | null>(null)
   const [noteDraft, setNoteDraft] = useState<string | null>(null)
 
-  const { student, teachers, email, userId } = data
+  const { student, teachers, account, userId } = data
   const own = data.notes.find((note) => note.author_id === userId)
   const saved = toDraft(student)
   const formDirty = draft !== null && isChanged(saved, draft)
@@ -96,8 +100,20 @@ function StudentProfile({ initial }: { initial: Data }) {
         <div className="min-w-0 space-y-1.5 text-label wrap-anywhere">
           <p className="font-bold">{leadSummary(student)}</p>
           <p>{teacherLine}</p>
-          <p>{email ?? 'Пошту не вдалося завантажити'}</p>
-          <Badge tone={stateTones[state]}>{studentStates[state]}</Badge>
+          <p>{account?.email ?? 'Пошту не вдалося завантажити'}</p>
+          <div className="flex flex-wrap gap-2">
+            <Badge tone={stateTones[state]}>{studentStates[state]}</Badge>
+            {account?.is_pending && <Badge>Ще не увійшов</Badge>}
+          </div>
+          {account?.is_pending && student.is_active && (
+            <div className="pt-2">
+              <ResendButton
+                id={student.id}
+                email={account.email}
+                onOutdated={() => void refresh()}
+              />
+            </div>
+          )}
         </div>
       </div>
       <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

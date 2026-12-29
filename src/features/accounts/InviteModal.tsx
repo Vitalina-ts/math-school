@@ -33,14 +33,16 @@ type Props = {
   onInvited: () => void
 } & (
   | { role: 'teacher' }
-  | { role: 'student'; lead: Lead; teachers: Teacher[] | null }
+  // Без заявки поля порожні.
+  | { role: 'student'; lead?: Lead; teachers: Teacher[] | null }
 )
 
 /** Вікно не зникає зі сторінки, коли його закрито, тож введене лишається. */
 export function InviteModal({ open, onClose, onInvited, ...props }: Props) {
   const formId = useId()
   const showToast = useToast()
-  const lead = props.role === 'student' ? props.lead : null
+  const isStudent = props.role === 'student'
+  const lead = props.role === 'student' ? props.lead : undefined
   const [errors, setErrors] = useState<AccountErrors>({})
   const [message, setMessage] = useState<string>()
   const [sending, setSending] = useState(false)
@@ -76,6 +78,7 @@ export function InviteModal({ open, onClose, onInvited, ...props }: Props) {
     setSending(false)
     if (result.ok) {
       form.reset()
+      setFormat(lead?.format ?? '')
       showToast(`Запрошення надіслано на ${account.email}`)
       onClose()
       onInvited()
@@ -94,7 +97,13 @@ export function InviteModal({ open, onClose, onInvited, ...props }: Props) {
     <Modal
       open={open}
       onClose={onClose}
-      title={lead ? 'Створити акаунт учня' : 'Запросити викладача'}
+      title={
+        lead
+          ? 'Створити акаунт учня'
+          : isStudent
+            ? 'Додати учня'
+            : 'Запросити викладача'
+      }
       actions={
         <>
           <Button type="submit" form={formId} loading={sending}>
@@ -117,7 +126,9 @@ export function InviteModal({ open, onClose, onInvited, ...props }: Props) {
         <p>
           {lead
             ? 'Перевірте імʼя та контакти: заявку могли заповнити батьки. Учень отримає лист і сам задасть пароль.'
-            : 'Викладач отримає лист і сам задасть пароль.'}
+            : isStudent
+              ? 'Учень отримає лист і сам задасть пароль. Якщо є заявка цього учня, створіть акаунт із неї в розділі «Заявки».'
+              : 'Викладач отримає лист і сам задасть пароль.'}
         </p>
         <TextField
           label="Імʼя"
@@ -143,12 +154,12 @@ export function InviteModal({ open, onClose, onInvited, ...props }: Props) {
           required
           error={error('email')}
         />
-        {lead && (
+        {isStudent && (
           <>
             <Select
               label="Клас"
               name="grade"
-              defaultValue={lead.grade ?? ''}
+              defaultValue={lead?.grade ?? ''}
               required
               error={error('grade')}
             >
@@ -163,7 +174,7 @@ export function InviteModal({ open, onClose, onInvited, ...props }: Props) {
               label="Телефон"
               name="phone"
               type="tel"
-              defaultValue={lead.phone ?? ''}
+              defaultValue={lead?.phone ?? ''}
               hint="Потрібен телефон або Telegram"
               error={error('phone') ?? error('contact')}
             />
@@ -173,7 +184,7 @@ export function InviteModal({ open, onClose, onInvited, ...props }: Props) {
               autoCapitalize="none"
               spellCheck={false}
               placeholder="@nick"
-              defaultValue={lead.telegram ?? ''}
+              defaultValue={lead?.telegram ?? ''}
               error={error('telegram')}
             />
             <Select
