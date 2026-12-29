@@ -29,6 +29,7 @@
 | `/student/homework`         | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/student/homework/:workId` | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/student/results`          | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/student/notifications`    | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | Невідома адреса             | ✓   | ✓   | ✓   | ✓    | «Не знайдено» |
 
 ## Викладач
@@ -41,6 +42,7 @@
 | `/teacher/homework/:workId`            | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/teacher/homework/new`                | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/teacher/homework/:assignmentId/edit` | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/teacher/notifications`               | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | Невідома адреса                        | ✓   | ✓   | ✓   | ✓    | «Не знайдено» |
 
 ## Адміністратор
@@ -56,6 +58,7 @@
 | `/admin/groups/:groupId`     | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/admin/calendar`            | ✓   | ✓   | ✓   | ✓¹   | З П ! Д       |
 | `/admin/errors`              | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
+| `/admin/notifications`       | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | Невідома адреса              | ✓   | ✓   | ✓   | ✓    | «Не знайдено» |
 
 `/admin` одразу відкриває `/admin/leads`.

@@ -216,6 +216,8 @@ test('тему й статус можна змінити, навіть якщо 
     await save(as)
     const [lesson] = await future(server)
     // Таке накладання могло лишитися з часу, коли вступ ще не перевіряли.
+    // Відкладені тригери мають спрацювати раніше: із ними таблицю не змінити.
+    await server('set constraints all immediate')
     await server('alter table lessons disable trigger members_are_free')
     await put(server, { student: id.hanna })
     await server('alter table lessons enable trigger members_are_free')

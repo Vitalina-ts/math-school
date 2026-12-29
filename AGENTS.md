@@ -50,6 +50,7 @@ npm run build
 - `src/lib/dates.ts` — час за Києвом, зокрема переведення з полів форми в UTC. `src/lib/unsavedChanges.ts` — попередження про незбережене.
 - `src/features/leads` — форма заявки. Сервер — `supabase/functions/create-lead`, правила полів спільні: `lead.ts`.
 - `src/features/homework` — домашні завдання. Викладач: `HomeworkForm.tsx` і `src/pages/TeacherHomeworkPage.tsx`. Учень: `SubmitWork.tsx` (вибір, завантаження, здача) і `src/pages/StudentHomeworkPage.tsx`; стани й порядок — у `workStatus.ts`. Перевірка: `TeacherCabinet.tsx` (роботи для списку й лічильника в меню), `src/pages/TeacherReviewPage.tsx`, `FileViewer.tsx`, `ReviewForm.tsx`. Середня оцінка — у `score.ts`, сторінка — `src/pages/StudentResultsPage.tsx`. Файли — `src/lib/homeworkFiles.ts`, стискання фото — `src/lib/photos.ts`.
+- `src/features/notifications` і `src/pages/NotificationsPage.tsx` — сповіщення в кабінеті. Створює їх лише база (`20261230100000_notifications.sql`): тригери, а нагадування — `private.send_reminders` за розкладом pg_cron, кожні 5 хвилин. Тексти й куди веде кнопка — у `notificationText.ts`. Новий вид додавай у базі й там. У Telegram ще не надсилаємо: це частина Б картки 28.
 - `src/features/accounts` — запрошення та доступ. Акаунти створює лише `supabase/functions/invite-user`, правила полів спільні: `account.ts`.
 - `src/lib/errorReport.ts` — журнал помилок: що надсилати, вирішує `errorDetails.ts`, очищення спільне із сервером — `supabase/functions/log-error/record.ts`. Нову адресу сайту додай там у `pageSegments`. Сторінка — `src/pages/AdminErrorsPage.tsx`.
 - `supabase/migrations` — таблиці та правила доступу. Міграцію, яку вже застосовано до бази, не змінюй: додай нову.
@@ -89,7 +90,7 @@ npm run build
 
 ## Таблиці
 
-Їх 14. Перші 13 створює `supabase/migrations/20261227170000_initial_tables.sql`, журнал помилок — `20261229230000_error_log.sql`.
+Їх 15. Перші 13 створює `supabase/migrations/20261227170000_initial_tables.sql`, журнал помилок — `20261229230000_error_log.sql`, сповіщення — `20261230100000_notifications.sql`.
 
 | №   | Таблиця               | Що зберігає                                                                                      |
 | --- | --------------------- | ------------------------------------------------------------------------------------------------ |
@@ -107,6 +108,7 @@ npm run build
 | 12  | `submission_attempts` | Кожна здача: коментар учня, результат, оцінка, коментар викладача                                |
 | 13  | `submission_files`    | Фото та PDF однієї здачі                                                                         |
 | 14  | `error_log`           | Збої сайту без особистих даних, 30 днів. Читає лише адміністратор                                |
+| 15  | `notifications`       | Сповіщення: кому, вид, посилання на рядок, час, чи прочитано                                     |
 
 ### Статуси
 
@@ -125,6 +127,7 @@ npm run build
 - Два заплановані уроки не накладаються: `teacher_is_free`, `student_is_free`. Індивідуальний урок учня й урок його групи порівнює тригер `members_are_free`, а під час вступу до групи — `new_member_is_free`.
 - Пробний урок в учня один: `one_trial_per_student`. Скасований не рахується.
 - Посилання починаються з `https://`.
+- Одна дія з уроками дає людині одне сповіщення, навіть для цілої серії. Про той самий час нагадуємо один раз: за годину до уроку й за день до терміну домашки.
 - Оцінка від 0 до 100, лише в перевіреної роботи. Повернути роботу без коментаря не можна.
 - Уроки, акаунти, групи та спроби не видаляють: для них є статуси, `is_active` і `left_at`. Здане завдання теж не видаляють.
 - `updated_by` і `updated_at` уроку записує база. Не передавай їх із сайту: запит буде відхилено.
@@ -146,7 +149,7 @@ npm run build
 
 ## Чого поки не робити
 
-Реєстрація учнів, перенесення уроків, робочі години, оплати, сповіщення, бібліотека, редактор сайту, відгуки, темна тема, Math Studio.
+Реєстрація учнів, перенесення уроків, робочі години, оплати, бібліотека, редактор сайту, відгуки, темна тема, Math Studio.
 
 ## Ще не вирішено
 

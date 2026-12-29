@@ -85,6 +85,14 @@ export const id = {
   otherNote: uuid(82),
   adminNote: uuid(83),
   loggedError: uuid(91),
+  adminNews: uuid(92),
+  teacherNews: uuid(93),
+  otherTeacherNews: uuid(94),
+  soloNews: uuid(95),
+  hannaNews: uuid(96),
+  hlibNews: uuid(97),
+  disabledTeacherNews: uuid(98),
+  disabledStudentNews: uuid(99),
 }
 
 const people = [
@@ -162,6 +170,18 @@ const seed = `
     ('${id.adminNote}', '${id.solo}', '${id.admin}', 'Нотатка адміністратора');
   insert into error_log (id, kind, page, version, message) values
     ('${id.loggedError}', 'page', '/student', 'dev', 'TypeError: failed');
+  -- Сповіщення, які створили самі ці дані, замінюємо на відомі.
+  set constraints all immediate;
+  delete from notifications;
+  insert into notifications (id, user_id, kind, lead_id, submission_id, lesson_id) values
+    ('${id.adminNews}', '${id.admin}', 'lead_new', '${id.lead}', null, null),
+    ('${id.teacherNews}', '${id.teacher}', 'work_submitted', null, '${id.hannaWork}', null),
+    ('${id.otherTeacherNews}', '${id.otherTeacher}', 'work_submitted', null, '${id.otherWork}', null),
+    ('${id.soloNews}', '${id.solo}', 'homework_new', null, '${id.soloWork}', null),
+    ('${id.hannaNews}', '${id.hanna}', 'lesson_new', null, null, '${id.groupLesson}'),
+    ('${id.hlibNews}', '${id.hlib}', 'lesson_new', null, null, '${id.groupLesson}'),
+    ('${id.disabledTeacherNews}', '${id.disabledTeacher}', 'lead_new', null, null, null),
+    ('${id.disabledStudentNews}', '${id.disabledStudent}', 'lesson_new', null, null, null);
 `
 
 /** Порожня база з усіма міграціями. */
