@@ -16,7 +16,12 @@ import {
 } from '../../lib/homeworkFiles'
 import { isHttpsUrl } from '../../lib/httpsUrl'
 import { FormMessage } from '../auth/FormMessage'
-import { getHomeworkForm, saveHomework } from './homework'
+import { MaterialPicker } from '../library/MaterialPicker'
+import {
+  getHomeworkForm,
+  saveHomework,
+  type HomeworkMaterial,
+} from './homework'
 import { homeworkLink } from './homeworkStyles'
 
 const homeworkPage = '/teacher/homework'
@@ -32,6 +37,8 @@ export function HomeworkForm({ assignmentId }: { assignmentId?: string }) {
   const [files, setFiles] = useState<File[]>([])
   const [fileError, setFileError] = useState<string>()
   const [removed, setRemoved] = useState<string[]>([])
+  const [materials, setMaterials] = useState<HomeworkMaterial[]>([])
+  const [picking, setPicking] = useState(false)
   const draftId = useRef<string>(null)
   const navigate = useNavigate()
   const toast = useToast()
@@ -42,6 +49,9 @@ export function HomeworkForm({ assignmentId }: { assignmentId?: string }) {
       (result) => {
         if (!active) return
         setData(result)
+        setMaterials(
+          result?.task?.assignment_materials.map((row) => row.materials) ?? [],
+        )
         if (
           result &&
           !result.targets.some((target) => target.kind === 'student')
@@ -89,6 +99,7 @@ export function HomeworkForm({ assignmentId }: { assignmentId?: string }) {
         due_at: due ? due.toISOString() : null,
         uploads: files,
         remove: removed,
+        materials: materials.map(({ id }) => id),
       })
       toast(
         cleaned
@@ -262,6 +273,39 @@ export function HomeworkForm({ assignmentId }: { assignmentId?: string }) {
                   if (invalid) event.currentTarget.value = ''
                 }}
               />
+              <div className="grid justify-items-start gap-3">
+                {materials.length > 0 && (
+                  <ul
+                    aria-label="Матеріали з бібліотеки"
+                    className="w-full divide-y-2 divide-line border-y-2 border-line"
+                  >
+                    {materials.map(({ id, title }) => (
+                      <li
+                        key={id}
+                        className="flex flex-wrap items-center justify-between gap-3 py-2"
+                      >
+                        <span className="min-w-0 text-label font-bold wrap-anywhere">
+                          {title}
+                        </span>
+                        <Button
+                          variant="outline"
+                          aria-label={`Прибрати із завдання: ${title}`}
+                          onClick={() =>
+                            setMaterials((chosen) =>
+                              chosen.filter((material) => material.id !== id),
+                            )
+                          }
+                        >
+                          Прибрати
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Button variant="outline" onClick={() => setPicking(true)}>
+                  Додати з бібліотеки
+                </Button>
+              </div>
               <FormMessage error={error} />
               <div className="flex flex-wrap gap-3">
                 <Button type="submit" loading={busy}>
@@ -272,6 +316,18 @@ export function HomeworkForm({ assignmentId }: { assignmentId?: string }) {
           </form>
         )
       )}
+      {/* Поза формою: Enter у пошуку не має зберігати завдання. */}
+      <MaterialPicker
+        open={picking}
+        chosen={materials.map(({ id }) => id)}
+        onClose={() => setPicking(false)}
+        onChange={(material, checked) =>
+          setMaterials((chosen) => [
+            ...chosen.filter(({ id }) => id !== material.id),
+            ...(checked ? [material] : []),
+          ])
+        }
+      />
     </div>
   )
 }

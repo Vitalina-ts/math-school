@@ -6,6 +6,7 @@
 import { refusalText, signedOutText } from '../../lib/errorText'
 import { supabase } from '../../lib/supabase'
 
+export type HomeworkMaterial = { id: string; title: string; file_name: string }
 export type HomeworkFile = { path: string; file_name: string }
 export type HomeworkTarget = {
   id: string
@@ -25,6 +26,7 @@ export type HomeworkDetails = {
   due_at: string | null
   link_url: string | null
   assignment_files: HomeworkFile[]
+  assignment_materials: { materials: HomeworkMaterial }[]
 }
 
 export async function getHomeworkList() {
@@ -50,7 +52,7 @@ export async function getHomeworkForm(id?: string) {
     supabase
       .from('assignments')
       .select(
-        'title, description, due_at, link_url, assignment_files(path, file_name)',
+        'title, description, due_at, link_url, assignment_files(path, file_name), assignment_materials(materials(id, title, file_name))',
       )
       .eq('id', id)
       .maybeSingle(),
@@ -60,15 +62,20 @@ export async function getHomeworkForm(id?: string) {
   if (!data || !rows.some((row) => row.id === id && row.editable)) {
     return null
   }
-  return { targets: [], task: data as HomeworkDetails }
+  return { targets: [], task: data as unknown as HomeworkDetails }
 }
 
-type SaveHomework = Omit<HomeworkDetails, 'assignment_files'> & {
+type SaveHomework = Omit<
+  HomeworkDetails,
+  'assignment_files' | 'assignment_materials'
+> & {
   id: string
   create: boolean
   target?: HomeworkTarget
   uploads: File[]
   remove: string[]
+  /** Номери всіх матеріалів завдання. */
+  materials: string[]
 }
 
 export async function saveHomework(task: SaveHomework) {
@@ -107,6 +114,7 @@ export async function saveHomework(task: SaveHomework) {
     p_link_url: task.link_url,
     p_files: files,
     p_remove: task.remove,
+    p_materials: task.materials,
   })
   if (error) {
     // Після обриву звʼязку транзакція ще може тривати. Тоді очищення

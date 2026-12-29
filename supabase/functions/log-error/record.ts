@@ -32,7 +32,7 @@ const words = (text: string) => new Set(text.trim().split(/\s+/))
 const pageSegments = words(`
   about components styles privacy login forgot-password new-password
   admin teacher student leads students teachers groups calendar homework results
-  errors notifications hours new edit
+  errors notifications hours library materials new edit
 `)
 
 const errorNames = words(`

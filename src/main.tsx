@@ -31,6 +31,7 @@ import { ComponentsPage } from './pages/ComponentsPage'
 import { ErrorBoundary, ErrorPage } from './pages/ErrorPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
+import { LibraryPage } from './pages/LibraryPage'
 import { LoginPage } from './pages/LoginPage'
 import { NewPasswordPage } from './pages/NewPasswordPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -41,6 +42,7 @@ import {
   StudentHomeworkPage,
   StudentWorkPage,
 } from './pages/StudentHomeworkPage'
+import { StudentMaterialsPage } from './pages/StudentMaterialsPage'
 import { StylesPage } from './pages/StylesPage'
 import {
   TeacherHomeworkFormPage,
@@ -102,6 +104,7 @@ const router = createBrowserRouter(
                 element={<AdminStudentPage />}
               />
               <Route path="teachers" element={<AdminTeachersPage />} />
+              <Route path="library" element={<LibraryPage isAdmin />} />
               <Route path="errors" element={<AdminErrorsPage />} />
               <Route
                 path="teachers/:teacherId"
@@ -126,6 +129,7 @@ const router = createBrowserRouter(
           )}
           {cabinet.role === 'teacher' && (
             <>
+              <Route path="library" element={<LibraryPage />} />
               <Route path="hours" element={<TeacherHoursPage />} />
               <Route path="homework" element={<TeacherHomeworkPage />} />
               <Route path="homework/:workId" element={<TeacherReviewPage />} />
@@ -143,6 +147,7 @@ const router = createBrowserRouter(
             <>
               <Route path="homework" element={<StudentHomeworkPage />} />
               <Route path="homework/:workId" element={<StudentWorkPage />} />
+              <Route path="materials" element={<StudentMaterialsPage />} />
               <Route path="results" element={<StudentResultsPage />} />
             </>
           )}
