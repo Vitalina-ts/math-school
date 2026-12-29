@@ -98,6 +98,8 @@ export const id = {
   disabledTeacherHours: uuid(103),
   teacherOff: uuid(104),
   otherTeacherOff: uuid(105),
+  soloMove: uuid(111),
+  otherMove: uuid(112),
 }
 
 const people = [
@@ -182,6 +184,15 @@ const seed = `
   insert into time_off (id, teacher_id, starts_on, ends_on) values
     ('${id.teacherOff}', '${id.teacher}', '2027-08-01', '2027-08-14'),
     ('${id.otherTeacherOff}', '${id.otherTeacher}', '2027-08-01', '2027-08-14');
+  insert into reschedule_requests
+    (id, lesson_id, student_id, teacher_id, asked_by, old_starts_at, old_ends_at,
+     new_starts_at, new_ends_at, reason)
+    select r.id::uuid, l.id, l.student_id, l.teacher_id, r.asked_by::uuid, l.starts_at, l.ends_at,
+      l.starts_at + interval '7 days', l.ends_at + interval '7 days', 'Причина'
+    from (values
+      ('${id.soloMove}', '${id.soloLesson}', '${id.solo}'),
+      ('${id.otherMove}', '${id.otherLesson}', '${id.otherTeacher}')
+    ) r (id, lesson_id, asked_by) join lessons l on l.id = r.lesson_id::uuid;
   -- Сповіщення, які створили самі ці дані, замінюємо на відомі.
   set constraints all immediate;
   delete from notifications;
