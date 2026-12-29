@@ -3,6 +3,7 @@
   removeHomeworkFiles,
   uploadHomeworkFile,
 } from '../../lib/homeworkFiles'
+import { refusalText, signedOutText } from '../../lib/errorText'
 import { supabase } from '../../lib/supabase'
 
 export type HomeworkFile = { path: string; file_name: string }
@@ -31,11 +32,16 @@ export async function getHomeworkList() {
   return answer && !answer.error ? (answer.data as HomeworkRow[]) : null
 }
 
+/** null — завдання немає або його вже не можна змінити. */
 export async function getHomeworkForm(id?: string) {
-  if (!supabase) throw new Error('База даних недоступна.')
+  if (!supabase)
+    throw new Error('Сайт ще не налаштовано. Зверніться до адміністратора.')
   if (!id) {
     const { data, error } = await supabase.rpc('homework_targets')
-    if (error) throw new Error('Не вдалося завантажити учнів і групи.')
+    if (error)
+      throw new Error(
+        'Не вдалося завантажити учнів і групи. Перевірте інтернет.',
+      )
     return { targets: data as HomeworkTarget[], task: null }
   }
 
@@ -49,9 +55,10 @@ export async function getHomeworkForm(id?: string) {
       .eq('id', id)
       .maybeSingle(),
   ])
-  if (error || !rows) throw new Error('Не вдалося завантажити завдання.')
+  if (error || !rows)
+    throw new Error('Не вдалося завантажити завдання. Перевірте інтернет.')
   if (!data || !rows.some((row) => row.id === id && row.editable)) {
-    throw new Error('Це завдання недоступне для редагування.')
+    return null
   }
   return { targets: [], task: data as HomeworkDetails }
 }
@@ -65,11 +72,14 @@ type SaveHomework = Omit<HomeworkDetails, 'assignment_files'> & {
 }
 
 export async function saveHomework(task: SaveHomework) {
-  if (!supabase) throw new Error('База даних недоступна.')
+  if (!supabase)
+    throw new Error('Сайт ще не налаштовано. Зверніться до адміністратора.')
   if (task.create) {
     const answer = await supabase.rpc('reserve_homework', { p_id: task.id })
     if (answer.error)
-      throw new Error('Не вдалося підготувати збереження. Спробуйте ще раз.')
+      throw new Error(
+        'Не вдалося зберегти. Перевірте інтернет і спробуйте ще раз.',
+      )
     // Попередня спроба могла завершитися, навіть якщо відповідь загубилася.
     if (answer.data === false) return true
   }
@@ -107,18 +117,21 @@ export async function saveHomework(task: SaveHomework) {
     const expected = ['22023', '42501'].includes(error.code)
     throw new Error(
       expected
-        ? error.message
-        : 'Не вдалося підтвердити збереження. Спробуйте ще раз.',
+        ? refusalText(error.message, signedOutText)
+        : 'Не вдалося підтвердити збереження. Перевірте інтернет і спробуйте ще раз.',
     )
   }
   return removeHomeworkFiles(task.remove)
 }
 
 export async function deleteHomework(id: string) {
-  if (!supabase) throw new Error('База даних недоступна.')
+  if (!supabase)
+    throw new Error('Сайт ще не налаштовано. Зверніться до адміністратора.')
   const { data, error } = await supabase.rpc('delete_homework', { p_id: id })
   if (error)
-    throw new Error('Не вдалося видалити завдання. Можливо, його вже здали.')
+    throw new Error(
+      'Не вдалося видалити завдання. Перевірте інтернет або оновіть сторінку: можливо, його вже здали.',
+    )
   return removeHomeworkFiles(data as string[])
 }
 

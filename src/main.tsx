@@ -25,6 +25,7 @@ import { AdminStudentsPage } from './pages/AdminStudentsPage'
 import { AdminTeachersPage } from './pages/AdminTeachersPage'
 import { CabinetHomePage } from './pages/CabinetHomePage'
 import { ComponentsPage } from './pages/ComponentsPage'
+import { ErrorBoundary, ErrorPage } from './pages/ErrorPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
@@ -53,8 +54,7 @@ if (!root) {
 // Data router потрібен, щоб попередити про незбережене перед переходом.
 const router = createBrowserRouter(
   createRoutesFromElements(
-    <>
-      {' '}
+    <Route errorElement={<ErrorPage />}>
       <Route index element={<HomePage />} />
       <Route element={<Layout />}>
         <Route path="about" element={<AboutPage />} />
@@ -149,16 +149,18 @@ const router = createBrowserRouter(
           <Route path="*" element={<NotFoundPage homePath={cabinet.path} />} />
         </Route>
       ))}
-    </>,
+    </Route>,
   ),
 )
 
 createRoot(root).render(
   <StrictMode>
-    <ToastProvider>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </ToastProvider>
+    <ErrorBoundary>
+      <ToastProvider>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </ToastProvider>
+    </ErrorBoundary>
   </StrictMode>,
 )

@@ -41,7 +41,7 @@ const alphabet =
 export function StylesPage() {
   return (
     <div className="space-y-12">
-      <h1 className="font-heading text-h1">Стилі</h1>
+      <h1 className="font-heading text-h2 sm:text-h1">Стилі</h1>
 
       <section className="space-y-4">
         <h2 className="font-heading text-h2">Кольори</h2>

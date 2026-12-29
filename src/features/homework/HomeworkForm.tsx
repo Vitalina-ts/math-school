@@ -42,7 +42,10 @@ export function HomeworkForm({ assignmentId }: { assignmentId?: string }) {
       (result) => {
         if (!active) return
         setData(result)
-        if (!result.targets.some((target) => target.kind === 'student'))
+        if (
+          result &&
+          !result.targets.some((target) => target.kind === 'student')
+        )
           setKind('group')
       },
       (error: Error) => {
@@ -120,7 +123,9 @@ export function HomeworkForm({ assignmentId }: { assignmentId?: string }) {
       <h1 className="font-heading text-h2">
         {assignmentId ? 'Змінити завдання' : 'Створити завдання'}
       </h1>
-      {!data && !loadError && <p role="status">Завантажуємо форму…</p>}
+      {data === undefined && !loadError && (
+        <p role="status">Завантажуємо форму…</p>
+      )}
       {loadError && (
         <div className="grid justify-items-start gap-3">
           <FormMessage error={loadError} />
@@ -134,6 +139,12 @@ export function HomeworkForm({ assignmentId }: { assignmentId?: string }) {
             Спробувати ще раз
           </Button>
         </div>
+      )}
+      {data === null && (
+        <p>
+          Це завдання вже не можна змінити: його здали або видалили. Усі
+          завдання є у списку.
+        </p>
       )}
       {noTargets ? (
         <p className="text-dim">У вас поки немає активних учнів або груп.</p>
@@ -244,7 +255,7 @@ export function HomeworkForm({ assignmentId }: { assignmentId?: string }) {
                   )
                   setFileError(
                     invalid
-                      ? `${invalid.name}. ${homeworkFileError(invalid)}`
+                      ? `${invalid.name}: файли не додано. ${homeworkFileError(invalid)}`
                       : undefined,
                   )
                   setFiles(invalid ? [] : selected)
@@ -253,7 +264,7 @@ export function HomeworkForm({ assignmentId }: { assignmentId?: string }) {
               />
               <FormMessage error={error} />
               <div className="flex flex-wrap gap-3">
-                <Button type="submit" loading={busy} disabled={!!fileError}>
+                <Button type="submit" loading={busy}>
                   Зберегти завдання
                 </Button>
               </div>

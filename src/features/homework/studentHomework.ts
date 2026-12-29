@@ -1,3 +1,4 @@
+import { refusalText } from '../../lib/errorText'
 import { supabase } from '../../lib/supabase'
 import type { HomeworkDetails, HomeworkFile } from './homework'
 import type { WorkStatus } from './workStatus'
@@ -85,7 +86,11 @@ export async function submitWork(
   comment: string,
   files: HomeworkFile[],
 ): Promise<SubmitAnswer> {
-  if (!supabase) return { state: 'refused', message: 'База даних недоступна.' }
+  if (!supabase)
+    return {
+      state: 'refused',
+      message: 'Сайт ще не налаштовано. Звернися до адміністратора.',
+    }
   const { error, status } = await supabase.rpc('submit_work', {
     p_submission_id: id,
     p_attempt_id: attemptId,
@@ -95,7 +100,13 @@ export async function submitWork(
   if (!error) return { state: 'sent' }
   if (error.code === 'P0002') return { state: 'filesGone' }
   if (['22023', '42501'].includes(error.code))
-    return { state: 'refused', message: error.message }
+    return {
+      state: 'refused',
+      message: refusalText(
+        error.message,
+        'Вхід завершився або здати роботу вже не можна. Відкрий вхід у новій вкладці, увійди й спробуй тут ще раз.',
+      ),
+    }
   if (status >= 400 && status < 500)
     return {
       state: 'refused',
