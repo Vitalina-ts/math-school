@@ -44,9 +44,15 @@ function pageMeta(siteUrl: string | undefined): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  // CF_PAGES_URL під час збірки задає Cloudflare Pages.
-  const env = loadEnv(mode, '.', ['VITE_SITE_URL', 'CF_PAGES_URL'])
+  // CF_PAGES_… під час збірки задає Cloudflare Pages.
+  const env = loadEnv(mode, '.', ['VITE_SITE_URL', 'CF_PAGES_'])
   return {
+    define: {
+      // Версія для журналу помилок.
+      __APP_VERSION__: JSON.stringify(
+        env.CF_PAGES_COMMIT_SHA?.slice(0, 7) || 'dev',
+      ),
+    },
     plugins: [
       react(),
       tailwindcss(),

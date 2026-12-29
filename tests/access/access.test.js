@@ -57,6 +57,7 @@ const nothing = {
   submissions: [],
   submission_attempts: [],
   submission_files: [],
+  error_log: [],
 }
 const tables = Object.keys(nothing)
 const keyColumn = {
@@ -80,6 +81,7 @@ const visible = {
     submissions: works,
     submission_attempts: attempts,
     submission_files: attempts,
+    error_log: ['loggedError'],
   },
   teacher: {
     ...nothing,
@@ -158,11 +160,11 @@ describe('Читання: кожен бачить рівно свої рядки
 })
 
 describe('База закрита за замовчуванням', () => {
-  check('перевірка читання охоплює всі 13 таблиць', async ({ server }) => {
+  check('перевірка читання охоплює всі 14 таблиць', async ({ server }) => {
     const rows = await server(
       `select tablename from pg_tables where schemaname = 'public'`,
     )
-    assert.equal(rows.length, 13)
+    assert.equal(rows.length, 14)
     assert.deepEqual(rows.map((row) => row.tablename).sort(), tables.sort())
   })
   check('RLS увімкнено на кожній таблиці', async ({ server }) => {

@@ -55,6 +55,7 @@
 | `/admin/groups`              | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/admin/groups/:groupId`     | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | `/admin/calendar`            | ✓   | ✓   | ✓   | ✓¹   | З П ! Д       |
+| `/admin/errors`              | ✓   | ✓   | ✓   | ✓    | З П ! Д       |
 | Невідома адреса              | ✓   | ✓   | ✓   | ✓    | «Не знайдено» |
 
 `/admin` одразу відкриває `/admin/leads`.

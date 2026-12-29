@@ -51,6 +51,7 @@ npm run build
 - `src/features/leads` — форма заявки. Сервер — `supabase/functions/create-lead`, правила полів спільні: `lead.ts`.
 - `src/features/homework` — домашні завдання. Викладач: `HomeworkForm.tsx` і `src/pages/TeacherHomeworkPage.tsx`. Учень: `SubmitWork.tsx` (вибір, завантаження, здача) і `src/pages/StudentHomeworkPage.tsx`; стани й порядок — у `workStatus.ts`. Перевірка: `TeacherCabinet.tsx` (роботи для списку й лічильника в меню), `src/pages/TeacherReviewPage.tsx`, `FileViewer.tsx`, `ReviewForm.tsx`. Середня оцінка — у `score.ts`, сторінка — `src/pages/StudentResultsPage.tsx`. Файли — `src/lib/homeworkFiles.ts`, стискання фото — `src/lib/photos.ts`.
 - `src/features/accounts` — запрошення та доступ. Акаунти створює лише `supabase/functions/invite-user`, правила полів спільні: `account.ts`.
+- `src/lib/errorReport.ts` — журнал помилок: що надсилати, вирішує `errorDetails.ts`, очищення спільне із сервером — `supabase/functions/log-error/record.ts`. Нову адресу сайту додай там у `pageSegments`. Сторінка — `src/pages/AdminErrorsPage.tsx`.
 - `supabase/migrations` — таблиці та правила доступу. Міграцію, яку вже застосовано до бази, не змінюй: додай нову.
 - `docs/access.md` — хто що може читати й змінювати.
 - `docs/screens.md` — усі адреси, що на них перевірено і що перевірити на телефоні. Нову адресу додай сюди.
@@ -88,7 +89,7 @@ npm run build
 
 ## Таблиці
 
-Їх 13. Створює `supabase/migrations/20261227170000_initial_tables.sql`.
+Їх 14. Перші 13 створює `supabase/migrations/20261227170000_initial_tables.sql`, журнал помилок — `20261229230000_error_log.sql`.
 
 | №   | Таблиця               | Що зберігає                                                                                      |
 | --- | --------------------- | ------------------------------------------------------------------------------------------------ |
@@ -105,6 +106,7 @@ npm run build
 | 11  | `submissions`         | Завдання для одного учня та його стан                                                            |
 | 12  | `submission_attempts` | Кожна здача: коментар учня, результат, оцінка, коментар викладача                                |
 | 13  | `submission_files`    | Фото та PDF однієї здачі                                                                         |
+| 14  | `error_log`           | Збої сайту без особистих даних, 30 днів. Читає лише адміністратор                                |
 
 ### Статуси
 
