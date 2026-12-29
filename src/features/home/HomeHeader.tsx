@@ -5,10 +5,14 @@ import { home } from '../../content/home'
 const linkClass =
   'flex min-h-12 items-center rounded-10 px-3 md:min-w-11 md:justify-center md:px-0'
 
-export function HomeHeader() {
+export function HomeHeader({ hasContacts }: { hasContacts: boolean }) {
   const menuId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
+  // Посилання на секцію, якої на сторінці немає, нікуди б не вело.
+  const links = Object.entries(home.menu).filter(
+    ([id]) => id !== 'kontakty' || hasContacts,
+  )
 
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key !== 'Escape' || !open) return
@@ -53,7 +57,7 @@ export function HomeHeader() {
           className={`absolute inset-x-0 top-full border-b-2 border-line bg-white px-4 pb-4 md:static md:block md:border-0 md:p-0 ${open ? '' : 'hidden'}`}
         >
           <ul className="flex flex-col gap-1 md:flex-row md:items-center md:gap-5.5">
-            {Object.entries(home.menu).map(([id, label]) => (
+            {links.map(([id, label]) => (
               <li key={id}>
                 <a
                   href={`#${id}`}

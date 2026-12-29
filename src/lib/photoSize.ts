@@ -1,7 +1,5 @@
-const maxSide = 2000
-
-/** Розмір після зменшення: довша сторона до 2000 пікселів. Малі не збільшуємо. */
-export function fitPhoto(width: number, height: number) {
+/** Розмір після зменшення за довшою стороною. Малі не збільшуємо. */
+export function fitPhoto(width: number, height: number, maxSide = 2000) {
   const scale = Math.min(1, maxSide / Math.max(width, height))
   return {
     width: Math.max(1, Math.round(width * scale)),

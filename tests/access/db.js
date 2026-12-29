@@ -106,7 +106,24 @@ export const id = {
   otherMove: uuid(112),
   soloPackage: uuid(131),
   soloPayment: uuid(132), // 1000 грн із 2800 за пакет
+  oldSite: uuid(141), // опубліковано раніше
+  liveSite: uuid(142), // зараз на сайті
+  draftSite: uuid(143),
+  oldPhoto: uuid(144),
+  livePhoto: uuid(145),
+  draftPhoto: uuid(146),
 }
+
+/** Найменші тексти сайту, які приймає база. */
+export const siteContent = (title, path = null, alt = 'Фото') => ({
+  hero: { title },
+  benefits: { photo: { path, alt } },
+  subjects: {},
+  teachers: { items: [] },
+  prices: {},
+  contacts: {},
+})
+const site = (title, photo) => JSON.stringify(siteContent(title, id[photo]))
 
 const people = [
   ['admin', 'admin', true],
@@ -215,6 +232,12 @@ const seed = `
     ('${id.soloPackage}', '${id.solo}', 'package', 280000, 8, '2026-01-10');
   insert into payments (id, student_id, kind, amount, paid_on, charge_id) values
     ('${id.soloPayment}', '${id.solo}', 'package', 100000, '2026-01-10', '${id.soloPackage}');
+  insert into storage.objects (bucket_id, name, owner_id)
+    select 'site', unnest(array['${id.oldPhoto}', '${id.livePhoto}', '${id.draftPhoto}']), '${id.admin}';
+  insert into site_versions (id, content, published_at) values
+    ('${id.oldSite}', '${site('Старе', 'oldPhoto')}', now() - interval '2 days'),
+    ('${id.liveSite}', '${site('Живе', 'livePhoto')}', now() - interval '1 day'),
+    ('${id.draftSite}', '${site('Чернетка', 'draftPhoto')}', null);
   -- Сповіщення, які створили самі ці дані, замінюємо на відомі.
   set constraints all immediate;
   delete from notifications;
