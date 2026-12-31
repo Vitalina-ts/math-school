@@ -9,53 +9,131 @@ import {
 } from 'react-router'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/ui/Toast'
-import { AdminCabinet } from './features/admin-leads/AdminCabinet'
+import type { Role } from './features/auth/authContext'
 import { AuthProvider } from './features/auth/AuthProvider'
 import { RequireRole } from './features/auth/RequireRole'
-import { CabinetLayout } from './features/cabinet/CabinetLayout'
 import { cabinets } from './features/cabinet/cabinets'
 import { SectionPage } from './features/cabinet/SectionPage'
-import { TeacherCabinet } from './features/homework/TeacherCabinet'
 import { LazyCalendar } from './features/lessons/LazyCalendar'
 import { reportPageError, watchErrors } from './lib/errorReport'
+import { lazyPage } from './lib/lazyPage'
 import { AboutPage } from './pages/AboutPage'
-import { AdminErrorsPage } from './pages/AdminErrorsPage'
-import { AdminGroupsPage } from './pages/AdminGroupsPage'
-import { AdminLeadsPage } from './pages/AdminLeadsPage'
-import { AdminPaymentsPage } from './pages/AdminPaymentsPage'
-import { AdminSitePage } from './pages/AdminSitePage'
-import { AdminStudentPage } from './pages/AdminStudentPage'
-import { AdminStudentsPage } from './pages/AdminStudentsPage'
-import { AdminTeacherPage } from './pages/AdminTeacherPage'
-import { AdminTeachersPage } from './pages/AdminTeachersPage'
-import { CabinetHomePage } from './pages/CabinetHomePage'
 import { ComponentsPage } from './pages/ComponentsPage'
 import { ErrorBoundary, ErrorPage } from './pages/ErrorPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
-import { LibraryPage } from './pages/LibraryPage'
 import { LoginPage } from './pages/LoginPage'
 import { NewPasswordPage } from './pages/NewPasswordPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { NotificationsPage } from './pages/NotificationsPage'
 import { PrivacyPage } from './pages/PrivacyPage'
-import { StudentResultsPage } from './pages/StudentResultsPage'
-import {
-  StudentHomeworkPage,
-  StudentWorkPage,
-} from './pages/StudentHomeworkPage'
-import { StudentMaterialsPage } from './pages/StudentMaterialsPage'
 import { StylesPage } from './pages/StylesPage'
-import {
-  TeacherHomeworkFormPage,
-  TeacherHomeworkPage,
-} from './pages/TeacherHomeworkPage'
-import { TeacherReviewPage } from './pages/TeacherReviewPage'
-import {
-  AdminTeacherHoursPage,
-  TeacherHoursPage,
-} from './pages/WorkingHoursPage'
 import './styles.css'
+
+// Гра теж окремо: учень за посиланням не чекає на решту сайту, а сайт — на гру.
+const DemoGamePage = lazyPage(
+  async () => (await import('./pages/DemoGamePage')).DemoGamePage,
+)
+
+const PlayPage = lazyPage(
+  async () => (await import('./pages/PlayPage')).PlayPage,
+)
+
+// Код кабінету завантажується лише після входу, одним файлом на роль:
+// відвідувачеві сайту він не потрібен, а переходи в кабінеті не чекають мережі.
+const adminPages = () => import('./pages/adminPages')
+const teacherPages = () => import('./pages/teacherPages')
+const studentPages = () => import('./pages/studentPages')
+
+const AdminCabinet = lazyPage(async () => (await adminPages()).AdminCabinet)
+const AdminErrorsPage = lazyPage(
+  async () => (await adminPages()).AdminErrorsPage,
+)
+const AdminGroupsPage = lazyPage(
+  async () => (await adminPages()).AdminGroupsPage,
+)
+const AdminLeadsPage = lazyPage(async () => (await adminPages()).AdminLeadsPage)
+const AdminPaymentsPage = lazyPage(
+  async () => (await adminPages()).AdminPaymentsPage,
+)
+const AdminSitePage = lazyPage(async () => (await adminPages()).AdminSitePage)
+const AdminStudentPage = lazyPage(
+  async () => (await adminPages()).AdminStudentPage,
+)
+const AdminStudentsPage = lazyPage(
+  async () => (await adminPages()).AdminStudentsPage,
+)
+const AdminTeacherPage = lazyPage(
+  async () => (await adminPages()).AdminTeacherPage,
+)
+const AdminTeachersPage = lazyPage(
+  async () => (await adminPages()).AdminTeachersPage,
+)
+const AdminTeacherHoursPage = lazyPage(
+  async () => (await adminPages()).AdminTeacherHoursPage,
+)
+const AdminLibraryPage = lazyPage(async () => (await adminPages()).LibraryPage)
+
+const TeacherCabinet = lazyPage(
+  async () => (await teacherPages()).TeacherCabinet,
+)
+const TeacherGameFormPage = lazyPage(
+  async () => (await teacherPages()).TeacherGameFormPage,
+)
+const TeacherGamesPage = lazyPage(
+  async () => (await teacherPages()).TeacherGamesPage,
+)
+const TeacherHomeworkFormPage = lazyPage(
+  async () => (await teacherPages()).TeacherHomeworkFormPage,
+)
+const TeacherHomeworkPage = lazyPage(
+  async () => (await teacherPages()).TeacherHomeworkPage,
+)
+const TeacherHoursPage = lazyPage(
+  async () => (await teacherPages()).TeacherHoursPage,
+)
+const TeacherReviewPage = lazyPage(
+  async () => (await teacherPages()).TeacherReviewPage,
+)
+const TeacherLibraryPage = lazyPage(
+  async () => (await teacherPages()).LibraryPage,
+)
+
+const StudentCabinet = lazyPage(
+  async () => (await studentPages()).CabinetLayout,
+)
+const StudentHomeworkPage = lazyPage(
+  async () => (await studentPages()).StudentHomeworkPage,
+)
+const StudentMaterialsPage = lazyPage(
+  async () => (await studentPages()).StudentMaterialsPage,
+)
+const StudentResultsPage = lazyPage(
+  async () => (await studentPages()).StudentResultsPage,
+)
+const StudentWorkPage = lazyPage(
+  async () => (await studentPages()).StudentWorkPage,
+)
+
+// Спільні сторінки кожна роль бере зі свого файла.
+const notificationsPages = {
+  admin: lazyPage(async () => (await adminPages()).NotificationsPage),
+  teacher: lazyPage(async () => (await teacherPages()).NotificationsPage),
+  student: lazyPage(async () => (await studentPages()).NotificationsPage),
+}
+const homePages = {
+  teacher: lazyPage(async () => (await teacherPages()).CabinetHomePage),
+  student: lazyPage(async () => (await studentPages()).CabinetHomePage),
+}
+
+function CabinetNotifications({ role }: { role: Role }) {
+  const Page = notificationsPages[role]
+  return <Page role={role} />
+}
+
+function CabinetHome({ role }: { role: 'student' | 'teacher' }) {
+  const Page = homePages[role]
+  return <Page role={role} />
+}
 
 const root = document.getElementById('root')
 
@@ -76,6 +154,8 @@ const router = createBrowserRouter(
         <Route path="styles" element={<StylesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
+      <Route path="play/demo" element={<DemoGamePage />} />
+      <Route path="play/:code" element={<PlayPage />} />
       <Route path="privacy" element={<PrivacyPage />} />
       <Route path="login" element={<LoginPage />} />
       <Route path="forgot-password" element={<ForgotPasswordPage />} />
@@ -91,7 +171,7 @@ const router = createBrowserRouter(
               ) : cabinet.role === 'teacher' ? (
                 <TeacherCabinet cabinet={cabinet} />
               ) : (
-                <CabinetLayout cabinet={cabinet} />
+                <StudentCabinet cabinet={cabinet} />
               )}
             </RequireRole>
           }
@@ -106,7 +186,7 @@ const router = createBrowserRouter(
                 element={<AdminStudentPage />}
               />
               <Route path="teachers" element={<AdminTeachersPage />} />
-              <Route path="library" element={<LibraryPage isAdmin />} />
+              <Route path="library" element={<AdminLibraryPage isAdmin />} />
               <Route path="payments" element={<AdminPaymentsPage />} />
               <Route path="site" element={<AdminSitePage />} />
               <Route path="errors" element={<AdminErrorsPage />} />
@@ -126,14 +206,20 @@ const router = createBrowserRouter(
           />
           <Route
             path="notifications"
-            element={<NotificationsPage role={cabinet.role} />}
+            element={<CabinetNotifications role={cabinet.role} />}
           />
           {cabinet.role !== 'admin' && (
-            <Route index element={<CabinetHomePage role={cabinet.role} />} />
+            <Route index element={<CabinetHome role={cabinet.role} />} />
           )}
           {cabinet.role === 'teacher' && (
             <>
-              <Route path="library" element={<LibraryPage />} />
+              <Route path="library" element={<TeacherLibraryPage />} />
+              <Route path="games" element={<TeacherGamesPage />} />
+              <Route path="games/new" element={<TeacherGameFormPage />} />
+              <Route
+                path="games/:gameId/edit"
+                element={<TeacherGameFormPage />}
+              />
               <Route path="hours" element={<TeacherHoursPage />} />
               <Route path="homework" element={<TeacherHomeworkPage />} />
               <Route path="homework/:workId" element={<TeacherReviewPage />} />

@@ -54,6 +54,23 @@
   --radius-14: 14px;
 }
 
+/* Телефон боком: по висоті мало місця. */
+@custom-variant short (@media (max-height: 480px));
+
+/* Кулька пролітає все поле гри: від нижнього краю за верхній. */
+@keyframes balloon-rise {
+  from {
+    transform: translateY(calc(50cqh + 50%));
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(calc(-50cqh - 50%));
+    opacity: 0;
+  }
+}
+
 /* Тло в клітинку, як у зошиті. Колір самого тла задає bg-*. */
 @utility bg-squares {
   background-image:
@@ -66,6 +83,11 @@
 @layer base {
   html {
     scrollbar-gutter: stable;
+  }
+
+  /* Гра займає весь екран, без смужки під прокручування. */
+  html:has(.game-screen) {
+    scrollbar-gutter: auto;
   }
 
   /* Плавно прокручуємо лише меню головної сторінки. */

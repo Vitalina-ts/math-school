@@ -168,4 +168,15 @@ from (values
   ('Максим Вигаданий', 8, 'Олімпіада', 'individual', null, '@lead9_test', null, 'paused', 'Повернуться після канікул.', interval '10 days')
 ) lead (name, grade, goal, format, phone, telegram, comment, status, admin_comment, ago);
 
+-- ───────────── Math Studio: гра викладача 1 ─────────────
+
+insert into public.studio_sets (id, owner_id) values (pg_temp.uid(91), pg_temp.uid(2));
+insert into public.studio_set_versions (set_id, number, questions) values (pg_temp.uid(91), 1, '[
+  {"id": "1", "text": "6 × 9 = ?", "correct": "54", "wrong": ["56", "45", "63"], "hint": "6 × 10 = 60. Відніміть 6."},
+  {"id": "2", "text": "{1/2} + {1/4} = ?", "correct": "{3/4}", "wrong": ["{2/6}", "{1/6}", "{2/4}"], "explanation": "{1/2} = {2/4}, тому разом {3/4}."},
+  {"id": "3", "text": "Знайдіть x: x^2 = 49, x > 0", "correct": "7", "wrong": ["−7", "24,5"]}
+]');
+insert into public.studio_games (id, owner_id, set_id, title, speed, lives, hints, explanations)
+  values (pg_temp.uid(92), pg_temp.uid(2), pg_temp.uid(91), 'Розминка', 'calm', 3, true, true);
+
 drop table person;

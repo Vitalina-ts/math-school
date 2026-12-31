@@ -112,6 +112,10 @@ export const id = {
   oldPhoto: uuid(144),
   livePhoto: uuid(145),
   draftPhoto: uuid(146),
+  teacherSet: uuid(151),
+  otherTeacherSet: uuid(152),
+  teacherGame: uuid(153),
+  otherTeacherGame: uuid(154),
 }
 
 /** Найменші тексти сайту, які приймає база. */
@@ -238,6 +242,13 @@ const seed = `
     ('${id.oldSite}', '${site('Старе', 'oldPhoto')}', now() - interval '2 days'),
     ('${id.liveSite}', '${site('Живе', 'livePhoto')}', now() - interval '1 day'),
     ('${id.draftSite}', '${site('Чернетка', 'draftPhoto')}', null);
+  insert into studio_sets (id, owner_id) values
+    ('${id.teacherSet}', '${id.teacher}'), ('${id.otherTeacherSet}', '${id.otherTeacher}');
+  insert into studio_set_versions (set_id, number, questions)
+    select id, 1, '[{"id": "q1", "text": "7 × 8", "correct": "56", "wrong": ["54"]}]' from studio_sets;
+  insert into studio_games (id, owner_id, set_id, title, speed, lives, hints, explanations) values
+    ('${id.teacherGame}', '${id.teacher}', '${id.teacherSet}', 'Множення', 'calm', 3, true, true),
+    ('${id.otherTeacherGame}', '${id.otherTeacher}', '${id.otherTeacherSet}', 'Дроби', 'fast', 1, false, false);
   -- Сповіщення, які створили самі ці дані, замінюємо на відомі.
   set constraints all immediate;
   delete from notifications;
