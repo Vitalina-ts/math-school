@@ -68,6 +68,9 @@ const nothing = {
   charges: [],
   payments: [],
   site_versions: [],
+  studio_sets: [],
+  studio_set_versions: [],
+  studio_games: [],
 }
 const tables = Object.keys(nothing)
 const keyColumn = {
@@ -77,6 +80,7 @@ const keyColumn = {
   assignment_materials: 'assignment_id',
   submission_files: 'attempt_id',
   student_prices: 'student_id',
+  studio_set_versions: 'set_id',
 }
 const visible = {
   admin: {
@@ -108,6 +112,9 @@ const visible = {
     charges: ['soloPackage'],
     payments: ['soloPayment'],
     site_versions: ['oldSite', 'liveSite', 'draftSite'],
+    studio_sets: ['teacherSet', 'otherTeacherSet'],
+    studio_set_versions: ['teacherSet', 'otherTeacherSet'],
+    studio_games: ['teacherGame', 'otherTeacherGame'],
   },
   teacher: {
     ...nothing,
@@ -124,6 +131,9 @@ const visible = {
     submission_attempts: ['hannaAttempt', 'hlibAttempt'],
     submission_files: ['hannaAttempt', 'hlibAttempt'],
     notifications: ['teacherNews'],
+    studio_sets: ['teacherSet'],
+    studio_set_versions: ['teacherSet'],
+    studio_games: ['teacherGame'],
     working_hours: ['teacherHours'],
     time_off: ['teacherOff'],
     materials: ['soloMaterial', 'groupMaterial', 'freeMaterial'],
@@ -144,6 +154,9 @@ const visible = {
     submission_attempts: ['otherAttempt'],
     submission_files: ['otherAttempt'],
     notifications: ['otherTeacherNews'],
+    studio_sets: ['otherTeacherSet'],
+    studio_set_versions: ['otherTeacherSet'],
+    studio_games: ['otherTeacherGame'],
     working_hours: ['otherTeacherHours'],
     time_off: ['otherTeacherOff'],
     materials: ['soloMaterial', 'freeMaterial'],
@@ -205,11 +218,11 @@ describe('Читання: кожен бачить рівно свої рядки
 })
 
 describe('База закрита за замовчуванням', () => {
-  check('перевірка читання охоплює всі 24 таблиці', async ({ server }) => {
+  check('перевірка читання охоплює всі 27 таблиць', async ({ server }) => {
     const rows = await server(
       `select tablename from pg_tables where schemaname = 'public'`,
     )
-    assert.equal(rows.length, 24)
+    assert.equal(rows.length, 27)
     assert.deepEqual(rows.map((row) => row.tablename).sort(), tables.sort())
   })
   check('RLS увімкнено на кожній таблиці', async ({ server }) => {
@@ -231,22 +244,29 @@ describe('База закрита за замовчуванням', () => {
       }
     },
   )
-  check('без входу доступне лише опубліковане на сайті', async ({ server }) => {
-    assert.deepEqual(
-      await server(`
+  check(
+    'без входу доступне лише опубліковане на сайті та гра за посиланням',
+    async ({ server }) => {
+      assert.deepEqual(
+        await server(`
         select table_name, privilege_type from information_schema.column_privileges
         where grantee in ('anon', 'PUBLIC') and table_schema = 'public'`),
-      [],
-    )
-    assert.deepEqual(
-      await server(`
+        [],
+      )
+      assert.deepEqual(
+        await server(`
         select p.proname from pg_proc p
         where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
           and has_function_privilege('anon', p.oid, 'execute')
         order by 1`),
-      [{ proname: 'is_published_site_photo' }, { proname: 'published_site' }],
-    )
-  })
+        [
+          { proname: 'is_published_site_photo' },
+          { proname: 'published_site' },
+          { proname: 'shared_studio_game' },
+        ],
+      )
+    },
+  )
   check('токен без профілю не бачить нічого', async ({ server, as }) => {
     await server('delete from student_notes where author_id = $1', [id.admin])
     await server('delete from profiles where id = $1', [id.admin])
