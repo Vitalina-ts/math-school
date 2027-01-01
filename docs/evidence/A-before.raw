@@ -1,0 +1,90 @@
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('heading', { level: 1 })
+    Expected: "Моя, не приклад"
+    Received: "Таблиця множення"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('heading', { level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { level: 1 })
+        14 × locator resolved to <h1 tabindex="-1" class="outline-none text-2xl">Таблиця множення</h1>
+           - unexpected value "Таблиця множення"
+
+
+      54 |   await page.goto('/teach/games')
+      55 |   await page.getByRole('link', { name: /^Запустити/ }).click()
+    > 56 |   await expect(question(page)).toHaveText('Моя, не приклад')
+         |                                ^
+      57 |   await page.goto('/teach/games/demo')
+      58 |   await page
+      59 |     .getByRole('navigation', { name: 'Кроки' })
+        at tests\e2e\safety.spec.ts:56:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\safety-власна-гра-з-номером-прикладу-відкриває-саме-себе\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\safety-власна-гра-з-номером-прикладу-відкриває-саме-себе\error-context.md
+
+  3) tests\e2e\safety.spec.ts:73:1 › дві вкладки не затирають чернеток одна одної ──────────────────
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  ["math-studio:v1:draft:game:8f418b3e-6d75-4376-808c-574910c4a295"]
+
+      85 |   await field(other, 'Умова').fill('Друга вкладка')
+      86 |   await status(other, /Чернетку записано/)
+    > 87 |   expect(await drafts(page)).toHaveLength(2)
+         |                              ^
+      88 |
+      89 |   // Третя відкидає чужу чернетку, але жива вкладка записує її знову.
+      90 |   const third = await context.newPage()
+        at tests\e2e\safety.spec.ts:87:30
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\safety-дві-вкладки-не-затирають-чернеток-одна-одної\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\safety-дві-вкладки-не-затирають-чернеток-одна-одної\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\safety-дві-вкладки-не-затирають-чернеток-одна-одної\error-context.md
+
+  4) tests\e2e\safety.spec.ts:118:1 › пропущені записи копії названо разом із причиною ще до згоди ─
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog').getByRole('listitem').filter({ hasText: 'Гра «Забагато життів»' })
+    Expected substring: "правила"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog').getByRole('listitem').filter({ hasText: 'Гра «Забагато життів»' }) with timeout 5000ms
+      - waiting for getByRole('dialog').getByRole('listitem').filter({ hasText: 'Гра «Забагато життів»' })
+
+
+      140 |     await expect(
+      141 |       dialog.getByRole('listitem').filter({ hasText: name }),
+    > 142 |     ).toContainText(reason)
+          |       ^
+      143 |   expect(await stored(page)).toEqual([])
+      144 |   await button(page, 'Відновити').click()
+      145 |   await status(page, 'Відновлено: ігор 1, наборів 2.')
+        at tests\e2e\safety.spec.ts:142:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\safety-пропущені-записи-ко-5c594-зом-із-причиною-ще-до-згоди\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\safety-пропущені-записи-ко-5c594-зом-із-причиною-ще-до-згоди\error-context.md
+
+  4 failed
+    tests\e2e\safety.spec.ts:28:1 › набір видалили, поки вікно відкрите: гра без завдань не зʼявляється 
+    tests\e2e\safety.spec.ts:50:1 › власна гра з номером прикладу відкриває саме себе ──────────────
+    tests\e2e\safety.spec.ts:73:1 › дві вкладки не затирають чернеток одна одної ───────────────────
+    tests\e2e\safety.spec.ts:118:1 › пропущені записи копії названо разом із причиною ще до згоди ──

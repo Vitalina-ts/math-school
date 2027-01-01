@@ -1,0 +1,144 @@
+@import 'tailwindcss' source('.');
+@import './fonts.css';
+
+/* Кольори макетів v2. Темна тема міняє лише ці значення. */
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --card: #fff;
+  --ink: #161a3a;
+  --dim: #4d5376;
+  --line: #d5daf0;
+  --border: #7f88b5;
+  --blue: #2540cf;
+  --link: #2540cf;
+  --yel: #ffd23f;
+  --soft: #eef1ff;
+  --bad: #b3202a;
+  --bad-soft: #ffecec;
+  --ok: #1b6f49;
+  --ok-soft: #e2f5eb;
+  --sky: #a9b8ff;
+  --on-sky: #161a3a;
+  --hill: #4ba57c;
+  --hill-near: #2f7f5c;
+  --grass: #8fd0ae;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #111429;
+  --card: #1b1f3d;
+  --ink: #eef1ff;
+  --dim: #b4bbe0;
+  --line: #363c68;
+  --border: #7c85b8;
+  --blue: #4560ea;
+  --link: #a9b8ff;
+  --yel: #f5c431;
+  --soft: #272c55;
+  --bad: #ff9a9a;
+  --bad-soft: #45233a;
+  --ok: #86ddb0;
+  --ok-soft: #1b3d38;
+  --sky: #262d63;
+  --on-sky: #fff;
+  --hill: #26634d;
+  --hill-near: #194739;
+  --grass: #1f4f41;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-dim: var(--dim);
+  --color-line: var(--line);
+  --color-border: var(--border);
+  --color-blue: var(--blue);
+  --color-link: var(--link);
+  --color-yel: var(--yel);
+  --color-soft: var(--soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-sky: var(--sky);
+  --color-on-sky: var(--on-sky);
+  --color-hill: var(--hill);
+  --color-hill-near: var(--hill-near);
+  --color-grass: var(--grass);
+  /* Однаковий в обох темах: смуга гри й текст на жовтому. */
+  --color-navy: #161a3a;
+  --color-navy-soft: #2d3364;
+
+  --font-heading: 'Unbounded', 'Unbounded Fallback', sans-serif;
+  --font-sans: 'Onest', 'Onest Fallback', sans-serif;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+/* Досить ширини, щоб поставити всі відповіді в один ряд. */
+@custom-variant row (@media ((min-width: 640px) or (max-height: 480px)));
+/* Телефон боком: по висоті мало місця.
+   Після row, щоб у спільних випадках діяло short. */
+@custom-variant short (@media (max-height: 480px));
+
+/* Кулька пролітає все поле гри: від нижнього краю за верхній. */
+@keyframes balloon-rise {
+  from {
+    transform: translateY(calc(50cqh + 50%));
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(calc(-50cqh - 50%));
+    opacity: 0;
+  }
+}
+
+/* Нові вагони заїжджають на свої колії. */
+@keyframes wagon-arrive {
+  from {
+    transform: translateX(-120%);
+  }
+}
+
+@keyframes loco-return {
+  from {
+    transform: translateX(150%);
+  }
+}
+
+/* Нове завдання — новий лабіринт. */
+@keyframes maze-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@layer base {
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
+  body {
+    @apply bg-bg font-sans text-base text-ink;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-bold;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: 2px;
+  }
+}
+
+[data-game-paused] * {
+  animation-play-state: paused !important;
+}

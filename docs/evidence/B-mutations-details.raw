@@ -1,0 +1,476 @@
+===== B1: з дефектом
+✖ failing tests:
+
+test at tests\unit\maze.test.js:89:1
+✖ хоч як смикати пальцем і клавішами, крізь стіну герой не йде (3.6274ms)
+  AssertionError [ERR_ASSERTION]: стіна 0→1
+      at assertInside (tests/unit/maze.test.js:78:12)
+      at TestContext.<anonymous> (tests/unit/maze.test.js:103:7)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\unit\maze.test.js:131:1
+✖ затримана стрілка веде далі, відпущена — ні, у стіну не йде (0.6647ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  5 !== undefined
+
+      at TestContext.<anonymous> (tests/unit/maze.test.js:137:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+===== B1: після відновлення: ℹ pass 11, ℹ fail 0
+
+===== B2: з дефектом
+✖ failing tests:
+
+test at tests\unit\maze.helper.js:51:5
+✖ 10 000 лабіринтів 8×4: усі двері досяжні, шляхи майже рівні (4.6731ms)
+  AssertionError [ERR_ASSERTION]: 8×4, seed 1
+      at assertGood (tests/unit/maze.helper.js:38:10)
+      at TestContext.<anonymous> (tests/unit/maze.helper.js:55:9)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\unit\maze.helper.js:51:5
+✖ 10 000 лабіринтів 9×5: усі двері досяжні, шляхи майже рівні (1.3351ms)
+  AssertionError [ERR_ASSERTION]: 9×5, seed 1
+      at assertGood (tests/unit/maze.helper.js:38:10)
+      at TestContext.<anonymous> (tests/unit/maze.helper.js:55:9)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+===== B2: після відновлення: ℹ pass 3, ℹ fail 0
+
+===== B3: з дефектом
+✖ failing tests:
+
+test at tests\unit\maze.test.js:35:1
+✖ ні місце дверей, ні довжина шляху правильної відповіді не видають (9634.8937ms)
+  AssertionError [ERR_ASSERTION]: 2 відповіді: 1
+      at TestContext.<anonymous> (tests/unit/maze.test.js:60:14)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+===== B3: після відновлення: ℹ pass 11, ℹ fail 0
+
+===== B4: з дефектом
+✖ failing tests:
+
+test at tests\unit\maze.test.js:29:1
+✖ невдала випадковість дає запасний лабіринт, а не зависання (47.169ms)
+  Error: Немає лабіринту 8×4
+      at createMaze (src/templates/maze/maze.ts:159:20)
+      at TestContext.<anonymous> (tests/unit/maze.test.js:32:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+===== B4: після відновлення: ℹ pass 11, ℹ fail 0
+
+===== B5: з дефектом
+
+
+  1) tests\e2e\maze.spec.ts:266:1 › пауза спиняє героя між клітинками, а тоді він іде далі ─────────
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "x": 3.3498999999999994,
+    -   "y": 2,
+    +   "x": 8,
+    +   "y": 4,
+      }
+
+      277 |   await page.keyboard.press('1')
+      278 |   await page.waitForTimeout(600)
+    > 279 |   expect(await heroAt(page)).toMatchObject({ x, y })
+          |                              ^
+      280 |   await page.keyboard.press('Escape')
+      281 |   // Далі — з того самого місця й до тих самих дверей.
+      282 |   await expect(page.getByRole('dialog')).toBeHidden()
+        at tests\e2e\maze.spec.ts:279:30
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\maze-пауза-спиняє-героя-між-клітинками-а-тоді-він-іде-далі\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\maze-пауза-спиняє-героя-між-клітинками-а-тоді-він-іде-далі\error-context.md
+
+  1 failed
+    tests\e2e\maze.spec.ts:266:1 › пауза спиняє героя між клітинками, а тоді він іде далі ──────────
+
+===== B5: після відновлення: 1 passed (16.6s)
+
+===== B6: з дефектом
+
+
+  1) tests\e2e\maze.spec.ts:110:1 › дотик до дальніх дверей лише веде: відповідь — друга дія ───────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: /^Увійти у двері/ })
+    Expected: visible
+    Timeout: 9000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: /^Увійти у двері/ }) with timeout 9000ms
+      - waiting for getByRole('button', { name: /^Увійти у двері/ })
+
+
+       at maze.helpers.ts:104
+
+      102 |
+      103 | export const ready = (page: Page) =>
+    > 104 |   expect(page.getByRole('button', { name: /^Увійти у двері/ })).toBeVisible({
+          |                                                                 ^
+      105 |     timeout: 9000,
+      106 |   })
+      107 |
+        at ready (tests\e2e\maze.helpers.ts:104:65)
+        at tests\e2e\maze.spec.ts:117:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\maze-дотик-до-дальніх-дверей-лише-веде-відповідь-—-друга-дія\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\maze-дотик-до-дальніх-дверей-лише-веде-відповідь-—-друга-дія\error-context.md
+
+===== B6: після відновлення: 1 passed (14.7s)
+
+===== B7: з дефектом
+
+
+  1) tests\e2e\maze.spec.ts:131:1 › затримана стрілка доводить до дверей, але не заводить ──────────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByText(/^(Правильно!|Неправильно)$/)
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByText(/^(Правильно!|Неправильно)$/) with timeout 5000ms
+      - waiting for getByText(/^(Правильно!|Неправильно)$/)
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      148 |   // Справжня клавіатура повторює натиск, доки клавішу тримають.
+      149 |   for (let i = 0; i < 5; i++) await page.keyboard.down(key)
+    > 150 |   await expect(verdict(page)).toHaveCount(0)
+          |                               ^
+      151 |   await page.keyboard.up(key)
+      152 |   await page.keyboard.press(key)
+      153 |   await expect(verdict(page)).toBeVisible()
+        at tests\e2e\maze.spec.ts:150:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\maze-затримана-стрілка-доводить-до-дверей-але-не-заводить\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\maze-затримана-стрілка-доводить-до-дверей-але-не-заводить\error-context.md
+
+  1 failed
+===== B7: після відновлення: 1 passed (11.3s)
+
+===== B8: з дефектом
+
+
+  1) tests\e2e\maze.spec.ts:417:1 › туман ховає далеке, але не відповіді; дотик у темряву не веде ──
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 38
+    Received: undefined
+
+      438 |   await page.mouse.click(far.x, far.y)
+      439 |   await page.waitForTimeout(400)
+    > 440 |   expect((await heroAt(page)).cell).toBe(startOf(maze))
+          |                                     ^
+      441 |   const near = maze.links[startOf(maze)][0]
+      442 |   await page.mouse.click(middle(near).x, middle(near).y)
+      443 |   await expect.poll(async () => (await heroAt(page)).cell).toBe(near)
+        at tests\e2e\maze.spec.ts:440:37
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\maze-туман-ховає-далеке-ал-b5932-іді-дотик-у-темряву-не-веде\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\maze-туман-ховає-далеке-ал-b5932-іді-дотик-у-темряву-не-веде\error-context.md
+
+  1 failed
+    tests\e2e\maze.spec.ts:417:1 › туман ховає далеке, але не відповіді; дотик у темряву не веде ───
+
+===== B8: після відновлення: 1 passed (11.1s)
+
+===== B9: з дефектом
+
+
+  1) tests\e2e\maze.spec.ts:793:1 › дотик одразу після швидкого ведення пальцем не губиться ────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('[data-moving]').or(getByText(/^(Правильно!|Неправильно)$/)).first()
+    Expected: visible
+    Timeout: 1500ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('[data-moving]').or(getByText(/^(Правильно!|Неправильно)$/)).first() with timeout 1500ms
+      - waiting for locator('[data-moving]').or(getByText(/^(Правильно!|Неправильно)$/)).first()
+
+
+      807 |     await expect(
+      808 |       page.locator('[data-moving]').or(verdict(page)).first(),
+    > 809 |     ).toBeVisible({ timeout: 1500 })
+          |       ^
+      810 |   }
+      811 |   await context.close()
+      812 | })
+        at tests\e2e\maze.spec.ts:809:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\maze-дотик-одразу-після-швидкого-ведення-пальцем-не-губиться\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\maze-дотик-одразу-після-швидкого-ведення-пальцем-не-губиться\error-context.md
+
+  1 failed
+    tests\e2e\maze.spec.ts:793:1 › дотик одразу після швидкого ведення пальцем не губиться ─────────
+
+===== B9: після відновлення: 1 passed (23.6s)
+
+===== B10: з дефектом
+✖ failing tests:
+
+test at tests\unit\maze.test.js:212:1
+✖ правило з варіантами: обране, невідоме й відсутнє (1.581ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'величезний'
+  - 'medium'
+
+      at TestContext.<anonymous> (tests/unit/maze.test.js:228:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'величезний',
+    expected: 'medium',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+===== B10: після відновлення: ℹ pass 11, ℹ fail 0
+
+===== B11: з дефектом
+
+
+  1) tests\e2e\maze.spec.ts:320:1 › поворот телефона: те саме завдання, життя, рахунок і порядок ───
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "[[1],[0,2,8],[1,3,9],[2,4],[3,11],[6],[5,13],[8],[7,1],[2,16],[11,17],[10,12,4,18],[11],[6,20],[15,21],[14,22],[9],[10,24],[19,11],[18,20],[19,13,27],[14],[23,15],[22,24],[23,17],[26],[25,27],[26,20]]"
+    Received: "[[1,7],[0,2],[1,3],[2,4,10],[3,5],[4,12],[13],[8,0],[7],[16],[11,3],[10,18],[13,5],[12,6,20],[21],[16],[15,9,23],[18,24],[17,11],[26],[13],[22,14,28],[21,29],[24,16],[23,17,31],[26],[25,27,19],[26,34],[21],[30,22],[29,37],[32,24],[31,39],[34,40],[33,27],[36,42],[35,37],[36,30],[39,45]
+
+      364 |       .not.toBe(old)
+      365 |     await page.waitForTimeout(300)
+    > 366 |     expect(JSON.stringify((await readMaze(page)).maze.links)).toBe(links)
+          |                                                               ^
+      367 |     await ready(page)
+      368 |   }
+      369 |   await resize(844, 360)
+        at resize (tests\e2e\maze.spec.ts:366:63)
+        at tests\e2e\maze.spec.ts:371:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\maze-поворот-телефона-те-с-8e2f8-ння-життя-рахунок-і-порядок\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\maze-поворот-телефона-те-с-8e2f8-ння-життя-рахунок-і-порядок\error-context.md
+
+  1 failed
+    tests\e2e\maze.spec.ts:320:1 › поворот телефона: те саме завдання, життя, рахунок і порядок ────
+
+===== B11: після відновлення: 1 passed (17.5s)
+
+===== B12: з дефектом
+
+
+  1) tests\e2e\maze.spec.ts:465:1 › до відповіді двері різняться лише номером, місцем і текстом ────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 4
+
+      479 |       }),
+      480 |     )
+    > 481 |     expect(new Set(looks).size).toBe(1)
+          |                                 ^
+      482 |     const html = await page.locator('main').innerHTML()
+      483 |     expect(html).not.toMatch(/correct|правильн(а|ий) відповідь:/i)
+      484 |     if (round < 2) {
+        at tests\e2e\maze.spec.ts:481:33
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\maze-до-відповіді-двері-рі-48e8e-ше-номером-місцем-і-текстом\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\maze-до-відповіді-двері-рі-48e8e-ше-номером-місцем-і-текстом\error-context.md
+
+  1 failed
+    tests\e2e\maze.spec.ts:465:1 › до відповіді двері різняться лише номером, місцем і текстом ─────
+
+===== B12: після відновлення: 1 passed (16.2s)
+
+===== B13: з дефектом
+
+
+  1) tests\e2e\maze.spec.ts:542:1 › справжнє місце під відповідь не менше за обіцяне конструкторові
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 46
+    Received:    40
+
+      563 |         })
+      564 |         expect(w).toBeGreaterThanOrEqual(least.width)
+    > 565 |         expect(h).toBeGreaterThanOrEqual(least.height)
+          |                   ^
+      566 |       }
+      567 |     }
+      568 |     await measure()
+        at measure (tests\e2e\maze.spec.ts:565:19)
+        at tests\e2e\maze.spec.ts:568:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\maze-справжнє-місце-під-ві-37fe4-е-за-обіцяне-конструкторові\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\maze-справжнє-місце-під-ві-37fe4-е-за-обіцяне-конструкторові\error-context.md
+
+  1 failed
+    tests\e2e\maze.spec.ts:542:1 › справжнє місце під відповідь не менше за обіцяне конструкторові ─
+
+===== B13: після відновлення: 1 passed (8.0s)
+
+===== B14: з дефектом
+✖ failing tests:
+
+test at tests\unit\session.test.js:68:1
+✖ друге натискання, чужий варіант і зайве «Далі» нічого не змінюють (4.167ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be reference-equal to "expected":
+  + actual - expected
+
+    {
+      answers: [
+        {
+          correct: false,
+          optionId: 'a',
+          questionId: 'q0'
+        },
+  +     {
+  +       correct: true,
+  +       optionId: 'ok',
+  +       questionId: 'q0'
+  +     }
+      ],
+      endedAt: undefined,
+      index: 0,
+      lives: 2,
+      phase: 'answered',
+
+      at TestContext.<anonymous> (tests/unit/session.test.js:73:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+===== B14: після відновлення: ℹ pass 8, ℹ fail 0
+
+===== C1: з дефектом
+
+
+  1) tests\e2e\play.spec.ts:100:1 › пауза зупиняє кульки, відповіді й час ──────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 387.5187072753906
+    Received: 371.9241027832031
+
+      112 |   await page.clock.runFor(60_000)
+      113 |   await page.waitForTimeout(300)
+    > 114 |   expect(await y()).toBe(before)
+          |                     ^
+      115 |   await page.keyboard.press('1')
+      116 |   await expect(page.getByText(/^(Правильно!|Неправильно)$/)).toHaveCount(0)
+      117 |   await page.keyboard.press('Escape')
+        at tests\e2e\play.spec.ts:114:21
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\play-пауза-зупиняє-кульки-відповіді-й-час\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\play-пауза-зупиняє-кульки-відповіді-й-час\error-context.md
+
+  1 failed
+    tests\e2e\play.spec.ts:100:1 › пауза зупиняє кульки, відповіді й час ───────────────────────────
+
+===== C1: після відновлення: 1 passed (6.5s)

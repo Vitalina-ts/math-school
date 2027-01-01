@@ -1,0 +1,31 @@
+
+Running 94 tests using 4 workers, shard 2 of 2
+
+  x  28 tests\e2e\play.spec.ts:100:1 › пауза зупиняє кульки, відповіді й час (1.9s)
+
+
+  1) tests\e2e\play.spec.ts:100:1 › пауза зупиняє кульки, відповіді й час ──────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 385.96038818359375
+    Received: 379.7225341796875
+
+      108 |   await page.clock.runFor(60_000)
+      109 |   await page.waitForTimeout(300)
+    > 110 |   expect(await y()).toBe(before)
+          |                     ^
+      111 |   await page.keyboard.press('1')
+      112 |   await expect(page.getByText(/^(Правильно!|Неправильно)$/)).toHaveCount(0)
+      113 |   await page.keyboard.press('Escape')
+        at tests\e2e\play.spec.ts:110:21
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\part2\play-пауза-зупиняє-кульки-відповіді-й-час\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\part2\play-пауза-зупиняє-кульки-відповіді-й-час\error-context.md
+
+  1 failed
+    tests\e2e\play.spec.ts:100:1 › пауза зупиняє кульки, відповіді й час ───────────────────────────
+  93 passed (3.2m)

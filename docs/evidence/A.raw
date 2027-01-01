@@ -1,0 +1,8 @@
+A1 спіймано | Імпорт не звіряє набори перед записом | гра без набору не записується, хоч би як її подали: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+A2 спіймано | Імпорт не звіряє версію набору, на який спирається гра | гра без набору не записується, хоч би як її подали: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+A4 спіймано | Гра може мати номер сторінки «new» | кожен пропущений запис має назву й справжню причину: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+A0 проходить | Контроль: без дефекту | 
+A5 спіймано | Одна чернетка на всі вкладки | дві вкладки не затирають чернеток одна одної: Error: expect(received).toHaveLength(expected)
+A3 спіймано | Власна гра відкривається за спільною з прикладами адресою | власна гра з номером прикладу відкриває саме себе: Error: expect(locator).toHaveText(expected) failed
+A7 спіймано | Причини пропуску не показано до згоди | пропущені записи копії названо разом із причиною ще до згоди: Error: expect(locator).toContainText(expected) failed
+A6 спіймано | Жива вкладка не відновлює чернетку, яку відкинули в іншій | дві вкладки не затирають чернеток одна одної: Error: expect(received).toHaveLength(expected)
