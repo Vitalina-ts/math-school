@@ -5,6 +5,7 @@ import { useFit } from '../../math/useFit'
 import { Button } from '../../ui/Button'
 import { Icon } from '../../ui/Icon'
 import { useClock } from '../../ui/useClock'
+import { useGuard } from '../../ui/useGuard'
 import { useSize } from '../../ui/useSize'
 import type { StageProps } from '../template'
 import {
@@ -85,7 +86,6 @@ export function Stage({
   // Намір належить завданню. Чи є заряд, щоразу вирішує історія.
   const [armedFor, setArmedFor] = useState<string>()
   const armed = before.you.charged && armedFor === questionId
-  const [readyFor, setReadyFor] = useState<string>()
 
   const correct = answered?.correct === true
   const length = motionMs(speed, correct)
@@ -106,20 +106,14 @@ export function Stage({
   // Кнопки стоять на місці, тож другий дотик міг би відповісти на нове завдання.
   // Від чужих подій захищає ядро, а це — лише від поспіху.
   const open = !paused && !answered
-  const ready = readyFor === questionId
-  useEffect(() => {
-    if (!open || ready) return
-    const timer = setTimeout(() => setReadyFor(questionId), guardMs)
-    return () => clearTimeout(timer)
-  }, [open, ready, questionId])
+  const ready = useGuard(questionId, open, guardMs)
 
   const choose = (choiceId: string) => {
-    if (open && ready)
+    if (ready)
       onAnswer({ questionId, choiceId, ...(armed && { mark: nitroMark }) })
   }
   const toggle = () => {
-    if (open && ready && before.you.charged)
-      setArmedFor(armed ? undefined : questionId)
+    if (ready && before.you.charged) setArmedFor(armed ? undefined : questionId)
   }
 
   // Без списку залежностей: рішення завжди за останнім станом нітро.
@@ -148,7 +142,7 @@ export function Stage({
       ref={ref}
       data-race
       data-moving={moving ? '' : undefined}
-      data-ready={open && ready ? '' : undefined}
+      data-ready={ready ? '' : undefined}
       className="absolute inset-0 overflow-hidden bg-panel text-white"
     >
       {size && renderRace(size.width, size.height)}

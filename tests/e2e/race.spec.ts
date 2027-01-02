@@ -22,6 +22,7 @@ import {
   type Pointer,
 } from './helpers'
 import { answerMaze } from './maze.helpers'
+import { answerMole } from './mole.helpers'
 import {
   answerRace,
   findOption,
@@ -295,6 +296,92 @@ test('подвійне натискання: одна відповідь, одн
   // Кнопка справді була під «пальцем», просто ще не діяла.
   expect(tried).toBeGreaterThan(3)
   await context.close()
+})
+
+async function leave(page: Page) {
+  await button(page, 'Вийти').click()
+  await paused(page).getByRole('button', { name: 'Вийти' }).click()
+}
+
+/** Керований час: сам він не йде, тож межу 400 мс видно точно. */
+async function frozenRace(page: Page, query: string) {
+  await page.clock.install({ time: 0 })
+  await page.goto(raceUrl(query))
+  // Поле завантажується окремо, і React чекає на нього теж за часом.
+  await button(page, 'Почати гру').click()
+  await expect(options(page).first()).toBeVisible()
+  await leave(page)
+  await page.clock.pauseAt(600_000)
+  await button(page, 'Почати гру').click()
+  await expect(options(page).first()).toBeVisible()
+}
+const guarded = (page: Page) =>
+  expect(page.locator('[data-race][data-ready]')).toHaveCount(0)
+
+for (const pointer of ['mouse', 'touch', 'keyboard'] as Pointer[])
+  for (const still of ['', '&still'])
+    test(`перші 0,4 с: ${pointer}${still && ', без руху'}`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext(pointer === 'touch' ? phone : {})
+      const page = await context.newPage()
+      const lives = page.getByRole('img', { name: /^Життя/ })
+      const press = async (wanted: 'right' | 'wrong') => {
+        const index = await findOption(page, wanted)
+        if (pointer === 'keyboard') await page.keyboard.press(`${index + 1}`)
+        else if (pointer === 'mouse') await options(page).nth(index).click()
+        else await options(page).nth(index).tap()
+      }
+      // Перше завдання, наступне й повтор гри.
+      const guard = async (left: string) => {
+        await guarded(page)
+        await press('wrong')
+        await page.clock.runFor(380)
+        await press('wrong')
+        await guarded(page)
+        await expect(verdict(page)).toHaveCount(0)
+        await expect(lives).toHaveAccessibleName(left)
+        await page.clock.runFor(40)
+        await ready(page)
+        await expect(verdict(page)).toHaveCount(0)
+      }
+      await frozenRace(page, `count=2&speed=fast${still}`)
+      await guard('Життя: 3 з 3')
+      // Друга клавіша в ту саму мить: зараховано лише першу.
+      await press('wrong')
+      if (pointer === 'keyboard')
+        for (const key of ['1', '2', '3', '4']) await page.keyboard.press(key)
+      await page.clock.runFor(1500)
+      await expect(lives).toHaveAccessibleName('Життя: 2 з 3')
+      await next(page).click()
+      await expect(page.getByText('2 з 2')).toBeVisible()
+      await guard('Життя: 2 з 3')
+      await leave(page)
+      await button(page, 'Почати гру').click()
+      await expect(options(page).first()).toBeVisible()
+      await guard('Життя: 3 з 3')
+      await context.close()
+    })
+
+test('перші 0,4 с: пауза посеред відліку починає його знову', async ({
+  page,
+}) => {
+  await frozenRace(page, 'count=2')
+  await page.clock.runFor(300)
+  await page.keyboard.press('Escape')
+  await expect(paused(page)).toBeVisible()
+  await page.clock.runFor(2000)
+  await page.keyboard.press('Escape')
+  await expect(paused(page)).toBeHidden()
+  await page.clock.runFor(300)
+  await guarded(page)
+  await page.clock.runFor(120)
+  await ready(page)
+  // Відлік уже минув: наступна пауза його не повертає.
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await expect(paused(page)).toBeHidden()
+  await ready(page)
 })
 
 test('думати можна 5 хвилин: машини не міняються місцями, відстань та сама', async ({
@@ -712,7 +799,7 @@ test('зчитувач чує зміни на трасі', async ({ page }) => {
   await answered('right', 'Нітро заряджено. Ви випередили червону машину.')
 })
 
-for (const template of ['balloons', 'train', 'maze', 'race'])
+for (const template of ['balloons', 'train', 'maze', 'race', 'mole'])
   test(`без обмеження життів: ${template}`, async ({ page }) => {
     await page.goto(
       harness(`template=${template}&count=4&lives=1&endless&still`),
@@ -946,4 +1033,5 @@ const wrong = {
   train: (page: Page) => deliver(page, 'wrong'),
   maze: (page: Page) => answerMaze(page, 'wrong'),
   race: (page: Page) => answerRace(page, 'wrong'),
+  mole: (page: Page) => answerMole(page, 'wrong'),
 }

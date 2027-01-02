@@ -138,6 +138,23 @@
   }
 }
 
+@keyframes mole-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes mole-dig {
+  to {
+    transform: translateY(-2px);
+  }
+}
+
 @layer base {
   html:has(dialog:modal) {
     overflow: hidden;

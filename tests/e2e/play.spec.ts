@@ -16,6 +16,7 @@ import {
   type Pointer,
 } from './helpers'
 import { answerMaze } from './maze.helpers'
+import { answerMole } from './mole.helpers'
 import { answerRace } from './race.helpers'
 
 for (const pointer of ['mouse', 'touch', 'keyboard'] as Pointer[]) {
@@ -342,9 +343,10 @@ const submit = {
   train: (page: Page, wanted: 'right' | 'wrong') => deliver(page, wanted),
   maze: (page: Page, wanted: 'right' | 'wrong') => answerMaze(page, wanted),
   race: (page: Page, wanted: 'right' | 'wrong') => answerRace(page, wanted),
+  mole: (page: Page, wanted: 'right' | 'wrong') => answerMole(page, wanted),
 }
 
-for (const template of ['balloons', 'train', 'maze', 'race'] as const) {
+for (const template of ['balloons', 'train', 'maze', 'race', 'mole'] as const) {
   const open = async (page: Page, query = '') => {
     await page.goto(harness(`template=${template}${query}`))
     await page.getByRole('button', { name: 'Почати гру' }).click()

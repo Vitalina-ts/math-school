@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { Profiler, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { newGame, newSet } from '../../src/authoring/model'
@@ -17,12 +17,13 @@ import { GamePlayer } from '../../src/play/GamePlayer'
 import '../../src/styles.css'
 import { balloons } from '../../src/templates/balloons'
 import { maze } from '../../src/templates/maze'
+import { mole } from '../../src/templates/mole'
 import { race } from '../../src/templates/race'
 import { templates } from '../../src/templates/registry'
 import { train } from '../../src/templates/train'
 import type { Template } from '../../src/templates/template'
 import { late, lateGame } from './late'
-import { longQuestions } from './long'
+import { longQuestions, mixedQuestions } from './long'
 import { probe } from './probe'
 
 /** Сторінка лише для тестів: стани, яких немає у вбудованих прикладах. */
@@ -71,6 +72,7 @@ const game: Game = {
     : { questions: demoGame.questions.slice(0, count) }),
   ...(query.has('many') ? { questions: many.questions } : {}),
   ...(query.get('template') === 'late' ? { questions: lateGame } : {}),
+  ...(query.has('mixed') ? { questions: mixedQuestions } : {}),
   ...(query.has('long') ? { questions: longQuestions } : {}),
   settings: {
     ...demoGame.settings,
@@ -88,6 +90,7 @@ const game: Game = {
     rivals: query.get('rivals') ?? 'even',
     nitro: query.get('nitro') ?? 'student',
     place: query.has('place'),
+    signs: query.get('signs') ?? 'all',
   },
 }
 
@@ -106,11 +109,15 @@ const broken: Template = {
   },
 }
 const template =
-  { probe, broken, train, late, maze, race }[query.get('template') ?? ''] ??
-  balloons
+  { probe, broken, train, late, maze, race, mole }[
+    query.get('template') ?? ''
+  ] ?? balloons
+
+// Скільки разів перемальовано гру.
+const renders = { count: 0 }
 
 // Тести міряють відповіді тим самим інструментом, що й конструктор.
-Object.assign(window, { loadTools, templates })
+Object.assign(window, { loadTools, templates, renders })
 
 /** Редактор із шаблоном, якого немає в registry. */
 const set = newSet()
@@ -146,7 +153,9 @@ createRoot(document.getElementById('root')!).render(
                   ) : query.has('page') ? (
                     <PlayPage load={load} />
                   ) : (
-                    <GamePlayer game={game} template={template} />
+                    <Profiler id="game" onRender={() => renders.count++}>
+                      <GamePlayer game={game} template={template} />
+                    </Profiler>
                   ),
               },
             ],

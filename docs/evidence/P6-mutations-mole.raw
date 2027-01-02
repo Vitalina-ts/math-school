@@ -1,0 +1,33 @@
+R7 спіймано | Подвійний дотик відповідає на наступне завдання | подвійне натискання: одна відповідь, одне життя, наступне завдання ціле: Error: expect(received).toBe(expected) // Object.is equality Expected: 0 Received: 1 | після відновлення проходить
+G2 спіймано | Пауза не починає відліку знову | перші 0,4 с: пауза посеред відліку починає його знову: Error: expect(locator).toHaveCount(expected) failed Expected: 0 Received: 1 | після відновлення проходить
+G1 спіймано | Захисту від подвійного дотику немає | перші 0,4 с: keyboard: Error: expect(locator).toHaveCount(expected) failed Expected: 0 Received: 1 | після відновлення проходить
+R13 спіймано | Поворот телефона скидає ввімкнене нітро | поворот телефона: завдання, заряд, намір, відстані й порядок ті самі: Error: expect(received).toEqual(expected) // deep equality | після відновлення проходить
+M1 спіймано | Табличка зникає й у звичайному режимі | схованого крота можна обрати: keyboard, all: Error: expect(received).toBe(expected) // Object.is equality Expected: "open" Received: "hidden" | після відновлення проходить
+G3 спіймано | Нове завдання не починає відліку | перші 0,4 с: keyboard: Error: expect(locator).toHaveCount(expected) failed Expected: 0 Received: 1 | після відновлення проходить
+M2 спіймано | Схованого крота обрати не можна | схованого крота можна обрати: keyboard, one: Error: expect(locator).toHaveText(expected) failed Expected: "Правильно!" | після відновлення проходить
+M5 спіймано | Одна відповідь випадає з кола | кроти: за коло кожен рівно раз, одночасно не більше заданого: AssertionError [ERR_ASSERTION]: two, 1,0 actual: false, expected: true, | після відновлення проходить
+M6 спіймано | Нора без показаної таблички дає відповідь | нора без показаної таблички не відповідає: Error: expect(locator).toHaveCount(expected) failed Expected: 0 Received: 1 | після відновлення проходить
+M3 спіймано | Пропущене коло відповідає за учня | думати можна 5 хвилин, швидкість нічого не змінює: one: Error: expect(locator).toHaveText(expected) failed Expected: "4 × 7 = ?" Received: "6 × 9 = ?" | після відновлення проходить
+M4 спіймано | Кріт міняє нору посеред завдання | думати можна 5 хвилин, швидкість нічого не змінює: all: Error: expect(received).toEqual(expected) // deep equality | після відновлення проходить
+M0 КОНТРОЛЬ ВПАВ | Контроль: без дефекту |
+M7 спіймано | Схована табличка лишається в розмітці | схованої таблички немає ні в розмітці, ні для зчитувача: Error: expect(received).not.toContain(expected) // indexOf Expected substring: not ">24<" Received string:        "<div data-mole-field=\"true\" data-turn=\"1\" class=\"absolute inset-0\" data-ready=\"\" data-moving=\"\"><svg aria-hidden=\"true\" width=\"1280\" height=\"479\" class=\"absolute inset- | після відновлення проходить
+M9 спіймано | Пауза не спиняє показу | пауза ручна: рух, показ і результат стоять, а тоді йдуть далі: Error: expect(received).toEqual(expected) // deep equality | після відновлення проходить
+M10 спіймано | Поворот скидає показані таблички | поворот телефона зберігає нори, чергу й показані таблички: Error: expect(received).toEqual(expected) // deep equality | після відновлення проходить
+M8 спіймано | Показ залежить від довжини власної відповіді | час показу однаковий для коротких і довгих відповідей: Error: expect(received).toBeGreaterThanOrEqual(expected) Expected: >= 5900 Received:    3150 | після відновлення проходить
+M11 спіймано | «Наступні» зараховує відповідь | «Наступні» пускає інших, не відповідає й не проскакує групи: Error: expect(received).toBe(expected) // Object.is equality Expected: 2 Received: 1 | після відновлення проходить
+M13 спіймано | Розмітка нори залежить від відповіді | до відповіді нори різняться лише номером, місцем і текстом: Error: expect(received).toBe(expected) // Object.is equality Expected: 1 Received: 4 | після відновлення проходить
+M14 спіймано | «Без руху» ховає таблички | «Наступні» пускає інших, не відповідає й не проскакує групи: Error: expect(received).toEqual(expected) // deep equality | після відновлення проходить
+M12 спіймано | Подвійний дотик відповідає на наступне завдання | подвійне натискання не зачіпає наступного завдання: mouse:  | після відновлення проходить
+M15 спіймано | Відповідь надсилає кінець руху, а не вибір | сачок чекає: ні повтор, ні пауза, ні поворот не дають другої відповіді: Error: expect(locator).toBeVisible() failed Expected: visible | після відновлення проходить
+M18 спіймано | «Без руху» не має захисту перших 0,4 с | подвійне натискання не зачіпає наступного завдання: keyboard&still: Error: expect(locator).toHaveCount(expected) failed Expected: 0 Received: 1 | після відновлення проходить
+M17 спіймано | «Наступні» діє під час руху | «Наступні» пускає інших, не відповідає й не проскакує групи: Error: expect(locator).toHaveAttribute(expected) failed Expected: "true" Received: "false" | після відновлення проходить
+M21 спіймано | Невідоме «Таблички» ламає поле | правило «Таблички»: невідоме й відсутнє — завжди видно: AssertionError [ERR_ASSERTION]: constructor actual: 'constructor', expected: 'all', | після відновлення проходить
+M19 спіймано | Показ після паузи починається з нуля | пауза ручна: рух, показ і результат стоять, а тоді йдуть далі: Error: expect(received).toBe(expected) // Object.is equality Expected: 1 Received: 0 | після відновлення проходить
+M20 спіймано | «Без руху» не повідомляє про кінець руху | гра від початку до кінця: keyboard&still: Error: expect(locator).not.toHaveText(expected) failed Expected: not "4 × 7 = ?" Received: "4 × 7 = ?" | після відновлення проходить
+M16 спіймано | Розмір літер — лише за видимими табличками | розмір літер один на завдання, і кожна відповідь ціла: Error: expect(received).toEqual(expected) // deep equality | після відновлення проходить
+SHA-256 sources: 3e51b4656681847525de0ccfe1321cc67edfcc46ffe2d53245be077abb872c58 3e51b4656681847525de0ccfe1321cc67edfcc46ffe2d53245be077abb872c58
+
+# M0 і M16 після виправлення підготовки тесту
+M0 проходить | Контроль: без дефекту |
+M16 спіймано | Розмір літер — лише за видимими табличками | розмір літер один на завдання, і кожна відповідь ціла: Error: expect(received).toEqual(expected) // deep equality | після відновлення проходить
+SHA-256 sources: 7949be2b54ea7889abc6d618068c88e3b9c29fa97e8733a0ac059f6e1500d425 7949be2b54ea7889abc6d618068c88e3b9c29fa97e8733a0ac059f6e1500d425
