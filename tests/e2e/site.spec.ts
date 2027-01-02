@@ -33,6 +33,57 @@ test('сайт не звертається до чужих адрес, KaTeX —
   expect(errors).toEqual([])
 })
 
+test('захисні заголовки діють на кожній адресі', async ({ request }) => {
+  for (const path of ['/', '/play/demo', '/teach/games', '/theme.js']) {
+    const headers = (await request.get(path)).headers()
+    const policy = headers['content-security-policy']
+    expect(policy).toContain("default-src 'self';")
+    expect(policy).toContain("object-src 'none'")
+    expect(policy).toContain("frame-ancestors 'none'")
+    // Чужих адрес і вбудованих скриптів немає.
+    expect(policy).not.toMatch(/https?:|\*|script-src|unsafe-eval/)
+    expect(headers['x-content-type-options']).toBe('nosniff')
+    expect(headers['x-robots-tag']).toBe('noindex')
+  }
+})
+
+for (const [width, height] of [
+  [320, 568],
+  [360, 640],
+  [1280, 800],
+])
+  test(`попередження про тестову версію не заважає: ${width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    const notice = page.getByText('Тестова версія.').locator('..')
+    for (const path of [
+      '/',
+      '/play/demo',
+      '/teach/games',
+      '/teach/games/new',
+    ]) {
+      await page.goto(path)
+      await expect(notice).toBeVisible()
+      // Одним кроком: сторінка завантаження ще може змінитися готовою.
+      // Напис стоїть у потоці над вмістом, а не поверх нього.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const note = document.querySelector('header > p')
+            const main = document.querySelector('main')
+            if (!note || !main) return 'немає'
+            const { height, bottom } = note.getBoundingClientRect()
+            if (height > 56) return `висота ${height}`
+            return bottom <= main.getBoundingClientRect().top || 'поверх'
+          }),
+        )
+        .toBe(true)
+    }
+    await start(page)
+    await expect(notice).toHaveCount(0)
+  })
+
 test('гра триває, якщо інтернет зник після початку', async ({
   page,
   context,

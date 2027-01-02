@@ -24,6 +24,12 @@ npm run preview
 
 Вона відкриється на http://localhost:4174.
 
+## Тестова версія
+
+Публічна гілка — `studio-development` у репозиторії `Vitalina-ts/math-school`. Вона не має спільної історії зі школою, і зливати її в `main` не можна. Очікувана адреса: https://studio-development.math-school-6l9.pages.dev. Кожен push у цю гілку публікує нову версію. Справжніх даних туди не вносити: [обмеження](KNOWN_ISSUES.md).
+
+Заголовки для хостингу записано в `public/_headers`, ті самі бере `npm run preview`. Напис «Тестова версія» — у `src/ui/PageShell.tsx`.
+
 ## Перевірки
 
 ```sh

@@ -43,6 +43,12 @@ export function PageShell({
             </>
           )}
         </div>
+        {!closePreview && (
+          <p className="bg-soft px-4 py-1.5 text-center text-sm text-ink">
+            <b>Тестова версія.</b> Без справжніх даних учнів. Ігри можуть
+            зникнути.
+          </p>
+        )}
       </header>
       <main
         className={`mx-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8 ${narrow ? 'max-w-3xl' : 'max-w-[1200px]'}`}

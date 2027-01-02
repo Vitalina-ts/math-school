@@ -1,23 +1,17 @@
+import { readFileSync } from 'node:fs'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-/**
- * Браузер не звертається до чужих адрес. Під час публікації такий самий
- * заголовок має віддавати сервер: зараз він діє лише в `npm run preview`.
- */
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  // KaTeX розставляє частини формули атрибутами style.
-  "style-src 'self' 'unsafe-inline'",
-  // Дрібні шрифти KaTeX збірка вставляє в CSS.
-  "font-src 'self' data:",
-  "img-src 'self' data:",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join('; ')
+/** Ті самі заголовки, що й на хостингу: записано їх лише в одному місці. */
+const headers = Object.fromEntries(
+  [
+    ...readFileSync(
+      new URL('public/_headers', import.meta.url),
+      'utf8',
+    ).matchAll(/^ {2}([\w-]+): (.+)$/gm),
+  ].map(([, name, value]) => [name, value]),
+)
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -25,6 +19,6 @@ export default defineConfig({
   preview: {
     port: 4174,
     strictPort: true,
-    headers: { 'Content-Security-Policy': contentSecurityPolicy },
+    headers,
   },
 })
