@@ -1,0 +1,145 @@
+✔ localStorage: зберігає гру з набором і читає їх (7.0308ms)
+✔ localStorage: повторне збереження старої версії не затирає нової (0.763ms)
+✔ localStorage: видалене в іншій вкладці не воскресає мовчки (0.6004ms)
+✔ localStorage: спільний набір не видаляється (0.7838ms)
+✔ localStorage: змінене в іншій вкладці не видаляється (0.6614ms)
+✖ localStorage: видалене й відновлене — вже інша версія (2.7696ms)
+✔ після запису блокування чекає, доки його побачать сусідні вкладки (127.7113ms)
+✔ не вистачило місця на грі — набір повертається до попереднього (0.6462ms)
+✖ невдалий запис: наявне ні на мить не зникає (1.1953ms)
+✖ місце забрали посеред відкату: запис лишається, а не зникає (0.6071ms)
+✔ заборонене сховище — зрозуміла відмова, а не збій (0.5449ms)
+✔ зламаний запис не заважає решті й видаляється лише він (0.4453ms)
+✔ чернетки окремі від ігор (0.4514ms)
+✔ кожен редактор має свою чернетку, а стару без номера видно (0.3658ms)
+✔ копія в чистому браузері дає ті самі ігри, правила й формули (1.2046ms)
+✔ заміна названа так, як звуться тутешні версії (0.8903ms)
+✔ чужий, зламаний, новіший і завеликий файл мають свої пояснення (0.6ms)
+✔ кожен пропущений запис має назву й справжню причину (0.6566ms)
+✔ що не запишеться за кожного вибору, названо (1.0672ms)
+✔ гра без набору не записується, хоч би як її подали (0.4536ms)
+✔ відмінні версії: обидві, лише мої або з файлу (1.704ms)
+✔ нова гра з файлу бере свої завдання, навіть якщо набір тут інший (0.3163ms)
+✔ не вистачило місця посеред відновлення — усе як було (0.4793ms)
+✔ запис змінили після порівняння з файлом — нічого не замінюємо (0.3401ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 21
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 282.6478
+
+✖ failing tests:
+
+test at tests\unit\repository.test.js:154:3
+✖ localStorage: видалене й відновлене — вже інша версія (2.7696ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   ok: true,
+  +   value: {
+  +     game: {
+  +       createdAt: '2027-01-01T00:00:19.000Z',
+  +       id: '2f864b66-6a57-46f4-8b54-f7f393080983',
+  +       revision: 2,
+  +       setId: '3d55b62b-0df2-453a-bb36-9fb1365452d6',
+  +       settings: {
+  +         explanations: true,
+  +         hints: true,
+  +         lives: 3,
+  +         speed: 'calm',
+  +         still: false
+  +       },
+  +       template: 'train',
+  +       templateSettings: {
+  +         train: {
+  +           schedule: true
+  +         }
+  +       },
+  +       title: 'Стара вкладка',
+  +       updatedAt: '2027-01-01T00:00:21.000Z'
+  +     },
+  +     set: undefined
+  +   }
+  -   ok: false,
+  -   problem: 'conflict'
+    }
+
+      at TestContext.<anonymous> (math-studio/tests/unit/repository.test.js:179:14)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: true, value: { game: [Object], set: undefined } },
+    expected: { ok: false, problem: 'conflict' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\repository.test.js:258:1
+✖ невдалий запис: наявне ні на мить не зникає (1.1953ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5',
+  +   'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5',
+  +   'math-studio:v1:game:5a60e6ff-b8df-44a3-8528-dcc9c37d9cf4',
+  +   'math-studio:v1:game:5a60e6ff-b8df-44a3-8528-dcc9c37d9cf4',
+  +   'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5',
+  +   'math-studio:v1:set:cca423f8-6968-4404-af86-4e89deb1266d',
+  +   'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5',
+  +   'math-studio:v1:set:cca423f8-6968-4404-af86-4e89deb1266d',
+  +   'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5',
+  +   'math-studio:v1:set:cca423f8-6968-4404-af86-4e89deb1266d',
+  +   'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5',
+  +   'math-studio:v1:game:5a60e6ff-b8df-44a3-8528-dcc9c37d9cf4',
+  +   'math-studio:v1:set:cca423f8-6968-4404-af86-4e89deb1266d',
+  +   'math-studio:v1:game:18202fe3-9b11-4e5f-ac01-f6e82f2e52a4',
+  +   'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5',
+  +   'math-studio:v1:game:5a60e6ff-b8df-44a3-8528-dcc9c37d9cf4',
+  +   'math-studio:v1:set:cca423f8-6968-4404-af86-4e89deb1266d',
+  +   'math-studio:v1:game:18202fe3-9b11-4e5f-ac01-f6e82f2e52a4',
+  +   'math-studio:v1:game:5a60e6ff-b8df-44a3-8528-dcc9c37d9cf4',
+  +   'math-studio:v1:game:18202fe3-9b11-4e5f-ac01-f6e82f2e52a4',
+  +   'math-studio:v1:game:5a60e6ff-b8df-44a3-8528-dcc9c37d9cf4',
+  +   'math-studio:v1:game:18202fe3-9b11-4e5f-ac01-f6e82f2e52a4'
+  + ]
+  - []
+
+      at TestContext.<anonymous> (math-studio/tests/unit/repository.test.js:295:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5', 'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5', 'math-studio:v1:game:5a60e6ff-b8df-44a3-8528-dcc9c37d9cf4', 'math-studio:v1:game:5a60e6ff-b8df-44a3-8528-dcc9c37d9cf4', 'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5', 'math-studio:v1:set:cca423f8-6968-4404-af86-4e89deb1266d', 'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5', 'math-studio:v1:set:cca423f8-6968-4404-af86-4e89deb1266d', 'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5', 'math-studio:v1:set:cca423f8-6968-4404-af86-4e89deb1266d', 'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5', 'math-studio:v1:game:5a60e6ff-b8df-44a3-8528-dcc9c37d9cf4', 'math-studio:v1:set:cca423f8-6968-4404-af86-4e89deb1266d', 'math-studio:v1:game:18202fe3-9b11-4e5f-ac01-f6e82f2e52a4', 'math-studio:v1:set:785cc86f-0efd-40f6-bf90-48485f1f4dc5', 'math-studio:v1:game:5a60e6ff-b8df-44a3-8528-dcc9c37d9cf4', 'math-studio:v1:set:cca423f8-6968-4404-af86-4e89deb1266d', 'math-studio:v1:game:18202fe3-9b11-4e5f-ac01-f6e82f2e52a4', 'math-studio:v1:game:5a60e6ff-b8df-44a3-8528-dcc9c37d9cf4', 'math-studio:v1:game:18202fe3-9b11-4e5f-ac01-f6e82f2e52a4', 'math-studio:v1:game:5a60e6ff-b8df-44a3-8528-dcc9c37d9cf4', 'math-studio:v1:game:18202fe3-9b11-4e5f-ac01-f6e82f2e52a4' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\repository.test.js:302:1
+✖ місце забрали посеред відкату: запис лишається, а не зникає (0.6071ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   0,
+  +   0
+  -   1,
+  -   1
+    ]
+
+      at TestContext.<anonymous> (math-studio/tests/unit/repository.test.js:325:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, 0 ],
+    expected: [ 1, 1 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

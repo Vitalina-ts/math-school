@@ -47,7 +47,12 @@ test('пауза після останньої відповіді не змін�
   session = next(step(session, { type: 'resume', at: 9000 }))
   assert.equal(session.phase, 'finished')
   assert.equal(summary(session).ms, 3000)
-  assert.equal(step(session, { type: 'pause', at: 9999 }), session)
+  // Фінальну сцену теж можна спинити, але час і відповіді вже не міняються.
+  const paused = step(session, { type: 'pause', at: 9999 })
+  assert.deepEqual(paused, { ...session, pausedAt: 9999 })
+  const resumed = step(paused, { type: 'resume', at: 20_000 })
+  assert.deepEqual(resumed, session)
+  assert.equal(summary(resumed).ms, 3000)
 })
 
 test('повтор бере лише помилки: не правильні й не ті, до яких не дійшли', () => {

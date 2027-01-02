@@ -4,6 +4,9 @@ import type { Speed, TemplateSettings } from '../engine/game'
 /** Варіант відповіді. Чи він правильний, шаблон не знає й підказати не може. */
 export type Choice = { id: string; text: string }
 
+/** Уже дана відповідь: як вона змінила поле, вирішує шаблон. */
+export type Past = { correct: boolean; mark?: string }
+
 /** Що отримує шаблон. Рахунок, життя й перехід далі — справа ядра та плеєра. */
 export type StageProps = {
   /** Нове завдання — новий номер. Саме поле гри між завданнями лишається. */
@@ -19,10 +22,17 @@ export type StageProps = {
   answered?: { choiceId: string; correct: boolean; correctId: string }
   /** Скільки пройдено: для вагонів, дороги чи траси. Разом із даною відповіддю. */
   progress: { answered: number; correct: number; total: number }
+  /** Відповіді за порядком, разом із даною. */
+  history: Past[]
   /** Власні налаштування цієї гри. Чого бракує, шаблон доповнює сам. */
   settings: TemplateSettings
   /** Відповідь разом із її завданням: запізнілу плеєр відкине. */
-  onAnswer: (answer: { questionId: string; choiceId: string }) => void
+  onAnswer: (answer: {
+    questionId: string
+    choiceId: string
+    /** Рішення до відповіді. Повернеться в history цієї відповіді. */
+    mark?: string
+  }) => void
   /** Рух після відповіді завершено. Потрібне лише разом з animatesAnswer. */
   onSettled: (questionId: string) => void
 }
@@ -41,9 +51,12 @@ export type TemplatePick = {
   key: string
   label: string
   note: string
-  options: { value: string; label: string }[]
+  /** keys — клавіші, які додає цей варіант. */
+  options: { value: string; label: string; keys?: string }[]
   /** Діє, доки викладач не обрав, і замість невідомого значення. */
   initial: string
+  /** Менше завдань — правило не діє, і учневі про нього не кажуть. */
+  from?: number
 }
 
 /** Найменше місце під відповідь у пікселях і найменші літери в ньому. */
@@ -54,6 +67,8 @@ export type FinaleProps = {
   still: boolean
   /** Правильні відповіді учня за порядком. */
   answers: string[]
+  /** Усі відповіді за порядком. */
+  history: Past[]
   settings: TemplateSettings
   /** Сцена дограла. Без руху її завершує лише учень. */
   onDone: () => void
@@ -72,6 +87,8 @@ export type Template = {
     minQuestions: number
     /** Відповідь має вміститися в кожне з цих місць. */
     answers: AnswerBox[]
+    /** Порада для коротких наборів. Гри не забороняє. */
+    short?: { below: number; message: string }
   }
   /**
    * Підпис власних клавіш. Якщо він є, цифри обробляє сама гра.

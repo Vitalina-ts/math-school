@@ -1,0 +1,294 @@
+
+Running 9 tests using 3 workers
+
+  x  1 tests\e2e\typing.spec.ts:357:3 › повернули попередній текст і виходимо: спершу питання: games (7.0s)
+  x  2 tests\e2e\typing.spec.ts:333:3 › повернули попередній текст і закрили вкладку: питає й береже: games (7.2s)
+  x  3 tests\e2e\typing.spec.ts:317:3 › повернули попередній текст під час запису: він незбережений: games (7.5s)
+  x  4 tests\e2e\typing.spec.ts:373:3 › повернули попередній текст, а запис не вдався: усе як було: games (6.9s)
+  x  5 tests\e2e\typing.spec.ts:317:3 › повернули попередній текст під час запису: він незбережений: sets (6.9s)
+  x  6 tests\e2e\typing.spec.ts:333:3 › повернули попередній текст і закрили вкладку: питає й береже: sets (6.9s)
+  x  8 tests\e2e\typing.spec.ts:373:3 › повернули попередній текст, а запис не вдався: усе як було: sets (7.0s)
+  x  7 tests\e2e\typing.spec.ts:357:3 › повернули попередній текст і виходимо: спершу питання: sets (6.9s)
+  x  9 tests\e2e\typing.spec.ts:390:1 › повернули попередній текст і запускаємо: гра чекає на нього (6.8s)
+
+
+  1) tests\e2e\typing.spec.ts:317:3 › повернули попередній текст під час запису: він незбережений: games
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: /^Незбережені зміни/ }) with timeout 5000ms
+      - waiting for getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+
+
+       at editor.helpers.ts:68
+
+      66 |   page.getByRole('button', { name, exact: true })
+      67 | export const status = (page: Page, text: string | RegExp) =>
+    > 68 |   expect(page.getByRole('status').filter({ hasText: text })).toBeVisible()
+         |                                                              ^
+      69 |
+      70 | export async function fillTask(page: Page, task: Task) {
+      71 |   await field(page, 'Умова').fill(task.text ?? '')
+        at status (math-studio-review\review5\spec\tests\e2e\editor.helpers.ts:68:62)
+        at unsaved (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:26:33)
+        at revert (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:312:9)
+        at math-studio-review\review5\spec\tests\e2e\typing.spec.ts:321:30
+
+    Error Context: test-results\typing-повернули-попередні-02a63-пису-він-незбережений-games\error-context.md
+
+  2) tests\e2e\typing.spec.ts:333:3 › повернули попередній текст і закрили вкладку: питає й береже: games
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: /^Незбережені зміни/ }) with timeout 5000ms
+      - waiting for getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+
+
+       at editor.helpers.ts:68
+
+      66 |   page.getByRole('button', { name, exact: true })
+      67 | export const status = (page: Page, text: string | RegExp) =>
+    > 68 |   expect(page.getByRole('status').filter({ hasText: text })).toBeVisible()
+         |                                                              ^
+      69 |
+      70 | export async function fillTask(page: Page, task: Task) {
+      71 |   await field(page, 'Умова').fill(task.text ?? '')
+        at status (math-studio-review\review5\spec\tests\e2e\editor.helpers.ts:68:62)
+        at unsaved (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:26:33)
+        at revert (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:312:9)
+        at math-studio-review\review5\spec\tests\e2e\typing.spec.ts:337:30
+
+    Error Context: test-results\typing-повернули-попередні-92b3d-кладку-питає-й-береже-games\error-context.md
+
+  3) tests\e2e\typing.spec.ts:357:3 › повернули попередній текст і виходимо: спершу питання: games ─
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: /^Незбережені зміни/ }) with timeout 5000ms
+      - waiting for getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+
+
+       at editor.helpers.ts:68
+
+      66 |   page.getByRole('button', { name, exact: true })
+      67 | export const status = (page: Page, text: string | RegExp) =>
+    > 68 |   expect(page.getByRole('status').filter({ hasText: text })).toBeVisible()
+         |                                                              ^
+      69 |
+      70 | export async function fillTask(page: Page, task: Task) {
+      71 |   await field(page, 'Умова').fill(task.text ?? '')
+        at status (math-studio-review\review5\spec\tests\e2e\editor.helpers.ts:68:62)
+        at unsaved (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:26:33)
+        at revert (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:312:9)
+        at math-studio-review\review5\spec\tests\e2e\typing.spec.ts:361:30
+
+    Error Context: test-results\typing-повернули-попередні-1e4c1-ходимо-спершу-питання-games\error-context.md
+
+  4) tests\e2e\typing.spec.ts:373:3 › повернули попередній текст, а запис не вдався: усе як було: games
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: /^Незбережені зміни/ }) with timeout 5000ms
+      - waiting for getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+
+
+       at editor.helpers.ts:68
+
+      66 |   page.getByRole('button', { name, exact: true })
+      67 | export const status = (page: Page, text: string | RegExp) =>
+    > 68 |   expect(page.getByRole('status').filter({ hasText: text })).toBeVisible()
+         |                                                              ^
+      69 |
+      70 | export async function fillTask(page: Page, task: Task) {
+      71 |   await field(page, 'Умова').fill(task.text ?? '')
+        at status (math-studio-review\review5\spec\tests\e2e\editor.helpers.ts:68:62)
+        at unsaved (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:26:33)
+        at revert (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:312:9)
+        at math-studio-review\review5\spec\tests\e2e\typing.spec.ts:378:30
+
+    Error Context: test-results\typing-повернули-попередні-4eae9-не-вдався-усе-як-було-games\error-context.md
+
+  5) tests\e2e\typing.spec.ts:317:3 › повернули попередній текст під час запису: він незбережений: sets
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: /^Незбережені зміни/ }) with timeout 5000ms
+      - waiting for getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+
+
+       at editor.helpers.ts:68
+
+      66 |   page.getByRole('button', { name, exact: true })
+      67 | export const status = (page: Page, text: string | RegExp) =>
+    > 68 |   expect(page.getByRole('status').filter({ hasText: text })).toBeVisible()
+         |                                                              ^
+      69 |
+      70 | export async function fillTask(page: Page, task: Task) {
+      71 |   await field(page, 'Умова').fill(task.text ?? '')
+        at status (math-studio-review\review5\spec\tests\e2e\editor.helpers.ts:68:62)
+        at unsaved (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:26:33)
+        at revert (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:312:9)
+        at math-studio-review\review5\spec\tests\e2e\typing.spec.ts:321:30
+
+    Error Context: test-results\typing-повернули-попередні-f8083-апису-він-незбережений-sets\error-context.md
+
+  6) tests\e2e\typing.spec.ts:333:3 › повернули попередній текст і закрили вкладку: питає й береже: sets
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: /^Незбережені зміни/ }) with timeout 5000ms
+      - waiting for getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+
+
+       at editor.helpers.ts:68
+
+      66 |   page.getByRole('button', { name, exact: true })
+      67 | export const status = (page: Page, text: string | RegExp) =>
+    > 68 |   expect(page.getByRole('status').filter({ hasText: text })).toBeVisible()
+         |                                                              ^
+      69 |
+      70 | export async function fillTask(page: Page, task: Task) {
+      71 |   await field(page, 'Умова').fill(task.text ?? '')
+        at status (math-studio-review\review5\spec\tests\e2e\editor.helpers.ts:68:62)
+        at unsaved (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:26:33)
+        at revert (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:312:9)
+        at math-studio-review\review5\spec\tests\e2e\typing.spec.ts:337:30
+
+    Error Context: test-results\typing-повернули-попередні-aa5d7-вкладку-питає-й-береже-sets\error-context.md
+
+  7) tests\e2e\typing.spec.ts:357:3 › повернули попередній текст і виходимо: спершу питання: sets ──
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: /^Незбережені зміни/ }) with timeout 5000ms
+      - waiting for getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+
+
+       at editor.helpers.ts:68
+
+      66 |   page.getByRole('button', { name, exact: true })
+      67 | export const status = (page: Page, text: string | RegExp) =>
+    > 68 |   expect(page.getByRole('status').filter({ hasText: text })).toBeVisible()
+         |                                                              ^
+      69 |
+      70 | export async function fillTask(page: Page, task: Task) {
+      71 |   await field(page, 'Умова').fill(task.text ?? '')
+        at status (math-studio-review\review5\spec\tests\e2e\editor.helpers.ts:68:62)
+        at unsaved (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:26:33)
+        at revert (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:312:9)
+        at math-studio-review\review5\spec\tests\e2e\typing.spec.ts:361:30
+
+    Error Context: test-results\typing-повернули-попередні-1a092-иходимо-спершу-питання-sets\error-context.md
+
+  8) tests\e2e\typing.spec.ts:373:3 › повернули попередній текст, а запис не вдався: усе як було: sets
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: /^Незбережені зміни/ }) with timeout 5000ms
+      - waiting for getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+
+
+       at editor.helpers.ts:68
+
+      66 |   page.getByRole('button', { name, exact: true })
+      67 | export const status = (page: Page, text: string | RegExp) =>
+    > 68 |   expect(page.getByRole('status').filter({ hasText: text })).toBeVisible()
+         |                                                              ^
+      69 |
+      70 | export async function fillTask(page: Page, task: Task) {
+      71 |   await field(page, 'Умова').fill(task.text ?? '')
+        at status (math-studio-review\review5\spec\tests\e2e\editor.helpers.ts:68:62)
+        at unsaved (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:26:33)
+        at revert (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:312:9)
+        at math-studio-review\review5\spec\tests\e2e\typing.spec.ts:378:30
+
+    Error Context: test-results\typing-повернули-попередні-5256b--не-вдався-усе-як-було-sets\error-context.md
+
+  9) tests\e2e\typing.spec.ts:390:1 › повернули попередній текст і запускаємо: гра чекає на нього ──
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: /^Незбережені зміни/ }) with timeout 5000ms
+      - waiting for getByRole('status').filter({ hasText: /^Незбережені зміни/ })
+
+
+       at editor.helpers.ts:68
+
+      66 |   page.getByRole('button', { name, exact: true })
+      67 | export const status = (page: Page, text: string | RegExp) =>
+    > 68 |   expect(page.getByRole('status').filter({ hasText: text })).toBeVisible()
+         |                                                              ^
+      69 |
+      70 | export async function fillTask(page: Page, task: Task) {
+      71 |   await field(page, 'Умова').fill(task.text ?? '')
+        at status (math-studio-review\review5\spec\tests\e2e\editor.helpers.ts:68:62)
+        at unsaved (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:26:33)
+        at revert (math-studio-review\review5\spec\tests\e2e\typing.spec.ts:312:9)
+        at math-studio-review\review5\spec\tests\e2e\typing.spec.ts:394:28
+
+    Error Context: test-results\typing-повернули-попередні-b1d6f-пускаємо-гра-чекає-на-нього\error-context.md
+
+  9 failed
+    tests\e2e\typing.spec.ts:317:3 › повернули попередній текст під час запису: він незбережений: games
+    tests\e2e\typing.spec.ts:333:3 › повернули попередній текст і закрили вкладку: питає й береже: games
+    tests\e2e\typing.spec.ts:357:3 › повернули попередній текст і виходимо: спершу питання: games ──
+    tests\e2e\typing.spec.ts:373:3 › повернули попередній текст, а запис не вдався: усе як було: games
+    tests\e2e\typing.spec.ts:317:3 › повернули попередній текст під час запису: він незбережений: sets
+    tests\e2e\typing.spec.ts:333:3 › повернули попередній текст і закрили вкладку: питає й береже: sets
+    tests\e2e\typing.spec.ts:357:3 › повернули попередній текст і виходимо: спершу питання: sets ───
+    tests\e2e\typing.spec.ts:373:3 › повернули попередній текст, а запис не вдався: усе як було: sets
+    tests\e2e\typing.spec.ts:390:1 › повернули попередній текст і запускаємо: гра чекає на нього ───

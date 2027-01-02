@@ -58,7 +58,8 @@ test('дублікат незалежний, видалення питає зг�
   await menu(page, 'Гра', 'Видалити')
   await expect(page.getByRole('checkbox')).not.toBeChecked()
   await button(page, 'Видалити').click()
-  await status(page, 'видалено')
+  // Саме ця назва: напис про попереднє видалення ще на екрані.
+  await status(page, 'Гру «Гра» видалено.')
   expect(await stored(page)).toHaveLength(1)
 })
 
@@ -332,6 +333,8 @@ for (const [place, prepare] of [
   ['гра', 'Правила'],
 ])
   test(`кожна кнопка щось робить: ${place} ${prepare}`, async ({ page }) => {
+    // Сторінку відкриваємо заново для кожної кнопки.
+    test.setTimeout(90_000)
     const data = savedGame('Гра')
     const view = () =>
       page.evaluate(() =>

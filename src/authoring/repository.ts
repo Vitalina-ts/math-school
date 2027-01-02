@@ -13,11 +13,16 @@ export type SaveProblem =
   | 'full'
   /** Сховище заборонене або не відповідає. */
   | 'unavailable'
+  /** Записів іншої вкладки ще не видно. Нічого не змінено. */
+  | 'busy'
   /** Набір потрібен іншій грі. */
   | 'used'
 
 export type Saved<T> =
   { ok: true; value: T } | { ok: false; problem: SaveProblem }
+
+/** Запис у тій версії, яку бачила людина. */
+export type Seen = Pick<SavedGame, 'id' | 'revision' | 'stamp'>
 
 export type Library = {
   games: SavedGame[]
@@ -32,16 +37,19 @@ export type Repository = {
   getGame: (id: string) => Promise<GameWithSet | undefined>
   getSet: (id: string) => Promise<QuestionSet | undefined>
   /**
-   * Гра й, якщо є, набір разом: або обидва, або нічого.
-   * overwrite — людина погодилася замінити версію з іншої вкладки.
+   * Гра й, якщо є, набір разом: або обидва, або нічого. Пише лише поверх
+   * версії, названої в записі. Щоб замінити іншу, людина має її побачити.
    */
-  save: (
-    input: { game?: SavedGame; set?: QuestionSet },
-    overwrite?: boolean,
-  ) => Promise<Saved<{ game?: SavedGame; set?: QuestionSet }>>
-  /** Набір видаляємо разом, лише якщо він не потрібен іншій грі. */
-  removeGame: (id: string, withSet: boolean) => Promise<Saved<void>>
-  removeSet: (id: string) => Promise<Saved<void>>
+  save: (input: {
+    game?: SavedGame
+    set?: QuestionSet
+  }) => Promise<Saved<{ game?: SavedGame; set?: QuestionSet }>>
+  /**
+   * Видаляє лише ту версію, яку бачила людина: змінили чи вже видалили —
+   * conflict. Набір іде разом, якщо його подано й він не потрібен іншій грі.
+   */
+  removeGame: (game: Seen, set?: Seen) => Promise<Saved<void>>
+  removeSet: (set: Seen) => Promise<Saved<void>>
   removeBroken: (key: string) => Promise<Saved<void>>
   /**
    * Кілька записів одразу. Перед записом ще раз звіряє версії й набори кожної

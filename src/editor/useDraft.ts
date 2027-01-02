@@ -5,6 +5,11 @@ import type { DraftKind, DraftStore } from '../authoring/repository'
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const delayMs = 500
 
+/** writing — текст, який зараз записується: невдовзі саме він буде у сховищі. */
+type Now<T> = { value: T; base: T; writing?: T }
+const unsaved = <T>({ value, base, writing }: Now<T>) =>
+  !same(value, base) || (writing !== undefined && !same(value, writing))
+
 type Options<T> = {
   drafts: DraftStore
   kind: DraftKind
@@ -20,8 +25,27 @@ type Options<T> = {
  * що робити з кожною.
  */
 export function useDraft<T>({ drafts, kind, id, saved, parse }: Options<T>) {
-  const [base, setBase] = useState(saved)
-  const [value, setValue] = useState(saved)
+  const [shown, show] = useState<Now<T>>({ value: saved, base: saved })
+  const { value } = shown
+  /** Те саме без очікування на екран: довга дія бачить і щойно дописане. */
+  const live = useRef(shown)
+  const discarded = useRef(false)
+  const commit = useCallback((next: Now<T>) => {
+    live.current = next
+    show(next)
+  }, [])
+  const setValue = useCallback(
+    (next: T | ((now: T) => T)) => {
+      const { value } = live.current
+      discarded.current = false
+      commit({
+        ...live.current,
+        value:
+          typeof next === 'function' ? (next as (now: T) => T)(value) : next,
+      })
+    },
+    [commit],
+  )
   const [session] = useState(newId)
   const [others, setOthers] = useState(() =>
     drafts.list(kind, id).flatMap(({ session, at, value }) => {
@@ -32,8 +56,7 @@ export function useDraft<T>({ drafts, kind, id, saved, parse }: Options<T>) {
   const [decided, setDecided] = useState(false)
   const found = decided ? undefined : others.at(0)
   const [kept, setKept] = useState<'yes' | 'failed'>()
-  const dirty = !same(value, base)
-  const latest = useRef<{ value: T; dirty: boolean }>(undefined)
+  const dirty = unsaved(shown)
   const written = useRef(false)
   /** Відновлена чернетка лежить під старим номером, доки не записано свою. */
   const adopted = useRef<string>(undefined)
@@ -43,22 +66,19 @@ export function useDraft<T>({ drafts, kind, id, saved, parse }: Options<T>) {
     adopted.current = undefined
   }, [drafts, kind, id])
   const write = useCallback(() => {
-    const now = latest.current
-    if (!now?.dirty) return
+    if (discarded.current || !unsaved(live.current)) return
     written.current = true
-    const ok = drafts.put(kind, id, session, now.value)
+    const ok = drafts.put(kind, id, session, live.current.value)
     if (ok) forget()
     setKept(ok ? 'yes' : 'failed')
   }, [drafts, kind, id, session, forget])
   const clear = useCallback(() => {
-    if (latest.current) latest.current = { ...latest.current, dirty: false }
     written.current = false
     drafts.remove(kind, id, session)
     forget()
   }, [drafts, kind, id, session, forget])
 
   useEffect(() => {
-    latest.current = { value, dirty: dirty && !found }
     if (found) return
     if (!dirty) {
       if (written.current) drafts.remove(kind, id, session)
@@ -92,8 +112,13 @@ export function useDraft<T>({ drafts, kind, id, saved, parse }: Options<T>) {
   return {
     value,
     setValue,
-    base,
     dirty,
+    /** Текст на цю мить, а не на мить останнього показу. */
+    now: () => live.current.value,
+    base: () => live.current.base,
+    isDirty: () => unsaved(live.current),
+    /** Запис text почався; undefined — скінчився. */
+    setWriting: (text?: T) => commit({ ...live.current, writing: text }),
     /** Чи вдалося записати незбережене в браузер. */
     kept: dirty ? kept : undefined,
     found,
@@ -113,12 +138,18 @@ export function useDraft<T>({ drafts, kind, id, saved, parse }: Options<T>) {
       setOthers((now) => now.slice(1))
     },
     /** Відкидає поточні зміни. */
-    discard: clear,
+    discard: () => {
+      discarded.current = true
+      clear()
+    },
     /** Збережено саме submitted; дописане за цей час лишається зміною. */
     markSaved: (submitted: T, stored: T, rebase: (now: T, stored: T) => T) => {
-      clear()
-      setBase(stored)
-      setValue((now) => (same(now, submitted) ? stored : rebase(now, stored)))
+      const { value } = live.current
+      const more = !same(value, submitted)
+      commit({ value: more ? rebase(value, stored) : stored, base: stored })
+      // Чернетку дописаного замінюємо новою, а не стираємо.
+      if (more) write()
+      else clear()
     },
   }
 }

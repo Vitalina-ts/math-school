@@ -1,0 +1,260 @@
+
+Running 7 tests using 4 workers
+
+  x  2 tests\e2e\safety.spec.ts:269:1 › заміна: справжня назва, одне натискання, одне повідомлення (6.8s)
+  x  1 tests\e2e\safety.spec.ts:322:1 › список заміни не міняється, коли запис видалили в іншій вкладці (6.8s)
+  x  3 tests\e2e\race.spec.ts:146:1 › довідка про нітро відповідає правилам гри (7.0s)
+  x  4 tests\e2e\race.spec.ts:170:1 › місце й швидкість видно повністю на кожній ширині (8.8s)
+  x  7 tests\e2e\safety.spec.ts:424:1 › одночасні правка, видалення й відновлення: перемагає рівно одне (1.7s)
+  x  5 tests\e2e\safety.spec.ts:347:1 › гру, змінену в іншій вкладці, видаляє лише нова згода (6.8s)
+  x  6 tests\e2e\safety.spec.ts:392:1 › набір, змінений в іншій вкладці, видаляє лише нова згода (6.9s)
+
+
+  1) tests\e2e\race.spec.ts:146:1 › довідка про нітро відповідає правилам гри ──────────────────────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('main li').filter({ hasText: 'пробіл' })
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('main li').filter({ hasText: 'пробіл' }) with timeout 5000ms
+      - waiting for locator('main li').filter({ hasText: 'пробіл' })
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      151 |   await page.goto(raceUrl('count=8&nitro=off'))
+      152 |   await expect(help.filter({ hasText: 'Нітро: немає' })).toHaveCount(1)
+    > 153 |   await expect(help.filter({ hasText: 'пробіл' })).toHaveCount(0)
+          |                                                    ^
+      154 |   await page.goto(raceUrl('count=3'))
+      155 |   await expect(help.filter({ hasText: 'клавіші 1–4' })).toHaveCount(1)
+      156 |   await expect(help.filter({ hasText: /нітро/i })).toHaveCount(0)
+        at math-studio\tests\e2e\race.spec.ts:153:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\race-довідка-про-нітро-відповідає-правилам-гри\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\race-довідка-про-нітро-відповідає-правилам-гри\error-context.md
+
+  2) tests\e2e\race.spec.ts:170:1 › місце й швидкість видно повністю на кожній ширині ──────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 28
+
+    - Array []
+    + Array [
+    +   "320×568 місце: за межами панелі",
+    +   "320×568 швидкість: під «Відповідь 1: 27»",
+    +   "320×640 місце: за межами панелі",
+    +   "320×640 швидкість: під «Відповідь 1: 27»",
+    +   "480×320 місце: під «Нітро 0 з 3»",
+    +   "960×540 місце: немає",
+    +   "960×540 швидкість: немає",
+    +   "960×700 місце: немає",
+    +   "960×700 швидкість: немає",
+    +   "1024×768 місце: немає",
+    +   "1024×768 швидкість: немає",
+    +   "1099×800 місце: немає",
+    +   "1099×800 швидкість: немає",
+    +   "320×568 з нітро: місце: за межами панелі",
+    +   "320×568 з нітро: швидкість: під «Відповідь 1: 36»",
+    +   "320×640 з нітро: місце: за межами панелі",
+    +   "320×640 з нітро: швидкість: під «Відповідь 1: 36»",
+    +   "480×320 з нітро: місце: під «Нітро ввімкнено»",
+    +   "960×540 з нітро: місце: немає",
+    +   "960×540 з нітро: швидкість: немає",
+    +   "960×700 з нітро: місце: немає",
+    +   "960×700 з нітро: швидкість: немає",
+    +   "1024×768 з нітро: місце: немає",
+    +   "1024×768 з нітро: швидкість: немає",
+    +   "1099×800 з нітро: місце: немає",
+    +   "1099×800 з нітро: швидкість: немає",
+    + ]
+
+      252 |   await use(page, 'keyboard')
+      253 |   await measure(' з нітро:')
+    > 254 |   expect(problems).toEqual([])
+          |                    ^
+      255 | })
+      256 |
+      257 | test('подвійне натискання: одна відповідь, одне життя, наступне завдання ціле', async ({
+        at math-studio\tests\e2e\race.spec.ts:254:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\race-місце-й-швидкість-видно-повністю-на-кожній-ширині\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\race-місце-й-швидкість-видно-повністю-на-кожній-ширині\error-context.md
+
+  3) tests\e2e\safety.spec.ts:269:1 › заміна: справжня назва, одне натискання, одне повідомлення ───
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "Замінити ваші версії?"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+
+
+      283 |   // Подвійне натискання лише відкриває підтвердження.
+      284 |   await button(page, 'Відновити').dblclick()
+    > 285 |   await expect(dialog).toContainText('Замінити ваші версії?')
+          |                        ^
+      286 |   await expect(dialog.getByRole('listitem')).toHaveText(
+      287 |     'Гра «Моя назва» (у файлі — «Назва у файлі»)',
+      288 |   )
+        at math-studio\tests\e2e\safety.spec.ts:285:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\safety-заміна-справжня-наз-25897-атискання-одне-повідомлення\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\safety-заміна-справжня-наз-25897-атискання-одне-повідомлення\error-context.md
+
+  4) tests\e2e\safety.spec.ts:322:1 › список заміни не міняється, коли запис видалили в іншій вкладці
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog').getByRole('listitem')
+    Expected substring: "«Моя назва»"
+    Received string:    "Гра «Назва у файлі»"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog').getByRole('listitem') with timeout 5000ms
+      - waiting for getByRole('dialog').getByRole('listitem')
+        14 × locator resolved to <li>Гра «Назва у файлі»</li>
+           - unexpected value "Гра «Назва у файлі»"
+
+
+      331 |   await button(page, 'Відновити').click()
+      332 |   const item = page.getByRole('dialog').getByRole('listitem')
+    > 333 |   await expect(item).toContainText('«Моя назва»')
+          |                      ^
+      334 |   const other = await context.newPage()
+      335 |   await other.goto('/teach/games')
+      336 |   await other.evaluate(
+        at math-studio\tests\e2e\safety.spec.ts:333:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\safety-список-заміни-не-мі-a740c-ис-видалили-в-іншій-вкладці\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\safety-список-заміни-не-мі-a740c-ис-видалили-в-іншій-вкладці\error-context.md
+
+  5) tests\e2e\safety.spec.ts:347:1 › гру, змінену в іншій вкладці, видаляє лише нова згода ────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "змінили в іншій вкладці"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+        - locator resolved to <dialog open="" aria-labelledby="_r_0_" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-[14px] border border-line bg-card text-ink backdrop:bg-navy/70">…</dialog>
+        - unexpected value "Видалити гру «Без назви»?Повернути її не вийде.Видалити й завдання. Інакше вони лишаться в «Наборах»ВидалитиСкасувати"
+
+
+      366 |   // Друге натискання того самого подвійного — ще не згода.
+      367 |   await dialog.getByRole('button', { name: 'Видалити' }).dblclick()
+    > 368 |   await expect(dialog).toContainText('змінили в іншій вкладці')
+          |                        ^
+      369 |   await expect(dialog).toContainText('«Новіша»')
+      370 |   expect(JSON.stringify(await stored(page))).toContain('Новіша')
+      371 |
+        at math-studio\tests\e2e\safety.spec.ts:368:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\safety-гру-змінену-в-іншій-вкладці-видаляє-лише-нова-згода\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\safety-гру-змінену-в-іншій-вкладці-видаляє-лише-нова-згода\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\safety-гру-змінену-в-іншій-вкладці-видаляє-лише-нова-згода\error-context.md
+
+  6) tests\e2e\safety.spec.ts:392:1 › набір, змінений в іншій вкладці, видаляє лише нова згода ─────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "змінили в іншій вкладці"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+
+
+      415 |   const confirm = dialog.getByRole('button', { name: 'Видалити' })
+      416 |   await confirm.click()
+    > 417 |   await expect(dialog).toContainText('змінили в іншій вкладці')
+          |                        ^
+      418 |   expect(JSON.stringify(await stored(page))).toContain('Нові')
+      419 |   await confirm.click()
+      420 |   await status(page, 'Набір «Нові» видалено.')
+        at math-studio\tests\e2e\safety.spec.ts:417:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\safety-набір-змінений-в-ін-1a8e8-дці-видаляє-лише-нова-згода\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\safety-набір-змінений-в-ін-1a8e8-дці-видаляє-лише-нова-згода\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\safety-набір-змінений-в-ін-1a8e8-дці-видаляє-лише-нова-згода\error-context.md
+
+  7) tests\e2e\safety.spec.ts:424:1 › одночасні правка, видалення й відновлення: перемагає рівно одне
+
+    Error: save і remove
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [true, true]
+
+      467 |       act(right, two, data),
+      468 |     ])
+    > 469 |     expect(done.filter(Boolean), `${one} і ${two}`).toHaveLength(1)
+          |                                                     ^
+      470 |     const winner = done[0] ? one : two
+      471 |     const now = (await stored(page)).find(([key]) => key.includes(data.game.id))
+      472 |     if (winner === 'remove') expect(now).toBeUndefined()
+        at math-studio\tests\e2e\safety.spec.ts:469:53
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\safety-одночасні-правка-ви-1cf63-влення-перемагає-рівно-одне\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\safety-одночасні-правка-ви-1cf63-влення-перемагає-рівно-одне\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\safety-одночасні-правка-ви-1cf63-влення-перемагає-рівно-одне\error-context.md
+
+  7 failed
+    tests\e2e\race.spec.ts:146:1 › довідка про нітро відповідає правилам гри ───────────────────────
+    tests\e2e\race.spec.ts:170:1 › місце й швидкість видно повністю на кожній ширині ───────────────
+    tests\e2e\safety.spec.ts:269:1 › заміна: справжня назва, одне натискання, одне повідомлення ────
+    tests\e2e\safety.spec.ts:322:1 › список заміни не міняється, коли запис видалили в іншій вкладці
+    tests\e2e\safety.spec.ts:347:1 › гру, змінену в іншій вкладці, видаляє лише нова згода ─────────
+    tests\e2e\safety.spec.ts:392:1 › набір, змінений в іншій вкладці, видаляє лише нова згода ──────
+    tests\e2e\safety.spec.ts:424:1 › одночасні правка, видалення й відновлення: перемагає рівно одне

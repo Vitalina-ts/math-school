@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { copyGame, type SavedGame } from '../authoring/model'
+import { copyGame, type QuestionSet, type SavedGame } from '../authoring/model'
 import { parseGameWithSet } from '../authoring/parse'
 import { describe, errorsOnly, gameProblems } from '../authoring/problems'
 import type { DraftStore, Repository } from '../authoring/repository'
@@ -23,8 +23,12 @@ import { Card } from '../ui/Card'
 import { Icon } from '../ui/Icon'
 import { Menu, menuItemClass } from '../ui/Menu'
 import { Modal } from '../ui/Modal'
+import { useOnce } from '../ui/useOnce'
 import { LibraryState } from './LibraryState'
 import { questionsWord } from './words'
+
+/** Версії, які людина бачила, коли відкрила вікно. */
+type Deleting = { game: SavedGame; set?: QuestionSet; changed?: true }
 
 export function MyGamesPage({
   repository,
@@ -38,7 +42,8 @@ export function MyGamesPage({
   const tools = useTools(ready?.sets)
   const { tell, element } = useNews()
   const [failure, setFailure] = useState('')
-  const [deleting, setDeleting] = useState<SavedGame>()
+  const [deleting, setDeleting] = useState<Deleting>()
+  const { busy, once } = useOnce()
   const [withSet, setWithSet] = useState(false)
 
   // Чернетки читаємо разом зі списком: їх пише редактор.
@@ -70,8 +75,24 @@ export function MyGamesPage({
     await reload()
     tell(`Створено гру «${copy.game.title}» з окремими завданнями.`)
   }
-  async function remove(game: SavedGame) {
-    const result = await repository.removeGame(game.id, withSet)
+  const ask = (game: SavedGame, sets: QuestionSet[], changed?: true) => {
+    setWithSet(false)
+    setDeleting({
+      game,
+      set: sets.find(({ id }) => id === game.setId),
+      changed,
+    })
+  }
+  async function remove({ game, set }: Deleting) {
+    const result = await repository.removeGame(game, withSet ? set : undefined)
+    if (!result.ok && result.problem === 'conflict') {
+      const now = await reload()
+      const newer = now?.games.find(({ id }) => id === game.id)
+      // Нова версія — нове запитання. Стара згода її не стосується.
+      if (now && newer) return ask(newer, now.sets, true)
+      setDeleting(undefined)
+      return setFailure('Цю гру вже видалили в іншій вкладці.')
+    }
     setDeleting(undefined)
     if (!result.ok) return setFailure(saveMessages[result.problem])
     setFailure('')
@@ -237,10 +258,7 @@ export function MyGamesPage({
                         <button
                           type="button"
                           className={`${menuItemClass} text-bad`}
-                          onClick={() => {
-                            setWithSet(false)
-                            setDeleting(game)
-                          }}
+                          onClick={() => ask(game, ready.sets)}
                         >
                           <Icon name="trash" />
                           Видалити
@@ -265,24 +283,39 @@ export function MyGamesPage({
       )}
       <Modal
         open={!!deleting}
-        onClose={() => setDeleting(undefined)}
-        title={`Видалити гру «${deleting?.title || 'Без назви'}»?`}
+        onClose={() => {
+          if (!busy) setDeleting(undefined)
+        }}
+        title={`Видалити гру «${deleting?.game.title || 'Без назви'}»?`}
         actions={
           <>
             <Button
               variant="danger"
-              onClick={() => deleting && void remove(deleting)}
+              aria-disabled={busy}
+              onClick={() => deleting && void once(() => remove(deleting))}
             >
               Видалити
             </Button>
-            <Button variant="outline" onClick={() => setDeleting(undefined)}>
+            <Button
+              variant="outline"
+              aria-disabled={busy}
+              onClick={() => {
+                if (!busy) setDeleting(undefined)
+              }}
+            >
               Скасувати
             </Button>
           </>
         }
       >
+        {deleting?.changed && (
+          <p role="alert" className="mb-2 font-semibold">
+            Гру або її завдання щойно змінили в іншій вкладці. Нічого не
+            видалено. Видалити разом із новими змінами?
+          </p>
+        )}
         <p>Повернути її не вийде.</p>
-        {isShared(deleting) ? (
+        {isShared(deleting?.game) ? (
           <p className="mt-2">Завдання лишаться: вони потрібні іншій грі.</p>
         ) : (
           <label className="mt-2 flex min-h-12 cursor-pointer items-center gap-3">

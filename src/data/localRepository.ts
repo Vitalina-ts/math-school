@@ -1,4 +1,9 @@
-import type { QuestionSet, SavedGame } from '../authoring/model.ts'
+import {
+  newId,
+  sameVersion,
+  type QuestionSet,
+  type SavedGame,
+} from '../authoring/model.ts'
 import { parseGame, parseSet } from '../authoring/parse.ts'
 import type {
   Draft,
@@ -8,7 +13,9 @@ import type {
   Repository,
   Saved,
   SaveProblem,
+  Seen,
 } from '../authoring/repository.ts'
+import { createTabFence } from './tabFence.ts'
 
 /** Тимчасове сховище: ігри живуть лише в цьому браузері. */
 
@@ -16,6 +23,13 @@ const prefix = 'math-studio:v1:'
 const keyOf = (kind: 'game' | 'set', id: string) => `${prefix}${kind}:${id}`
 const draftKey = (kind: DraftKind, id: string, session: string) =>
   `${prefix}draft:${kind}:${id}${session && `:${session}`}`
+
+/**
+ * Chrome показує запис сусідній вкладці не одразу. Головне — `tabFence`, а ця
+ * пауза лише зменшує ризик там, де номера немає: сховище повне або вкладку
+ * вже закрито. Гарантію дасть транзакційне сховище.
+ */
+const settleMs = 50
 
 type StorageSource = () => Storage
 
@@ -44,19 +58,31 @@ function read<T>(
 
 /** Усі записи або жодного: після збою повертає попередні. */
 function writeAll(storage: Storage, records: [string, string | null][]) {
-  const before = records.map(([key]) => [key, storage.getItem(key)] as const)
+  const put = (key: string, value: string | null) =>
+    value === null ? storage.removeItem(key) : storage.setItem(key, value)
+  const done: [string, string | null][] = []
   try {
-    for (const [key, value] of records)
-      if (value === null) storage.removeItem(key)
-      else storage.setItem(key, value)
+    for (const [key, value] of records) {
+      const before = storage.getItem(key)
+      put(key, value)
+      done.push([key, before])
+    }
   } catch (error) {
-    // Спершу звільняємо місце, тоді повертаємо старе: воно вже вміщалося.
-    for (const [key] of before) storage.removeItem(key)
-    for (const [key, value] of before)
-      if (value !== null) storage.setItem(key, value)
+    // Назад тим самим шляхом: кожен крок уже вміщався. Наявного запису ні на
+    // мить не стираємо: сусідня вкладка бачить і проміжні стани.
+    for (const [key, before] of done.reverse())
+      try {
+        put(key, before)
+      } catch {
+        // Місце встигла зайняти інша вкладка: лишається нова версія запису.
+      }
     throw error
   }
 }
+
+/** Чи лежить запис саме в цій версії. */
+const has = (items: Seen[], seen: Seen) =>
+  items.some((one) => one.id === seen.id && sameVersion(one, seen))
 
 const fail = (problem: SaveProblem) => ({ ok: false, problem }) as const
 
@@ -66,6 +92,7 @@ export function createLocalRepository(
   now: () => string = () => new Date().toISOString(),
 ): Repository {
   const storage = source ?? (() => localStorage)
+  const fence = createTabFence()
 
   async function change<T>(
     action: (storage: Storage) => Saved<T>,
@@ -74,7 +101,18 @@ export function createLocalRepository(
       if (source) return action(storage())
       const locks = navigator.locks
       if (!locks) return fail('unavailable')
-      return await locks.request(`${prefix}library`, () => action(storage()))
+      return await locks.request(`${prefix}library`, async () => {
+        const current = storage()
+        // Не дочекалися — не пишемо нічого, навіть номера.
+        if (!(await fence.caughtUp(current, locks))) return fail('busy')
+        try {
+          return action(current)
+        } finally {
+          // І після винятку: відкат — теж записи.
+          await fence.publish(current, locks)
+          await new Promise((done) => setTimeout(done, settleMs))
+        }
+      })
     } catch (error) {
       return fail(isFull(error) ? 'full' : 'unavailable')
     }
@@ -104,7 +142,6 @@ export function createLocalRepository(
     storage: Storage,
     kind: 'game' | 'set',
     item: T,
-    overwrite: boolean,
   ) {
     const key = keyOf(kind, item.id)
     const stored = read<SavedGame | QuestionSet>(
@@ -113,15 +150,13 @@ export function createLocalRepository(
       kind === 'game' ? parseGame : parseSet,
     )
     const exists = storage.getItem(key) !== null
-    if (
-      !overwrite &&
-      (exists ? stored?.revision !== item.revision : item.revision > 0)
-    )
+    if (exists ? !stored || !sameVersion(stored, item) : item.revision > 0)
       return
     const at = now()
     return {
       ...item,
-      revision: Math.max(stored?.revision ?? 0, item.revision) + 1,
+      revision: item.revision + 1,
+      stamp: newId(),
       createdAt: item.createdAt || at,
       updatedAt: at,
     }
@@ -139,10 +174,10 @@ export function createLocalRepository(
 
     getSet: async (id) => read(storage(), keyOf('set', id), parseSet),
 
-    save: ({ game, set }, overwrite = false) =>
+    save: ({ game, set }) =>
       change((storage) => {
-        const newSet = set && fits(storage, 'set', set, overwrite)
-        const newGame = game && fits(storage, 'game', game, overwrite)
+        const newSet = set && fits(storage, 'set', set)
+        const newGame = game && fits(storage, 'game', game)
         if ((set && !newSet) || (game && !newGame)) return fail('conflict')
         // Гра без завдань не відкрилася б: набір могли видалити деінде.
         if (game && !set && !read(storage, keyOf('set', game.setId), parseSet))
@@ -168,28 +203,26 @@ export function createLocalRepository(
         return { ok: true, value: { game: newGame, set: newSet } }
       }),
 
-    removeGame: (id, withSet) =>
+    removeGame: (game, set) =>
       change((storage) => {
-        const { games } = load(storage)
-        const game = games.find((one) => one.id === id)
-        const shared = games.some(
-          (one) => one.id !== id && one.setId === game?.setId,
-        )
-        if (withSet && shared) return fail('used')
+        const { games, sets } = load(storage)
+        if (!has(games, game) || (set && !has(sets, set)))
+          return fail('conflict')
+        if (games.some(({ id, setId }) => id !== game.id && setId === set?.id))
+          return fail('used')
         writeAll(storage, [
-          [keyOf('game', id), null],
-          ...(withSet && game
-            ? [[keyOf('set', game.setId), null] as [string, null]]
-            : []),
+          [keyOf('game', game.id), null],
+          ...(set ? [[keyOf('set', set.id), null] as [string, null]] : []),
         ])
         return { ok: true, value: undefined }
       }),
 
-    removeSet: (id) =>
+    removeSet: (set) =>
       change((storage) => {
-        if (load(storage).games.some(({ setId }) => setId === id))
-          return fail('used')
-        storage.removeItem(keyOf('set', id))
+        const { games, sets } = load(storage)
+        if (games.some(({ setId }) => setId === set.id)) return fail('used')
+        if (!has(sets, set)) return fail('conflict')
+        storage.removeItem(keyOf('set', set.id))
         return { ok: true, value: undefined }
       }),
 
@@ -202,39 +235,23 @@ export function createLocalRepository(
 
     importAll: ({ games, sets, needs }) =>
       change((storage) => {
-        const at = now()
-        const setAt = (id: string) => read(storage, keyOf('set', id), parseSet)
+        const mine = load(storage).sets
         // Доки людина думала, набір могли видалити або переписати.
         const ready =
-          needs.every(({ id, revision }) => setAt(id)?.revision === revision) &&
-          games.every(
-            ({ setId }) => sets.some(({ id }) => id === setId) || setAt(setId),
+          needs.every((need) => has(mine, need)) &&
+          games.every(({ setId }) =>
+            [...sets, ...mine].some(({ id }) => id === setId),
           )
         if (!ready) return fail('conflict')
         const record = (
           kind: 'game' | 'set',
           item: SavedGame | QuestionSet,
         ): [string, string] | undefined => {
-          const key = keyOf(kind, item.id)
-          const text = storage.getItem(key)
-          const stored =
-            text === null
-              ? 0
-              : read<SavedGame | QuestionSet>(
-                  storage,
-                  key,
-                  kind === 'game' ? parseGame : parseSet,
-                )?.revision
-          // План рахували для іншого вмісту: хтось щойно змінив запис.
-          if (stored === undefined || item.revision !== stored + 1) return
-          return [
-            key,
-            JSON.stringify({
-              ...item,
-              createdAt: item.createdAt || at,
-              updatedAt: item.updatedAt || at,
-            }),
-          ]
+          const next = fits(storage, kind, item)
+          // План складали для іншої версії: хтось щойно змінив запис.
+          if (!next) return
+          const updatedAt = item.updatedAt || next.updatedAt
+          return [keyOf(kind, item.id), JSON.stringify({ ...next, updatedAt })]
         }
         const records = [
           ...sets.map((set) => record('set', set)),

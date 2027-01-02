@@ -114,3 +114,13 @@ export async function save(page: Page) {
   await button(page, 'Зберегти').click()
   await status(page, /^Збережено/)
 }
+
+/** Обрати файл резервної копії. */
+export const uploadCopy = (page: Page, sets: unknown[], games: unknown[]) =>
+  page.getByLabel('Відновити з файлу').setInputFiles({
+    name: 'copy.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({ format: 'math-studio-backup', version: 1, sets, games }),
+    ),
+  })

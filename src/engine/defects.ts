@@ -50,6 +50,7 @@ export function gameDefects(game: unknown): string[] {
     !Number.isInteger(settings.lives) ||
     (settings.lives as number) < 1 ||
     (settings.lives as number) > 9 ||
+    !['undefined', 'boolean'].includes(typeof settings.endless) ||
     ![settings.hints, settings.explanations, settings.still].every(
       (one) => typeof one === 'boolean',
     ) ||

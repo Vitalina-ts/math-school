@@ -8,7 +8,11 @@ export type AnswerBox = { width: number; height: number; font: number }
 export type TemplateInfo = {
   id: string
   name: string
-  limits: { minQuestions: number; answers: AnswerBox[] }
+  limits: {
+    minQuestions: number
+    answers: AnswerBox[]
+    short?: { below: number; message: string }
+  }
 }
 
 /** Перевірки, яким потрібен KaTeX або справжні розміри літер. */
@@ -135,7 +139,7 @@ export function setProblems(set: QuestionSet, tools: Tools): Problem[] {
 /** Чого саме цьому шаблонові бракує в наборі. */
 export function templateProblems(
   { questions }: QuestionSet,
-  { name, limits: { minQuestions, answers } }: TemplateInfo,
+  { name, limits: { minQuestions, answers, short } }: TemplateInfo,
   tools: Tools,
 ): Problem[] {
   const found: Problem[] = []
@@ -144,6 +148,8 @@ export function templateProblems(
       level: 'error',
       message: `Для гри «${name}» потрібно завдань: ${minQuestions}, є ${questions.length}.`,
     })
+  else if (short && questions.length < short.below)
+    found.push({ level: 'warning', message: short.message })
   for (const { id, correct, wrong } of questions)
     [correct, ...wrong].forEach((value, i) => {
       if (

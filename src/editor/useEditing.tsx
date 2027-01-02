@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import type { DraftKind, DraftStore, Saved } from '../authoring/repository'
 import {
   ConflictDialog,
+  copyMessage,
   RecoverDialog,
   saveMessages,
   UnsavedGuard,
@@ -17,8 +18,10 @@ type Options<T> = {
   parse: (value: unknown) => T | undefined
   /** «Гру» чи «Набір» — для вікна про іншу вкладку. */
   what: string
-  send: (value: T, base: T, overwrite: boolean) => Promise<Saved<T>>
-  /** Нові версії записів для того, що дописали під час збереження. */
+  send: (value: T, base: T, replacing: boolean) => Promise<Saved<T>>
+  /** Запис із версіями, які зараз у сховищі. */
+  overLatest: (value: T) => Promise<T>
+  /** Зміст now поверх версій stored. */
   rebase: (now: T, stored: T) => T
   /** Зберігає як новий запис і повертає його адресу. */
   sendCopy: (value: T) => Promise<Saved<string>>
@@ -28,49 +31,81 @@ type Options<T> = {
 
 /** Збереження, чернетка й захист від втрати — однакові для гри та набору. */
 export function useEditing<T>(options: Options<T>) {
-  const { what, send, rebase, sendCopy, preview, onClosePreview } = options
+  const { what, send, overLatest, rebase, sendCopy } = options
+  const { preview, onClosePreview } = options
   const draft = useDraft(options)
-  const { value, base, dirty, markSaved } = draft
+  const { dirty, markSaved } = draft
   const navigate = useNavigate()
   const [failure, setFailure] = useState('')
-  const [conflict, setConflict] = useState(false)
+  /** over — запис у версії, про яку питаємо. Зміст беремо з екрана. */
+  const [conflict, setConflict] = useState<{ over: T; again: boolean }>()
   const [leave, setLeave] = useState<string>()
-  const [count, setCount] = useState(0)
   const running = useRef<Promise<boolean>>(undefined)
 
-  // Наступне збереження — лише коли на екрані вже нова версія запису:
-  // подвійне натискання не створює другої гри й не дає хибного конфлікту.
-  useEffect(() => {
-    running.current = undefined
-  }, [count])
   useEffect(() => {
     if (leave && !dirty) void navigate(leave)
   }, [leave, dirty, navigate])
 
-  const save = (overwrite = false) =>
-    (running.current ??= send(value, base, overwrite).then((result) => {
-      setCount((now) => now + 1)
-      if (result.ok) {
-        setFailure('')
-        setConflict(false)
-        markSaved(value, result.value, rebase)
-        return true
-      }
-      if (result.problem === 'conflict') setConflict(true)
-      else setFailure(saveMessages[result.problem])
-      return false
-    }))
+  /** Одна дія за раз: подвійне натискання не створює другої гри чи копії. */
+  const run = (action: () => Promise<boolean>) =>
+    (running.current ??= action()
+      .catch(() => {
+        setFailure(saveMessages.unavailable)
+        return false
+      })
+      .finally(() => (running.current = undefined)))
+
+  async function write(over?: T) {
+    const again = over !== undefined
+    // Надсилаємо й позначаємо збереженим той самий текст.
+    const text = draft.now()
+    draft.setWriting(text)
+    const result = await send(
+      again ? rebase(text, over) : text,
+      draft.base(),
+      again,
+    ).finally(() => draft.setWriting())
+    if (result.ok) {
+      setFailure('')
+      setConflict(undefined)
+      markSaved(text, result.value, rebase)
+      return true
+    }
+    if (result.problem === 'conflict')
+      setConflict({ over: await overLatest(text), again })
+    else {
+      // Пояснення стоїть на сторінці: вікно його закривало б.
+      setConflict(undefined)
+      setFailure(saveMessages[result.problem])
+    }
+    return false
+  }
+  const save = (over?: T) => run(() => write(over))
+  /** Перед виходом: разом із дописаним, поки йшло попереднє збереження. */
+  async function saveAll() {
+    do if (!(await save())) return false
+    while (draft.isDirty())
+    return true
+  }
 
   const saveCopy = () =>
-    void sendCopy(value).then((result) => {
-      setConflict(false)
-      if (!result.ok) return setFailure(saveMessages[result.problem])
-      // Зміни вже в копії, тож тут їх більше не бережемо.
-      markSaved(value, value, (now) => now)
-      setLeave(result.value)
+    void run(async () => {
+      const text = draft.now()
+      const result = await sendCopy(text)
+      setConflict(undefined)
+      if (!result.ok) setFailure(saveMessages[result.problem])
+      // Дописаного в копії немає: лишаємо його тут незбереженим.
+      else if (JSON.stringify(draft.now()) !== JSON.stringify(text))
+        setFailure(copyMessage)
+      else {
+        // Зміни вже в копії, тож тут їх більше не бережемо.
+        markSaved(text, text, (now) => now)
+        setLeave(result.value)
+      }
+      return false
     })
 
-  const closeConflict = useCallback(() => setConflict(false), [])
+  const closeConflict = useCallback(() => setConflict(undefined), [])
 
   return {
     ...draft,
@@ -78,7 +113,7 @@ export function useEditing<T>(options: Options<T>) {
     save,
     /** Зберегти, якщо треба, і перейти. stored — запис уже є у сховищі. */
     saveAndGo: async (url: string, stored: boolean) => {
-      if ((stored && !dirty) || (await save())) setLeave(url)
+      if ((stored && !draft.isDirty()) || (await saveAll())) setLeave(url)
     },
     dialogs: (
       <>
@@ -86,7 +121,7 @@ export function useEditing<T>(options: Options<T>) {
           dirty={dirty}
           preview={preview}
           onClosePreview={onClosePreview}
-          onSave={() => save()}
+          onSave={saveAll}
           onDiscard={draft.discard}
         />
         <RecoverDialog
@@ -96,10 +131,11 @@ export function useEditing<T>(options: Options<T>) {
           onDiscard={draft.dropFound}
         />
         <ConflictDialog
-          open={conflict}
+          open={conflict !== undefined}
+          again={conflict?.again === true}
           what={what}
           onCopy={saveCopy}
-          onReplace={() => void save(true)}
+          onReplace={() => void save(conflict?.over)}
           onClose={closeConflict}
         />
       </>

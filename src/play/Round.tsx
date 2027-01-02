@@ -16,7 +16,7 @@ import {
 } from '../engine/session'
 import { MathText } from '../math/MathText'
 import { visibleLength } from '../math/parseMath'
-import type { Template } from '../templates/template'
+import type { Past, StageProps, Template } from '../templates/template'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
 import { ScrollBox } from '../ui/ScrollBox'
@@ -85,12 +85,21 @@ export function Round({
     [question],
   )
 
+  const history = useMemo(
+    () =>
+      session.answers.map(({ correct, mark }): Past => ({
+        correct,
+        ...(mark !== undefined && { mark }),
+      })),
+    [session.answers],
+  )
+
   const handleAnswer = useCallback(
-    ({ questionId, choiceId }: { questionId: string; choiceId: string }) => {
+    ({ questionId, choiceId, mark }: Parameters<StageProps['onAnswer']>[0]) => {
       if (document.hidden) return
       dispatch({
         turn: { run, questionId },
-        action: { type: 'answer', optionId: choiceId, at: Date.now() },
+        action: { type: 'answer', optionId: choiceId, at: Date.now(), mark },
       })
     },
     [run],
@@ -167,12 +176,14 @@ export function Round({
   const pauseDialog = (
     <Modal
       open={stopped}
-      onClose={resume}
+      onClose={() => {
+        if (!background) resume()
+      }}
       title={leaving ? 'Вийти з гри?' : 'Пауза'}
       actions={
         <>
           <Button autoFocus onClick={resume}>
-            Грати далі
+            {background ? 'Продовжити' : 'Грати далі'}
           </Button>
           <Button variant="outline" onClick={onExit}>
             {leaving ? 'Вийти' : 'Вийти з гри'}
@@ -204,6 +215,7 @@ export function Round({
             finale={template.finale}
             still={still}
             answers={answers}
+            history={history}
             total={session.questions.length}
             gameTitle={game.title}
             settings={templateSettings}
@@ -231,7 +243,7 @@ export function Round({
   const { Stage } = template
   return (
     <main
-      data-game-paused={stopped ? true : undefined}
+      data-game-paused={stopped && background ? true : undefined}
       className="flex min-h-dvh flex-col bg-sky text-on-sky short:grid short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:grid-rows-[auto_auto_1fr]"
     >
       <title>{`${game.title} · Math Studio`}</title>
@@ -241,6 +253,7 @@ export function Round({
         total={session.questions.length}
         lives={session.lives}
         maxLives={settings.lives}
+        endless={session.endless}
         hintOpen={hasHint ? hintOpen : undefined}
         onHint={() => setHintFor(hintOpen ? undefined : question.id)}
         onPause={pause}
@@ -296,6 +309,7 @@ export function Round({
               correct: summary(session).correct,
               total: session.questions.length,
             }}
+            history={history}
             settings={templateSettings}
             onAnswer={handleAnswer}
             onSettled={handleSettled}

@@ -14,6 +14,8 @@ export const examples = [
   { code: 'train-fractions', template: 'train', title: 'Дії з дробами' },
   { code: 'maze', template: 'maze', title: 'Таблиця множення' },
   { code: 'maze-fractions', template: 'maze', title: 'Дії з дробами' },
+  { code: 'race', template: 'race', title: 'Таблиця множення' },
+  { code: 'race-fractions', template: 'race', title: 'Дії з дробами' },
 ]
 
 /** Приклади, вбудовані в сайт. */
@@ -27,5 +29,7 @@ export async function loadExample(code: string): Promise<Game | undefined> {
     ['train-fractions', { ...fractionsGame, template: 'train' }],
     ['maze', { ...demoGame, template: 'maze' }],
     ['maze-fractions', { ...fractionsGame, template: 'maze' }],
+    ['race', { ...demoGame, template: 'race' }],
+    ['race-fractions', { ...fractionsGame, template: 'race' }],
   ]).get(code)
 }

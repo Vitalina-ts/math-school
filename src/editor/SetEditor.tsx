@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import {
   copySet,
   limits,
+  onto,
+  rebase,
   type QuestionSet,
   type SavedGame,
 } from '../authoring/model'
@@ -47,16 +49,12 @@ export function SetEditor({
     what: 'Набір',
     preview: false,
     onClosePreview: nothing,
-    send: async (value, _base, overwrite) => {
-      const result = await repository.save({ set: value }, overwrite)
+    send: async (value) => {
+      const result = await repository.save({ set: value })
       return result.ok ? { ok: true, value: result.value.set ?? value } : result
     },
-    rebase: (now, { revision, createdAt, updatedAt }) => ({
-      ...now,
-      revision,
-      createdAt,
-      updatedAt,
-    }),
+    overLatest: async (value) => onto(value, await repository.getSet(value.id)),
+    rebase,
     sendCopy: async (value) => {
       const copy = copySet(value)
       const result = await repository.save({ set: copy })

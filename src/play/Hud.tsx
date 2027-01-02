@@ -8,6 +8,8 @@ type HudProps = {
   total: number
   lives: number
   maxLives: number
+  /** Помилки життів не забирають: рахувати нічого. */
+  endless?: boolean
   /** undefined — підказки немає. */
   hintOpen?: boolean
   onHint: () => void
@@ -24,6 +26,7 @@ export function Hud({
   total,
   lives,
   maxLives,
+  endless,
   hintOpen,
   onHint,
   onPause,
@@ -51,10 +54,17 @@ export function Hud({
       </div>
       <div
         role="img"
-        aria-label={`Життя: ${lives} з ${maxLives}`}
+        aria-label={
+          endless ? 'Без обмеження життів' : `Життя: ${lives} з ${maxLives}`
+        }
         className="mr-auto flex items-center gap-0.5 text-[#ff9a9a] min-[380px]:gap-1 sm:mr-0"
       >
-        {maxLives > heartsLimit ? (
+        {endless ? (
+          <span className="text-white">
+            <span className="sm:hidden short:hidden">∞</span>
+            <span className="hidden sm:inline short:inline">Без обмеження</span>
+          </span>
+        ) : maxLives > heartsLimit ? (
           <>
             <Icon name="heart" filled />
             <span className="text-white">

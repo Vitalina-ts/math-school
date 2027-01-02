@@ -17,6 +17,7 @@ import { GamePlayer } from '../../src/play/GamePlayer'
 import '../../src/styles.css'
 import { balloons } from '../../src/templates/balloons'
 import { maze } from '../../src/templates/maze'
+import { race } from '../../src/templates/race'
 import { templates } from '../../src/templates/registry'
 import { train } from '../../src/templates/train'
 import type { Template } from '../../src/templates/template'
@@ -74,6 +75,7 @@ const game: Game = {
   settings: {
     ...demoGame.settings,
     lives: Number(query.get('lives') ?? 3),
+    ...(query.has('endless') && { endless: true }),
     still: query.has('still'),
     speed: (query.get('speed') as Speed | null) ?? 'calm',
   },
@@ -83,6 +85,9 @@ const game: Game = {
     size: query.get('size') ?? 'medium',
     auto: query.has('auto'),
     fog: query.has('fog'),
+    rivals: query.get('rivals') ?? 'even',
+    nitro: query.get('nitro') ?? 'student',
+    place: query.has('place'),
   },
 }
 
@@ -101,7 +106,8 @@ const broken: Template = {
   },
 }
 const template =
-  { probe, broken, train, late, maze }[query.get('template') ?? ''] ?? balloons
+  { probe, broken, train, late, maze, race }[query.get('template') ?? ''] ??
+  balloons
 
 // Тести міряють відповіді тим самим інструментом, що й конструктор.
 Object.assign(window, { loadTools, templates })

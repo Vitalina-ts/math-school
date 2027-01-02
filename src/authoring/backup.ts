@@ -2,11 +2,12 @@ import {
   copyGame,
   copySet,
   limits,
+  onto,
   type QuestionSet,
   type SavedGame,
 } from './model.ts'
 import { parseGame, parseSet, type Report } from './parse.ts'
-import type { Library } from './repository.ts'
+import type { Library, Seen } from './repository.ts'
 
 const format = 'math-studio-backup'
 const version = 1
@@ -109,7 +110,7 @@ function readAll<T extends { id: string }>(
 
 /** Лише зміст: без номера версії та часу. */
 const content = (item: QuestionSet | SavedGame) =>
-  sorted({ ...item, revision: 0, createdAt: '', updatedAt: '' })
+  sorted({ ...onto(item), createdAt: '', updatedAt: '' })
 /** Порядок полів у файлі нічого не означає. */
 const sorted = (value: unknown): string =>
   JSON.stringify(value, (_, one: unknown) =>
@@ -149,10 +150,10 @@ export type Choice = 'both' | 'mine' | 'file'
 
 export type ImportPlan = Backup & {
   /** Тутешні набори, на які спираються нові ігри, у версії, яку бачила людина. */
-  needs: { id: string; revision: number }[]
+  needs: Seen[]
 }
 
-/** Лише те, що треба записати. Видалити звідси нічого неможливо. */
+/** Лише те, що треба записати, і поверх якої версії. Видалити звідси нічого неможливо. */
 export function planImport(
   mine: Library,
   backup: Backup,
@@ -165,8 +166,29 @@ export function planImport(
     ...plan,
     needs: mine.sets
       .filter(({ id }) => used.has(id) && !written.has(id))
-      .map(({ id, revision }) => ({ id, revision })),
+      .map(({ id, revision, stamp }) => ({ id, revision, stamp })),
   }
+}
+
+/** Тутешні записи, які план замінить, — під тутешніми назвами. */
+export function replacedNames(mine: Library, plan: ImportPlan) {
+  const names = (
+    kind: 'set' | 'game',
+    own: (QuestionSet | SavedGame)[],
+    written: (QuestionSet | SavedGame)[],
+  ) =>
+    written.flatMap(({ id, title }) => {
+      const old = own.find((one) => one.id === id)
+      if (!old) return []
+      const name = nameOf(kind, old.title)
+      return old.title === title
+        ? name
+        : `${name} (у файлі — «${title.trim() || 'Без назви'}»)`
+    })
+  return [
+    ...names('set', mine.sets, plan.sets),
+    ...names('game', mine.games, plan.games),
+  ]
 }
 
 /** Придатні записи файлу, які не запишуться за цього вибору, і чому. */
@@ -204,22 +226,19 @@ export function leftOut(
 
 function chooseRecords(mine: Library, backup: Backup, choice: Choice): Backup {
   const { games, sets } = compareBackup(mine, backup)
-  // Номер версії має зрости понад той, що тут: інші вкладки помітять заміну.
-  const over = <T extends { id: string; revision: number }>(
-    item: T,
-    own: T[],
-  ): T => ({
-    ...item,
-    revision: (own.find(({ id }) => id === item.id)?.revision ?? 0) + 1,
-  })
-
   if (choice === 'file')
     return {
       games: [...games.fresh, ...games.different].map((game) =>
-        over(game, mine.games),
+        onto(
+          game,
+          mine.games.find(({ id }) => id === game.id),
+        ),
       ),
       sets: [...sets.fresh, ...sets.different].map((set) =>
-        over(set, mine.sets),
+        onto(
+          set,
+          mine.sets.find(({ id }) => id === set.id),
+        ),
       ),
     }
 
@@ -259,10 +278,7 @@ function chooseRecords(mine: Library, backup: Backup, choice: Choice): Backup {
     }
   }
   return {
-    games: added.map((game) => ({ ...game, revision: 1 })),
-    sets: [...sets.fresh, ...copies.values()].map((set) => ({
-      ...set,
-      revision: 1,
-    })),
+    games: added.map((game) => onto(game)),
+    sets: [...sets.fresh, ...copies.values()].map((set) => onto(set)),
   }
 }

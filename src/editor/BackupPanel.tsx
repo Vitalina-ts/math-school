@@ -3,9 +3,9 @@ import {
   compareBackup,
   leftOut,
   maxBackupSize,
-  nameOf,
   planImport,
   readBackup,
+  replacedNames,
   writeBackup,
   type Backup,
   type Choice,
@@ -17,6 +17,7 @@ import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { Icon } from '../ui/Icon'
 import { Modal } from '../ui/Modal'
+import { useOnce } from '../ui/useOnce'
 import { ErrorBox } from './EditorHeader'
 import { saveMessages } from './Guards'
 
@@ -71,6 +72,8 @@ export function BackupPanel({
   const [refused, setRefused] = useState<Skipped[]>([])
   const [found, setFound] = useState<{ backup: Backup; skipped: Skipped[] }>()
   const [choice, setChoice] = useState<Choice>('both')
+  const { busy, once } = useOnce()
+  /** Те, на що людина погоджується: далі не міняється. */
   const [confirmed, setConfirmed] = useState<{
     plan: ImportPlan
     labels: string[]
@@ -119,7 +122,7 @@ export function BackupPanel({
             ? library.broken.length
               ? 'Ваші ігри щойно змінилися, або заважає зламаний запис зі списку вгорі. Нічого не змінено. Приберіть його й оберіть файл ще раз.'
               : 'Ігри щойно змінили в іншій вкладці. Нічого не змінено, оберіть файл ще раз.'
-            : saveMessages.unavailable,
+            : saveMessages[result.problem],
       )
   }
 
@@ -132,6 +135,7 @@ export function BackupPanel({
   const different = compared
     ? [...compared.sets.different, ...compared.games.different]
     : []
+  const replaced = plan ? replacedNames(library, plan) : []
   const nothing = !plan?.games.length && !plan?.sets.length
 
   return (
@@ -184,7 +188,9 @@ export function BackupPanel({
       </Card>
       <Modal
         open={!!found}
-        onClose={close}
+        onClose={() => {
+          if (!busy) close()
+        }}
         title={sure ? 'Замінити ваші версії?' : 'Відновлення з файлу'}
         actions={
           nothing ? (
@@ -193,23 +199,22 @@ export function BackupPanel({
             <>
               <Button
                 variant={sure ? 'danger' : 'primary'}
+                aria-disabled={busy}
                 onClick={() =>
-                  choice === 'file' && different.length && !sure
-                    ? setConfirmed({
-                        plan: plan!,
-                        labels: different.map((one) =>
-                          nameOf(
-                            'questions' in one ? 'set' : 'game',
-                            one.title,
-                          ),
-                        ),
-                      })
-                    : void restore()
+                  replaced.length && !sure
+                    ? setConfirmed({ plan: plan!, labels: replaced })
+                    : void once(restore)
                 }
               >
-                {sure ? 'Замінити' : 'Відновити'}
+                {busy ? 'Зачекайте…' : sure ? 'Замінити' : 'Відновити'}
               </Button>
-              <Button variant="outline" onClick={close}>
+              <Button
+                variant="outline"
+                aria-disabled={busy}
+                onClick={() => {
+                  if (!busy) close()
+                }}
+              >
                 Скасувати
               </Button>
             </>
@@ -220,10 +225,8 @@ export function BackupPanel({
           <>
             <p>Повернути їх не вийде. Буде замінено:</p>
             <ul className="mt-2 max-h-52 list-disc overflow-y-auto pl-5 wrap-anywhere">
-              {different.map((one) => (
-                <li key={one.id}>
-                  {nameOf('questions' in one ? 'set' : 'game', one.title)}
-                </li>
+              {confirmed.labels.map((label, i) => (
+                <li key={i}>{label}</li>
               ))}
             </ul>
           </>

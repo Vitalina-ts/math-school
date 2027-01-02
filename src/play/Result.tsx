@@ -34,7 +34,7 @@ export function Result({
   const { total, correct, wrong, skipped, ms } = summary(session)
   const facts = [
     `Час ${formatTime(ms)}`,
-    `лишилося життів: ${session.lives}`,
+    ...(session.endless ? [] : [`лишилося життів: ${session.lives}`]),
     ...(skipped > 0 ? [`без відповіді: ${skipped}`] : []),
   ].join(', ')
 

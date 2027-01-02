@@ -6,6 +6,8 @@ export type Answer = {
   questionId: string
   optionId: string
   correct: boolean
+  /** Позначка шаблону до відповіді. Ядро її лише зберігає. */
+  mark?: string
 }
 
 export type Session = {
@@ -14,6 +16,8 @@ export type Session = {
   questions: Question[]
   index: number
   lives: number
+  /** Помилка не забирає життя. */
+  endless?: true
   answers: Answer[]
   /** finished настає після «Далі», а час зупиняється вже на останній відповіді. */
   phase: 'asking' | 'answered' | 'finished'
@@ -26,7 +30,7 @@ export type Session = {
 }
 
 export type Action =
-  | { type: 'answer'; optionId: string; at: number }
+  | { type: 'answer'; optionId: string; at: number; mark?: string }
   | { type: 'next' }
   | { type: 'settle' }
   | { type: 'pause'; at: number }
@@ -67,6 +71,7 @@ export function startSession(
     })),
     index: 0,
     lives: game.settings.lives,
+    ...(game.settings.endless && { endless: true }),
     answers: [],
     phase: 'asking',
     startedAt: at,
@@ -105,7 +110,7 @@ export function step(session: Session, action: Action): Session {
     const option = question.options.find(({ id }) => id === action.optionId)
     if (!option) return session
 
-    const lives = session.lives - (option.correct ? 0 : 1)
+    const lives = session.lives - (option.correct || session.endless ? 0 : 1)
     const last = lives === 0 || session.index === session.questions.length - 1
     return {
       ...session,
@@ -116,6 +121,7 @@ export function step(session: Session, action: Action): Session {
           questionId: question.id,
           optionId: option.id,
           correct: option.correct,
+          ...(action.mark !== undefined && { mark: action.mark }),
         },
       ],
       phase: 'answered',

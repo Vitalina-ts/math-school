@@ -27,7 +27,7 @@ const isDate = (value: unknown): value is string =>
   (typeof value === 'string' && value.length <= 40 && !isNaN(Date.parse(value)))
 
 function parseSaved(value: Raw, report?: Report) {
-  const { id, title, revision, createdAt, updatedAt } = value
+  const { id, title, revision, stamp, createdAt, updatedAt } = value
   if (!isId(id)) return void report?.('номера немає або його зіпсовано')
   if (!isText(title, limits.title))
     return void report?.(`назви немає або вона довша за ${limits.title} знаків`)
@@ -38,7 +38,14 @@ function parseSaved(value: Raw, report?: Report) {
     !isDate(updatedAt)
   )
     return void report?.('зіпсовано версію або дату')
-  return { id, title, revision: revision as number, createdAt, updatedAt }
+  return {
+    id,
+    title,
+    revision: revision as number,
+    ...(isId(stamp) && { stamp }),
+    createdAt,
+    updatedAt,
+  }
 }
 
 function parseQuestion(value: unknown): SetQuestion | undefined {
@@ -93,18 +100,26 @@ export function parseSet(
 
 function parseSettings(value: unknown): Settings | undefined {
   if (!isRecord(value)) return
-  const { speed, lives, hints, explanations, still } = value
+  const { speed, lives, endless, hints, explanations, still } = value
   if (
     (speed !== 'calm' && speed !== 'normal' && speed !== 'fast') ||
     !Number.isInteger(lives) ||
     (lives as number) < 1 ||
     (lives as number) > limits.lives ||
+    (endless !== undefined && typeof endless !== 'boolean') ||
     typeof hints !== 'boolean' ||
     typeof explanations !== 'boolean' ||
     typeof still !== 'boolean'
   )
     return
-  return { speed, lives: lives as number, hints, explanations, still }
+  return {
+    speed,
+    lives: lives as number,
+    ...(endless === true && { endless }),
+    hints,
+    explanations,
+    still,
+  }
 }
 
 function parseTemplateSettings(value: unknown) {

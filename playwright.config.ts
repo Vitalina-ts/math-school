@@ -22,7 +22,7 @@ export default defineConfig({
     // Уже запущений preview віддає ту саму теку dist, тож другого не треба.
     { command: 'npm run preview', url: site, reuseExistingServer: true },
     {
-      command: 'npx vite --port 5175',
+      command: 'npx vite --config tests/harness/vite.config.ts',
       url: 'http://localhost:5175/tests/harness/index.html',
     },
   ],

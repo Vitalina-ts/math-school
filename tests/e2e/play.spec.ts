@@ -1,8 +1,9 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import {
   answer,
   answerText,
   balloons,
+  deliver,
   harness,
   mistake,
   next,
@@ -14,6 +15,8 @@ import {
   start,
   type Pointer,
 } from './helpers'
+import { answerMaze } from './maze.helpers'
+import { answerRace } from './race.helpers'
 
 for (const pointer of ['mouse', 'touch', 'keyboard'] as Pointer[]) {
   test.describe(`керування: ${pointer}`, () => {
@@ -323,31 +326,84 @@ for (const [width, height] of [
   })
 }
 
-for (const template of ['balloons', 'train', 'maze']) {
-  test('фонова вкладка ставить на паузу: ' + template, async ({ page }) => {
+/** Вкладку сховали чи повернули. Саму вкладку Playwright не ховає. */
+const hide = (page: Page, hidden: boolean) =>
+  page.evaluate((hidden) => {
+    Object.defineProperty(document, 'hidden', {
+      configurable: true,
+      value: hidden,
+    })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, hidden)
+
+/** Відповісти в будь-якій грі. Номер варіанта беремо з розмітки гри. */
+const submit = {
+  balloons: (page: Page, wanted: 'right' | 'wrong') => answer(page, wanted),
+  train: (page: Page, wanted: 'right' | 'wrong') => deliver(page, wanted),
+  maze: (page: Page, wanted: 'right' | 'wrong') => answerMaze(page, wanted),
+  race: (page: Page, wanted: 'right' | 'wrong') => answerRace(page, wanted),
+}
+
+for (const template of ['balloons', 'train', 'maze', 'race'] as const) {
+  const open = async (page: Page, query = '') => {
+    await page.goto(harness(`template=${template}${query}`))
+    await page.getByRole('button', { name: 'Почати гру' }).click()
+  }
+  const verdict = (page: Page) => page.getByText(/^(Правильно!|Неправильно)$/)
+  const dialog = (page: Page) => page.getByRole('dialog', { name: 'Пауза' })
+
+  test(`фонова вкладка ставить на паузу: ${template}`, async ({ page }) => {
     await page.clock.install()
-    await start(page, harness('template=' + template + '&count=1'))
-    await page.evaluate(() => {
-      Object.defineProperty(document, 'hidden', {
-        configurable: true,
-        value: true,
-      })
-      document.dispatchEvent(new Event('visibilitychange'))
-    })
-    const dialog = page.getByRole('dialog', { name: 'Пауза' })
-    await expect(dialog).toBeVisible()
+    await open(page, '&count=1')
+    const lives = page.getByRole('img', { name: /^Життя/ })
+    const before = await lives.getAttribute('aria-label')
+    await hide(page, true)
+    await expect(dialog(page)).toBeVisible()
     await page.keyboard.press('1')
+    await page.keyboard.press('Enter')
     await page.clock.runFor(60_000)
-    await expect(page.getByText(/^(Правильно!|Неправильно)$/)).toHaveCount(0)
-    await page.evaluate(() => {
-      Object.defineProperty(document, 'hidden', {
-        configurable: true,
-        value: false,
-      })
-      document.dispatchEvent(new Event('visibilitychange'))
-    })
-    await expect(dialog).toBeVisible()
-    await dialog.getByRole('button', { name: 'Продовжити' }).click()
-    await expect(dialog).toBeHidden()
+    await expect(verdict(page)).toHaveCount(0)
+    await hide(page, false)
+    await page.clock.runFor(5_000)
+    // Повернення саме гри не продовжує, Esc теж: лише «Продовжити».
+    await expect(dialog(page)).toBeVisible()
+    for (let i = 0; i < 3; i++) await page.keyboard.press('Escape')
+    await expect(dialog(page)).toBeVisible()
+    await expect(lives).toHaveAttribute('aria-label', before!)
+    await dialog(page).getByRole('button', { name: 'Продовжити' }).click()
+    await expect(dialog(page)).toBeHidden()
+  })
+
+  test(`фон посеред відповіді нічого не завершує: ${template}`, async ({
+    page,
+  }) => {
+    await open(page)
+    await expect(page.locator('[data-fit]').first()).toBeVisible()
+    await submit[template](page, 'right')
+    await hide(page, true)
+    await expect(dialog(page)).toBeVisible()
+    // Рух, похвала й перехід разом коротші за 4 секунди.
+    await page.waitForTimeout(4000)
+    await expect(page.getByText('1 з 3')).toBeVisible()
+    await hide(page, false)
+    await page.waitForTimeout(1500)
+    await expect(page.getByText('1 з 3')).toBeVisible()
+    await dialog(page).getByRole('button', { name: 'Продовжити' }).click()
+    await expect(page.getByText('2 з 3')).toBeVisible({ timeout: 10_000 })
   })
 }
+
+test('час у фоні не входить у час гри', async ({ page }) => {
+  await page.clock.install()
+  await page.goto(harness('count=1&still'))
+  await page.getByRole('button', { name: 'Почати гру' }).click()
+  await expect(balloons(page).first()).toBeVisible()
+  await hide(page, true)
+  await page.clock.runFor(600_000)
+  await hide(page, false)
+  await page.getByRole('button', { name: 'Продовжити' }).click()
+  await answer(page, 'wrong')
+  await page.clock.runFor(1000)
+  await next(page).click()
+  await expect(page.getByText(/Час 0:0\d/)).toBeVisible()
+})

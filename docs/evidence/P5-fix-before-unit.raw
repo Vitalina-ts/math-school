@@ -1,0 +1,86 @@
+✔ усі послідовності до 8 завдань з усіма вмиканнями нітро (130.1556ms)
+✔ нітро: крайні випадки з плану (1.7409ms)
+✔ без нітро важить лише кількість правильних, а не порядок (15.6073ms)
+✔ усі правильні — перше місце на кожному рівні, навіть без нітро (2.366ms)
+✔ скільки правильних треба для першого місця: таблиця плану (651.9866ms)
+✔ суперник: не залежить від учня, частка точна, їде рівномірно (3.1562ms)
+✔ за нічиєї попереду учень; обидва попереду — третє місце (0.2772ms)
+✖ правила: відсутнє й невідоме — як спочатку (2.1916ms)
+✔ найдовша серія й частка траси (0.3878ms)
+✔ на екрані видно справжній порядок, але ніхто не зникає (0.4408ms)
+✔ темп міняє лише тривалість руху (0.2741ms)
+✖ місце є на кожному екрані й не під кнопками (0.94ms)
+✔ кнопки: не менші за 44, не накладаються, вміщують обіцяне (2.1153ms)
+math-studio/tests/unit/repository.test.js:9
+  replacedNames,
+  ^^^^^^^^^^^^^
+SyntaxError: The requested module '../../src/authoring/backup.ts' does not provide an export named 'replacedNames'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:319:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:422:5)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.14.0
+✖ tests\unit\repository.test.js (189.143ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 11
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1043.1973
+
+✖ failing tests:
+
+test at tests\unit\race.test.js:190:1
+✖ правила: відсутнє й невідоме — як спочатку (2.1916ms)
+  AssertionError [ERR_ASSERTION]: "constructor"
+  + actual - expected
+
+    {
+      nitro: true,
+      place: false,
+  +   rivals: [Function: Object]
+  -   rivals: [
+  -     70,
+  -     50
+  -   ]
+    }
+
+      at TestContext.<anonymous> (math-studio/tests/unit/race.test.js:216:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\race.test.js:267:1
+✖ місце є на кожному екрані й не під кнопками (0.94ms)
+  AssertionError [ERR_ASSERTION]: 568×208: накладання
+      at TestContext.<anonymous> (math-studio/tests/unit/race.test.js:285:14)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\unit\repository.test.js:1:1
+✖ tests\unit\repository.test.js (189.143ms)
+  'test failed'

@@ -20,6 +20,7 @@ import { Card } from '../ui/Card'
 import { Icon } from '../ui/Icon'
 import { Menu, menuItemClass } from '../ui/Menu'
 import { Modal } from '../ui/Modal'
+import { useOnce } from '../ui/useOnce'
 import { LibraryState } from './LibraryState'
 import { questionsWord } from './words'
 
@@ -36,6 +37,12 @@ export function MySetsPage({
   const navigate = useNavigate()
   const [failure, setFailure] = useState('')
   const [deleting, setDeleting] = useState<QuestionSet>()
+  const [changed, setChanged] = useState(false)
+  const { busy, once } = useOnce()
+  const ask = (set?: QuestionSet, changed = false) => {
+    setDeleting(set)
+    setChanged(changed)
+  }
   const gamesOf = (set?: QuestionSet) =>
     ready?.games.filter(({ setId }) => setId === set?.id) ?? []
   const unsaved = useMemo(
@@ -61,8 +68,15 @@ export function MySetsPage({
     tell(`Створено набір «${copy.title}».`)
   }
   async function remove(set: QuestionSet) {
-    const result = await repository.removeSet(set.id)
-    setDeleting(undefined)
+    const result = await repository.removeSet(set)
+    if (!result.ok && result.problem === 'conflict') {
+      const newer = (await reload())?.sets.find(({ id }) => id === set.id)
+      // Нова версія — нове запитання. Стара згода її не стосується.
+      ask(newer, !!newer)
+      if (!newer) setFailure('Цей набір вже видалили в іншій вкладці.')
+      return
+    }
+    ask()
     if (!result.ok) return setFailure(saveMessages[result.problem])
     setFailure('')
     drafts.remove('set', set.id)
@@ -184,7 +198,7 @@ export function MySetsPage({
                         <button
                           type="button"
                           className={`${menuItemClass} text-bad`}
-                          onClick={() => setDeleting(set)}
+                          onClick={() => ask(set)}
                         >
                           <Icon name="trash" />
                           Видалити
@@ -207,7 +221,9 @@ export function MySetsPage({
       )}
       <Modal
         open={!!deleting}
-        onClose={() => setDeleting(undefined)}
+        onClose={() => {
+          if (!busy) ask()
+        }}
         title={
           used.length
             ? 'Набір ще потрібен'
@@ -215,22 +231,35 @@ export function MySetsPage({
         }
         actions={
           used.length ? (
-            <Button onClick={() => setDeleting(undefined)}>Зрозуміло</Button>
+            <Button onClick={() => ask()}>Зрозуміло</Button>
           ) : (
             <>
               <Button
                 variant="danger"
-                onClick={() => deleting && void remove(deleting)}
+                aria-disabled={busy}
+                onClick={() => deleting && void once(() => remove(deleting))}
               >
                 Видалити
               </Button>
-              <Button variant="outline" onClick={() => setDeleting(undefined)}>
+              <Button
+                variant="outline"
+                aria-disabled={busy}
+                onClick={() => {
+                  if (!busy) ask()
+                }}
+              >
                 Скасувати
               </Button>
             </>
           )
         }
       >
+        {changed && !used.length && (
+          <p role="alert" className="mb-2 font-semibold">
+            Набір щойно змінили в іншій вкладці. Нічого не видалено. Видалити
+            разом із новими змінами?
+          </p>
+        )}
         <p className="wrap-anywhere">
           {used.length
             ? `Ці завдання є в іграх: ${titlesOf(used)}. Спершу видаліть їх.`

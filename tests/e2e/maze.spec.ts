@@ -352,7 +352,7 @@ test('поворот телефона: те саме завдання, житт�
   await expect(verdict(page)).toHaveCount(0)
 
   // Адресний рядок сховався: лабіринт той самий, герой на місці.
-  await page.keyboard.press('1')
+  await page.keyboard.press(String((await findDoor(page, 'right')) + 1))
   await ready(page)
   const links = JSON.stringify((await readMaze(page)).maze.links)
   // Порівнюємо лише після перебудови поля, а не раніше за неї.

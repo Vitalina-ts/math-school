@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { performance } from 'node:perf_hooks'
 import { test } from 'node:test'
 import {
   compareBackup,
@@ -6,9 +7,10 @@ import {
   maxBackupSize,
   planImport,
   readBackup,
+  replacedNames,
   writeBackup,
 } from '../../src/authoring/backup.ts'
-import { copyGame, newGame, newSet } from '../../src/authoring/model.ts'
+import { copyGame, newGame, newSet, onto } from '../../src/authoring/model.ts'
 import {
   createLocalDrafts,
   createLocalRepository,
@@ -92,7 +94,7 @@ function repositorySuite(name, create) {
       (await repository.getGame(data.game.id)).game.title
     assert.equal(await title(), 'З іншої вкладки')
     assert.ok(
-      (await repository.save({ game: { ...first.game, title: 'Моя' } }, true))
+      (await repository.save({ game: { ...other.value.game, title: 'Моя' } }))
         .ok,
     )
     assert.equal(await title(), 'Моя')
@@ -104,35 +106,186 @@ function repositorySuite(name, create) {
     const repository = create()
     const data = make()
     const { game, set } = (await repository.save(data)).value
-    await repository.removeGame(game.id, true)
+    assert.ok((await repository.removeGame(game, set)).ok)
     assert.equal(await repository.getSet(set.id), undefined)
     assert.equal((await repository.save({ game, set })).problem, 'conflict')
-    assert.equal((await repository.save({ game }, true)).problem, 'conflict')
-    assert.ok((await repository.save({ game, set }, true)).ok)
+    // Повернути видалене можна, коли людина вже знає, що запису немає.
+    const back = { game: onto(game), set: onto(set) }
+    assert.equal(
+      (await repository.save({ game: back.game })).problem,
+      'conflict',
+    )
+    assert.ok((await repository.save(back)).ok)
   })
 
   test(`${name}: спільний набір не видаляється`, async () => {
     const repository = create()
     const data = make()
-    await repository.save(data)
-    const second = { ...newGame('balloons', data.set.id), title: 'Друга' }
-    assert.ok((await repository.save({ game: second })).ok)
-    assert.equal((await repository.removeSet(data.set.id)).problem, 'used')
-    assert.equal((await repository.removeGame(second.id, true)).problem, 'used')
+    const { game, set } = (await repository.save(data)).value
+    const added = { ...newGame('balloons', set.id), title: 'Друга' }
+    const second = (await repository.save({ game: added })).value.game
+    assert.equal((await repository.removeSet(set)).problem, 'used')
+    assert.equal((await repository.removeGame(second, set)).problem, 'used')
     assert.equal((await repository.load()).games.length, 2)
-    assert.ok((await repository.removeGame(second.id, false)).ok)
-    assert.ok((await repository.removeGame(data.game.id, false)).ok)
-    assert.ok((await repository.removeSet(data.set.id)).ok)
+    assert.ok((await repository.removeGame(second)).ok)
+    assert.ok((await repository.removeGame(game)).ok)
+    assert.ok((await repository.removeSet(set)).ok)
     assert.deepEqual(await repository.load(), {
       games: [],
       sets: [],
       broken: [],
     })
   })
+
+  test(`${name}: змінене в іншій вкладці не видаляється`, async () => {
+    const repository = create()
+    const { game, set } = (await repository.save(make())).value
+    const newer = (await repository.save({ game: { ...game, title: 'Нова' } }))
+      .value.game
+    const conflict = { ok: false, problem: 'conflict' }
+    assert.deepEqual(await repository.removeGame(game), conflict)
+    // Гра та сама, але завдання вже інші: разом із ними її не видаляємо.
+    const tasks = (await repository.save({ set: { ...set, title: 'Інші' } }))
+      .value.set
+    assert.deepEqual(await repository.removeGame(newer, set), conflict)
+    const left = await repository.load()
+    assert.deepEqual([left.games, left.sets], [[newer], [tasks]])
+    assert.ok((await repository.removeGame(newer)).ok)
+    assert.deepEqual(await repository.removeGame(newer), conflict)
+    assert.deepEqual(await repository.removeSet(set), conflict)
+    assert.ok((await repository.removeSet(tasks)).ok)
+  })
+
+  test(`${name}: видалене й відновлене — вже інша версія`, async () => {
+    const repository = create()
+    const old = (await repository.save(make('Бачили цю'))).value
+    const conflict = { ok: false, problem: 'conflict' }
+    const backup = {
+      games: [{ ...old.game, title: 'З файлу' }],
+      sets: [{ ...old.set, title: 'З файлу' }],
+    }
+    const before = await repository.load()
+    // Плани, складені до видалення: замінити й додати до тутешнього набору.
+    const replace = planImport(before, backup, 'file')
+    const added = { ...newGame('train', old.set.id), title: 'Ще одна' }
+    const join = planImport(before, { games: [added], sets: [] }, 'both')
+
+    assert.ok((await repository.removeGame(old.game, old.set)).ok)
+    const plan = planImport(await repository.load(), backup, 'file')
+    assert.ok((await repository.importAll(plan)).ok)
+    const now = await repository.load()
+
+    const edited = { ...old.game, title: 'Стара вкладка' }
+    for (const input of [
+      { game: edited },
+      { set: old.set },
+      { game: edited, set: old.set },
+    ])
+      assert.deepEqual(await repository.save(input), conflict)
+    assert.deepEqual(await repository.removeGame(old.game), conflict)
+    assert.deepEqual(await repository.removeGame(old.game, old.set), conflict)
+    assert.deepEqual(
+      await repository.removeGame(now.games[0], old.set),
+      conflict,
+    )
+    assert.deepEqual(await repository.importAll(replace), conflict)
+    assert.deepEqual(await repository.importAll(join), conflict)
+    assert.deepEqual(await repository.load(), now)
+
+    // Набір окремо від гри.
+    assert.ok((await repository.removeGame(now.games[0])).ok)
+    assert.deepEqual(await repository.removeSet(old.set), conflict)
+    // Нову версію видно — вона й змінюється, і видаляється.
+    const [set] = (await repository.load()).sets
+    const next = (await repository.save({ set })).value.set
+    assert.deepEqual(await repository.removeSet(set), conflict)
+    assert.ok((await repository.removeSet(next)).ok)
+  })
 }
 repositorySuite('localStorage', () => {
   const storage = new FakeStorage()
   return createLocalRepository(() => storage, now)
+})
+
+test('після запису блокування чекає, доки його побачать сусідні вкладки', async (t) => {
+  const storage = new FakeStorage()
+  let held = 0
+  const swap = (target, name, value) => {
+    const old = Object.getOwnPropertyDescriptor(target, name)
+    Object.defineProperty(target, name, { configurable: true, value })
+    t.after(() =>
+      old ? Object.defineProperty(target, name, old) : delete target[name],
+    )
+  }
+  swap(globalThis, 'localStorage', storage)
+  swap(globalThis, 'navigator', {
+    locks: {
+      query: async () => ({ held: [] }),
+      request: async (name, action) => {
+        if (name !== 'math-studio:v1:library') return action()
+        const start = performance.now()
+        try {
+          return await action()
+        } finally {
+          held = performance.now() - start
+        }
+      },
+    },
+  })
+  const repository = createLocalRepository()
+  const { game } = (await repository.save(make())).value
+  // Виміряна затримка Chrome — до 5 мс.
+  assert.ok(held >= 30, `після запису: ${held} мс`)
+  assert.ok((await repository.removeGame(game)).ok)
+  assert.ok(held >= 30, `після видалення: ${held} мс`)
+  // Невдалий запис теж міг дещо змінити й повернути.
+  storage.room = 1
+  assert.equal((await repository.save(make())).problem, 'full')
+  assert.ok(held >= 30, `після нестачі місця: ${held} мс`)
+})
+
+test('записів іншої вкладки не видно: відмова, а сховище й номер ті самі', async (t) => {
+  const storage = new FakeStorage()
+  const { game } = (
+    await createLocalRepository(() => storage, now).save(make())
+  ).value
+  storage.setItem('math-studio:v1:epoch', '000000000004:давній')
+  const before = [...storage.items]
+  const held = [{ name: 'math-studio:v1:mark:000000000005:чужий' }]
+  for (const [name, value] of [
+    ['localStorage', storage],
+    [
+      'navigator',
+      {
+        locks: {
+          query: async () => ({ held }),
+          request: async (_, action) => action(),
+        },
+      },
+    ],
+  ]) {
+    const old = Object.getOwnPropertyDescriptor(globalThis, name)
+    Object.defineProperty(globalThis, name, { configurable: true, value })
+    t.after(() =>
+      old
+        ? Object.defineProperty(globalThis, name, old)
+        : delete globalThis[name],
+    )
+  }
+  const repository = createLocalRepository()
+  const problem = async (action) => (await action).problem
+  assert.deepEqual(
+    await Promise.all([
+      problem(repository.save({ game })),
+      problem(repository.removeGame(game)),
+      problem(repository.importAll({ games: [], sets: [], needs: [] })),
+    ]),
+    ['busy', 'busy', 'busy'],
+  )
+  assert.deepEqual([...storage.items], before)
+  // Ту вкладку закрили: замок зник, запис знову можливий.
+  held.length = 0
+  assert.ok((await repository.save({ game })).ok)
 })
 
 test('не вистачило місця на грі — набір повертається до попереднього', async () => {
@@ -152,6 +305,77 @@ test('не вистачило місця на грі — набір поверт
     new Map([...storage.items].sort()),
     new Map([...before].sort()),
   )
+})
+
+test('невдалий запис: наявне ні на мить не зникає', async () => {
+  const { storage, repository, library } = await filled(
+    make('Перша'),
+    make('Друга'),
+  )
+  const before = new Map(storage.items)
+  const gone = []
+  // Сусідня вкладка бачить кожен крок окремо.
+  const watch = (name) => {
+    const real = storage[name].bind(storage)
+    storage[name] = (...input) => {
+      real(...input)
+      for (const key of before.keys())
+        if (!storage.items.has(key)) gone.push(key)
+    }
+  }
+  watch('setItem')
+  watch('removeItem')
+  const size = [...before].reduce((sum, [k, v]) => sum + k.length + v.length, 0)
+  storage.room = size + 150
+  const long = (item) => ({ ...item, title: item.title + 'я'.repeat(80) })
+  const [game] = library.games
+  const set = library.sets.find(({ id }) => id === game.setId)
+  const full = { ok: false, problem: 'full' }
+  assert.deepEqual(
+    await repository.save({ game: long(game), set: long(set) }),
+    full,
+  )
+  const extra = make('Нова')
+  const backup = {
+    games: [...library.games.map(long), extra.game],
+    sets: [...library.sets.map(long), extra.set],
+  }
+  assert.deepEqual(
+    await repository.importAll(planImport(library, backup, 'file')),
+    full,
+  )
+  assert.deepEqual(gone, [])
+  assert.deepEqual(
+    new Map([...storage.items].sort()),
+    new Map([...before].sort()),
+  )
+})
+
+test('місце забрали посеред відкату: запис лишається, а не зникає', async () => {
+  const { storage, repository, library } = await filled(make('Моя'))
+  const [game] = library.games
+  const [set] = library.sets
+  const size = [...storage.items].reduce(
+    (s, [k, v]) => s + k.length + v.length,
+    0,
+  )
+  storage.room = size + 60
+  const real = storage.setItem.bind(storage)
+  storage.setItem = (key, value) => {
+    try {
+      real(key, value)
+    } catch (error) {
+      // Інша вкладка саме тепер записала чернетку.
+      storage.items.set('math-studio:v1:draft:set:x:y', 'x'.repeat(500))
+      throw error
+    }
+  }
+  const long = (item) => ({ ...item, title: item.title + 'я'.repeat(50) })
+  const result = await repository.save({ game: long(game), set: long(set) })
+  assert.deepEqual(result, { ok: false, problem: 'full' })
+  const now = await repository.load()
+  assert.deepEqual([now.games.length, now.sets.length], [1, 1])
+  assert.equal(now.games[0].title, 'Моя')
 })
 
 test('заборонене сховище — зрозуміла відмова, а не збій', async () => {
@@ -238,7 +462,7 @@ const filled = async (...items) => {
 const contents = ({ games, sets }) =>
   [...games, ...sets]
     .map((item) =>
-      JSON.stringify({ ...item, revision: 0, createdAt: '', updatedAt: '' }),
+      JSON.stringify({ ...onto(item), createdAt: '', updatedAt: '' }),
     )
     .sort()
 
@@ -261,6 +485,24 @@ test('копія в чистому браузері дає ті самі ігр�
       sets: [],
       needs: [],
     })
+})
+
+test('заміна названа так, як звуться тутешні версії', async () => {
+  const mine = await filled(make('Моя'), make('Друга'))
+  const own = mine.library.games.find(({ title }) => title === 'Моя')
+  const set = mine.library.sets.find(({ id }) => id === own.setId)
+  const backup = {
+    games: [{ ...own, title: 'З файлу' }, make('Нова').game],
+    sets: [{ ...set, questions: make().set.questions }],
+  }
+  const names = (choice) =>
+    replacedNames(mine.library, planImport(mine.library, backup, choice))
+  assert.deepEqual(names('file'), [
+    'Набір «Моя»',
+    'Гра «Моя» (у файлі — «З файлу»)',
+  ])
+  assert.deepEqual(names('both'), [])
+  assert.deepEqual(names('mine'), [])
 })
 
 test('чужий, зламаний, новіший і завеликий файл мають свої пояснення', () => {
@@ -363,7 +605,8 @@ test('гра без набору не записується, хоч би як �
   const [set] = library.sets
   const added = { ...newGame('train', set.id), title: 'З файлу' }
   const plan = planImport(library, { games: [added], sets: [] }, 'both')
-  assert.deepEqual(plan.needs, [{ id: set.id, revision: set.revision }])
+  const { id, revision, stamp } = set
+  assert.deepEqual(plan.needs, [{ id, revision, stamp }])
 
   // Набір переписали: людина погоджувалася на інші завдання.
   await repository.save({ set: { ...set, title: 'Інший' } })
@@ -373,7 +616,7 @@ test('гра без набору не записується, хоч би як �
 
   // Набору вже немає, а план узагалі про нього не згадує.
   const other = await filled()
-  const orphan = { games: [{ ...added, revision: 1 }], sets: [], needs: [] }
+  const orphan = { games: [added], sets: [], needs: [] }
   assert.equal((await other.repository.importAll(orphan)).problem, 'conflict')
   assert.equal(other.storage.length, 0)
 })

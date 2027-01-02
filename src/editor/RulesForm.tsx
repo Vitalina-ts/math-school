@@ -48,6 +48,13 @@ export function RulesForm({
         max={limits.lives}
         onChange={(lives) => change({ lives })}
       />
+      <Switch
+        label="Без обмеження життів"
+        note="Помилки рахуються, але гру не спиняють. Число життів вище не діє"
+        checked={settings.endless === true}
+        // Вимкнене правило не записуємо: старі ігри лишаються такими самими.
+        onChange={(on) => change({ endless: on ? true : undefined })}
+      />
       {template?.picks?.map(({ key, label, note, options }) => (
         <div key={key}>
           <Segmented

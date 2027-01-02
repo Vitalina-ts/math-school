@@ -32,6 +32,17 @@ export function StartScreen({
   const { Cover } = template
   // Правила задав викладач: учень їх лише читає.
   const rules = template.switches?.filter(({ key }) => settings[key] === true)
+  const picks = (template.picks ?? [])
+    .filter(({ from = 1 }) => game.questions.length >= from)
+    .map(({ key, label, options, initial }) => {
+      const find = (wanted: unknown) =>
+        options.find(({ value }) => value === wanted)
+      return { key, label, option: find(settings[key]) ?? find(initial) }
+    })
+  const keys = [
+    template.keys ?? 'клавіші 1–4 — відповідь',
+    ...picks.flatMap(({ option }) => option?.keys ?? []),
+  ]
   return (
     <PageShell narrow>
       <title>{`${game.title} · Math Studio`}</title>
@@ -48,13 +59,14 @@ export function StartScreen({
         </div>
         <ul className="mt-5 list-disc space-y-1 pl-5">
           <li>Завдань: {game.questions.length}</li>
-          <li>Життів: {game.settings.lives}. Помилка забирає одне</li>
-          {template.picks?.map(({ key, label, options, initial }) => (
+          <li>
+            {game.settings.endless
+              ? 'Життя: без обмеження'
+              : `Життів: ${game.settings.lives}. Помилка забирає одне`}
+          </li>
+          {picks.map(({ key, label, option }) => (
             <li key={key}>
-              {label}:{' '}
-              {options
-                .find(({ value }) => value === (settings[key] ?? initial))
-                ?.label.toLowerCase()}
+              {label}: {option?.label.toLowerCase()}
             </li>
           ))}
           {rules?.map(({ key, label, note }) => (
@@ -65,10 +77,7 @@ export function StartScreen({
           {!rules?.some(({ timed }) => timed) && (
             <li>Поспішати не треба: час на відповідь не обмежено</li>
           )}
-          <li>
-            На компʼютері: {template.keys ?? 'клавіші 1–4 — відповідь'}, Esc —
-            пауза
-          </li>
+          <li>На компʼютері: {keys.join(', ')}, Esc — пауза</li>
         </ul>
         <div className="mt-5 grid">
           <Switch

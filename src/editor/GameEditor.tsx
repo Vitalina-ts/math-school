@@ -6,6 +6,8 @@ import {
   toGame,
   type GameWithSet,
   type SavedGame,
+  onto,
+  rebase,
 } from '../authoring/model'
 import { sameContent } from '../authoring/backup'
 import { parseGameWithSet } from '../authoring/parse'
@@ -83,16 +85,16 @@ export function GameEditor({
     what: 'Гру або її завдання',
     preview: !!preview,
     onClosePreview: closePreview,
-    send: async (value, base, overwrite) => {
+    send: async (value, base, replacing) => {
       const changed =
-        overwrite ||
+        replacing ||
         !value.set.revision ||
         value.set.id !== base.set.id ||
         !sameContent(value.set, base.set)
-      const result = await repository.save(
-        { game: value.game, ...(changed && { set: value.set }) },
-        overwrite,
-      )
+      const result = await repository.save({
+        game: value.game,
+        ...(changed && { set: value.set }),
+      })
       return result.ok
         ? {
             ok: true,
@@ -103,22 +105,22 @@ export function GameEditor({
           }
         : result
     },
+    overLatest: async ({ game, set }) => {
+      const { games, sets } = await repository.load()
+      return {
+        game: onto(
+          game,
+          games.find(({ id }) => id === game.id),
+        ),
+        set: onto(
+          set,
+          sets.find(({ id }) => id === set.id),
+        ),
+      }
+    },
     rebase: (now, stored) => ({
-      game: {
-        ...now.game,
-        revision: stored.game.revision,
-        createdAt: stored.game.createdAt,
-        updatedAt: stored.game.updatedAt,
-      },
-      set:
-        now.set.id === stored.set.id
-          ? {
-              ...now.set,
-              revision: stored.set.revision,
-              createdAt: stored.set.createdAt,
-              updatedAt: stored.set.updatedAt,
-            }
-          : now.set,
+      game: rebase(now.game, stored.game),
+      set: now.set.id === stored.set.id ? rebase(now.set, stored.set) : now.set,
     }),
     sendCopy: async (value) => {
       const copy = copyGame(value)

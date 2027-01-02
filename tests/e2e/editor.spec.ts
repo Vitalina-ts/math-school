@@ -560,8 +560,8 @@ test('новий шаблон зʼявляється в редакторі бе�
   await field(page, 'Умова').waitFor()
   await expect(page.getByText('Пробний шаблон')).toBeVisible()
   await step(page, 'Шаблон')
-  // Три справжні й пробний.
-  await expect(page.getByRole('radio')).toHaveCount(4)
+  // Чотири справжні й пробний.
+  await expect(page.getByRole('radio')).toHaveCount(5)
   await page.locator('label', { hasText: 'Пробний шаблон' }).click()
   await button(page, 'Переглянути').click()
   await button(page, 'Почати гру').click()

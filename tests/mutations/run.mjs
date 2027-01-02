@@ -5,13 +5,14 @@
  * Повний вивід кожного запуску — у `test-results/mutations/logs`.
  *
  *   node tests/mutations/run.mjs         усі
- *   node tests/mutations/run.mjs A       лише ті, чий номер починається з A
+ *   node tests/mutations/run.mjs A,C     лише ті, чий номер починається з A чи C
  */
 import { spawn } from 'node:child_process'
 import {
   cpSync,
   existsSync,
   mkdirSync,
+  realpathSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -21,17 +22,38 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { isAbsolute, join, relative, sep } from 'node:path'
 import console from 'node:console'
 import process from 'node:process'
+import { fingerprint, inputs, root } from '../fingerprint.mjs'
+import { expectations } from './expectations.mjs'
 import { mutations } from './list.mjs'
 
-const root = resolve(import.meta.dirname, '../..')
-const only = process.argv[2] ?? ''
-const outside = ['node_modules', 'dist', '.git', 'test-results', 'docs']
+// Без фільтра — усі. Помилковий фільтр не має виглядати як успіх.
+const only = process.argv[2]?.split(',')
+const unknown = only?.filter(
+  (start) => !start || !mutations.some(({ id }) => id.startsWith(start)),
+)
+if (unknown?.length) {
+  console.error(
+    'Невідомий фільтр:',
+    unknown.map((start) => start || '(порожній)').join(', '),
+  )
+  process.exit(2)
+}
+function inside(parent, target) {
+  const path = relative(parent, target)
+  if (!path || isAbsolute(path) || path === '..' || path.startsWith('..' + sep))
+    throw new Error('Outside test workspace: ' + target)
+  return target
+}
+
+const before = fingerprint()
 const place = join(root, 'test-results/mutations')
 const logs = join(place, 'logs')
 mkdirSync(logs, { recursive: true })
+inside(realpathSync(root), realpathSync(place))
+inside(realpathSync(place), realpathSync(logs))
 
 const run = (command, cwd) =>
   new Promise((done) => {
@@ -67,15 +89,14 @@ async function check({ id, what, file, from, to, unit, e2e }, slot) {
   const modules = join(copy, 'node_modules')
   try {
     // Копія лежить усередині проєкту, тож переносимо його частинами.
-    for (const name of readdirSync(root))
-      if (!outside.includes(name))
-        cpSync(join(root, name), join(copy, name), {
-          recursive: true,
-          // Без фільтра Node на Windows псує шляхи з кирилицею.
-          filter: () => true,
-        })
+    for (const name of inputs)
+      cpSync(join(root, name), join(copy, name), {
+        recursive: true,
+        // Без фільтра Node на Windows псує шляхи з кирилицею.
+        filter: () => true,
+      })
     symlinkSync(join(root, 'node_modules'), modules, 'junction')
-    const path = join(copy, file)
+    const path = inside(realpathSync(copy), realpathSync(join(copy, file)))
     const text = readFileSync(path, 'utf8')
     if (from && text.split(from).length !== 2)
       return { id, what, result: 'НЕ ЗАСТОСОВАНО', by: `немає місця в ${file}` }
@@ -120,13 +141,21 @@ async function check({ id, what, file, from, to, unit, e2e }, slot) {
     if (!from)
       return { id, what, result: code ? 'КОНТРОЛЬ ВПАВ' : 'проходить', by: '' }
     let restored = ''
-    if (code && failed) {
+    const expected = expectations[id]
+    const caught =
+      code !== 0 &&
+      expected &&
+      failed === expected[0] &&
+      output.includes(expected[1])
+    if (caught) {
       writeFileSync(path, readFileSync(join(root, file)))
       if (e2e) {
         const source = readFileSync(path, 'utf8')
         if (/4174|5175/.test(source))
           throw new Error(`${file}: порти копії не можна відновити`)
-        await run('npx vite build', copy)
+        const rebuilt = await run('npx vite build', copy)
+        if (rebuilt.code)
+          return { id, what, result: 'НЕ ЗІБРАНО ПІСЛЯ ВІДНОВЛЕННЯ', by: '' }
       }
       const again = await run(command, copy)
       writeFileSync(join(logs, `${id}-restored.txt`), again.output)
@@ -143,7 +172,7 @@ async function check({ id, what, file, from, to, unit, e2e }, slot) {
       id,
       what,
       // Падіння без назви тесту — це збій запуску, а не спійманий дефект.
-      result: !code ? 'ПРОПУЩЕНО' : failed ? 'спіймано' : 'ЗБІЙ ЗАПУСКУ',
+      result: !code ? 'ПРОПУЩЕНО' : caught ? 'спіймано' : 'СТОРОННІЙ ЗБІЙ',
       by: failed
         ? `${failed}: ${whyFailed(output)}${restored}`
         : output.slice(-300),
@@ -151,11 +180,17 @@ async function check({ id, what, file, from, to, unit, e2e }, slot) {
   } finally {
     // Спершу лише посилання: сама тека node_modules спільна.
     if (existsSync(modules)) unlinkSync(modules)
-    rmSync(copy, { recursive: true, force: true, maxRetries: 5 })
+    rmSync(inside(realpathSync(place), realpathSync(copy)), {
+      recursive: true,
+      force: true,
+      maxRetries: 5,
+    })
   }
 }
 
-const queue = mutations.filter(({ id }) => id.startsWith(only))
+const queue = mutations.filter(({ id }) =>
+  only ? only.some((start) => id.startsWith(start)) : true,
+)
 const results = []
 await Promise.all(
   [0, 1, 2, 3].map(async (slot) => {
@@ -168,5 +203,8 @@ await Promise.all(
     }
   }),
 )
+const after = fingerprint()
+console.log('SHA-256 sources:', before, after)
+if (before !== after) throw new Error('Source files changed during the checks')
 if (results.some(({ result }) => !/^(спіймано|проходить)$/.test(result)))
   process.exitCode = 1

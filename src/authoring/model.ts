@@ -17,6 +17,8 @@ type Saved = {
   title: string
   /** Зростає з кожним збереженням. 0 — ще не збережено. */
   revision: number
+  /** Неповторна позначка останнього запису. У давніх записів її немає. */
+  stamp?: string
   createdAt: string
   updatedAt: string
 }
@@ -55,6 +57,26 @@ export function newId() {
   const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0'))
   return [4, 2, 2, 2, 6].map((count) => hex.splice(0, count).join('')).join('-')
 }
+
+type Version = Pick<Saved, 'revision' | 'stamp'>
+
+/** Самого номера замало: видалене й відновлене знову починає з 1. */
+export const sameVersion = (a: Version, b: Version) =>
+  a.revision === b.revision && a.stamp === b.stamp
+
+/** Той самий зміст поверх цієї версії. Немає її — як новий запис. */
+export const onto = <T extends Saved>(item: T, stored?: Version): T => ({
+  ...item,
+  revision: stored?.revision ?? 0,
+  stamp: stored?.stamp,
+})
+
+/** Дописане на екрані — поверх щойно збереженого. */
+export const rebase = <T extends Saved>(now: T, stored: T): T => ({
+  ...onto(now, stored),
+  createdAt: stored.createdAt,
+  updatedAt: stored.updatedAt,
+})
 
 const unsaved = (title: string): Saved => ({
   id: newId(),

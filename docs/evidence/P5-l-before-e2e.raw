@@ -1,0 +1,430 @@
+
+Running 18 tests using 3 workers
+
+  ok  2 tests\e2e\typing.spec.ts:128:3 › дописане й ще новіша чужа версія: спершу нова згода: games (8.0s)
+  x   1 tests\e2e\typing.spec.ts:144:3 › звичайне збереження лишає дописане незбереженим: games (8.9s)
+  x   3 tests\e2e\typing.spec.ts:112:3 › «Замінити» бере дописане під час збереження: games (11.2s)
+  x   5 tests\e2e\typing.spec.ts:199:3 › «Зберегти й вийти» чекає й на дописане: games (2.3s)
+  x   4 tests\e2e\typing.spec.ts:177:3 › вікно закрили під час заміни й дописали: дописане незбережене: games (7.9s)
+  ok  6 tests\e2e\typing.spec.ts:219:3 › «Не зберігати» під час збереження: відкинуте не повертається: games (6.1s)
+  x   7 tests\e2e\typing.spec.ts:243:3 › копія без дописаного: пояснення, текст і чернетка лишаються: games (9.7s)
+  ok  8 tests\e2e\typing.spec.ts:266:3 › збій і скасування не чіпають дописаного: games (9.1s)
+  x   9 tests\e2e\typing.spec.ts:112:3 › «Замінити» бере дописане під час збереження: sets (8.3s)
+  ok 10 tests\e2e\typing.spec.ts:128:3 › дописане й ще новіша чужа версія: спершу нова згода: sets (7.1s)
+  x  13 tests\e2e\typing.spec.ts:199:3 › «Зберегти й вийти» чекає й на дописане: sets (1.1s)
+  x  11 tests\e2e\typing.spec.ts:144:3 › звичайне збереження лишає дописане незбереженим: sets (8.0s)
+  x  12 tests\e2e\typing.spec.ts:177:3 › вікно закрили під час заміни й дописали: дописане незбережене: sets (8.1s)
+  ok 14 tests\e2e\typing.spec.ts:219:3 › «Не зберігати» під час збереження: відкинуте не повертається: sets (4.0s)
+  x  17 tests\e2e\typing.spec.ts:300:1 › окрема копія завдань під час збереження: «Замінити» не чіпає спільних (4.4s)
+  x  15 tests\e2e\typing.spec.ts:243:3 › копія без дописаного: пояснення, текст і чернетка лишаються: sets (9.5s)
+  ok 16 tests\e2e\typing.spec.ts:266:3 › збій і скасування не чіпають дописаного: sets (9.3s)
+  x  18 tests\e2e\typing.spec.ts:327:1 › «Зберегти й запустити» під час збереження: у грі вже дописане (6.1s)
+
+
+  1) tests\e2e\typing.spec.ts:112:3 › «Замінити» бере дописане під час збереження: games ───────────
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByLabel('Умова', { exact: true })
+    Expected: "Моя дописана"
+    Received: "Моя"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('Умова', { exact: true }) with timeout 5000ms
+      - waiting for getByLabel('Умова', { exact: true })
+        14 × locator resolved to <input id="_r_4_" value="Моя" data-math="" maxlength="200" data-field="text" autocomplete="off" aria-invalid="false" placeholder="Наприклад: 6 × 9 = ?" class="block min-h-12 w-full min-w-0 rounded-[9px] border-[1.5px] bg-card px-3.5 py-2 text-ink border-border"/>
+           - unexpected value "Моя"
+
+
+      118 |     await status(page, /^Збережено/)
+      119 |     await expect(dialog(page)).toBeHidden()
+    > 120 |     await expect(field(page, 'Умова')).toHaveValue('Моя дописана')
+          |                                        ^
+      121 |     expect(await texts(page)).toEqual(['Моя дописана'])
+      122 |     expect(await drafts(page)).toEqual([])
+      123 |     await page.reload()
+        at math-studio-review\before-lost\tests\e2e\typing.spec.ts:120:40
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-«Замінити»-бере-дописане-під-час-збереження-games\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-«Замінити»-бере-дописане-під-час-збереження-games\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\typing-«Замінити»-бере-дописане-під-час-збереження-games\error-context.md
+
+  2) tests\e2e\typing.spec.ts:144:3 › звичайне збереження лишає дописане незбереженим: games ───────
+
+    Error: expect(page).not.toHaveTitle(expected) failed
+
+    Expected: not "чернетку стерто"
+    Received: "чернетку стерто"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "not toHaveTitle" with timeout 5000ms
+        14 × locator resolved to <html lang="uk">…</html>
+           - unexpected value "чернетку стерто"
+
+
+      169 |     await expect(field(page, 'Умова')).toHaveValue('Моя дописана')
+      170 |     await expectDraft(page, 'Моя дописана')
+    > 171 |     await expect(page).not.toHaveTitle('чернетку стерто')
+          |                            ^
+      172 |     await save(page)
+      173 |     expect(await texts(page)).toEqual(['Моя дописана'])
+      174 |     await expect.poll(() => drafts(page)).toEqual([])
+        at math-studio-review\before-lost\tests\e2e\typing.spec.ts:171:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-звичайне-збереження-лишає-дописане-незбереженим-games\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-звичайне-збереження-лишає-дописане-незбереженим-games\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\typing-звичайне-збереження-лишає-дописане-незбереженим-games\error-context.md
+
+  3) tests\e2e\typing.spec.ts:177:3 › вікно закрили під час заміни й дописали: дописане незбережене: games
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "Моя дописана",
+    +   "Моя",
+      ]
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      189 |       },
+      190 |     )
+    > 191 |     await expect.poll(() => texts(page)).toEqual(['Моя дописана'])
+          |                                          ^
+      192 |     await unsaved(page)
+      193 |     await expect(field(page, 'Умова')).toHaveValue('Моя дописана двічі')
+      194 |     await expectDraft(page, 'Моя дописана двічі')
+        at math-studio-review\before-lost\tests\e2e\typing.spec.ts:191:42
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-вікно-закрили-під-ч-dbbcf--дописане-незбережене-games\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-вікно-закрили-під-ч-dbbcf--дописане-незбережене-games\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\typing-вікно-закрили-під-ч-dbbcf--дописане-незбережене-games\error-context.md
+
+  4) tests\e2e\typing.spec.ts:199:3 › «Зберегти й вийти» чекає й на дописане: games ────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "Моя дописана",
+    +   "Моя",
+      ]
+
+      213 |     )
+      214 |     await expect(page).toHaveURL(new RegExp(`/teach/${kind}$`))
+    > 215 |     expect(await texts(page)).toEqual(['Моя дописана'])
+          |                               ^
+      216 |     expect(await drafts(page)).toEqual([])
+      217 |   })
+      218 |
+        at math-studio-review\before-lost\tests\e2e\typing.spec.ts:215:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-«Зберегти-й-вийти»-чекає-й-на-дописане-games\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-«Зберегти-й-вийти»-чекає-й-на-дописане-games\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\typing-«Зберегти-й-вийти»-чекає-й-на-дописане-games\error-context.md
+
+  5) tests\e2e\typing.spec.ts:243:3 › копія без дописаного: пояснення, текст і чернетка лишаються: games
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      72 |           ),
+      73 |         )
+    > 74 |         .toBe(1),
+         |          ^
+      75 |     release: () =>
+      76 |       other.evaluate(() => document.dispatchEvent(new Event('let-go'))),
+      77 |   }
+        at Object.waiting (math-studio-review\before-lost\tests\e2e\typing.spec.ts:74:10)
+        at during (math-studio-review\before-lost\tests\e2e\typing.spec.ts:88:15)
+        at math-studio-review\before-lost\tests\e2e\typing.spec.ts:249:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-копія-без-дописаног-b05d4--і-чернетка-лишаються-games\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-копія-без-дописаног-b05d4--і-чернетка-лишаються-games\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\typing-копія-без-дописаног-b05d4--і-чернетка-лишаються-games\error-context.md
+
+  6) tests\e2e\typing.spec.ts:112:3 › «Замінити» бере дописане під час збереження: sets ────────────
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByLabel('Умова', { exact: true })
+    Expected: "Моя дописана"
+    Received: "Моя"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('Умова', { exact: true }) with timeout 5000ms
+      - waiting for getByLabel('Умова', { exact: true })
+        14 × locator resolved to <input id="_r_4_" value="Моя" data-math="" maxlength="200" data-field="text" autocomplete="off" aria-invalid="false" placeholder="Наприклад: 6 × 9 = ?" class="block min-h-12 w-full min-w-0 rounded-[9px] border-[1.5px] bg-card px-3.5 py-2 text-ink border-border"/>
+           - unexpected value "Моя"
+
+
+      118 |     await status(page, /^Збережено/)
+      119 |     await expect(dialog(page)).toBeHidden()
+    > 120 |     await expect(field(page, 'Умова')).toHaveValue('Моя дописана')
+          |                                        ^
+      121 |     expect(await texts(page)).toEqual(['Моя дописана'])
+      122 |     expect(await drafts(page)).toEqual([])
+      123 |     await page.reload()
+        at math-studio-review\before-lost\tests\e2e\typing.spec.ts:120:40
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-«Замінити»-бере-дописане-під-час-збереження-sets\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-«Замінити»-бере-дописане-під-час-збереження-sets\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\typing-«Замінити»-бере-дописане-під-час-збереження-sets\error-context.md
+
+  7) tests\e2e\typing.spec.ts:144:3 › звичайне збереження лишає дописане незбереженим: sets ────────
+
+    Error: expect(page).not.toHaveTitle(expected) failed
+
+    Expected: not "чернетку стерто"
+    Received: "чернетку стерто"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "not toHaveTitle" with timeout 5000ms
+        14 × locator resolved to <html lang="uk">…</html>
+           - unexpected value "чернетку стерто"
+
+
+      169 |     await expect(field(page, 'Умова')).toHaveValue('Моя дописана')
+      170 |     await expectDraft(page, 'Моя дописана')
+    > 171 |     await expect(page).not.toHaveTitle('чернетку стерто')
+          |                            ^
+      172 |     await save(page)
+      173 |     expect(await texts(page)).toEqual(['Моя дописана'])
+      174 |     await expect.poll(() => drafts(page)).toEqual([])
+        at math-studio-review\before-lost\tests\e2e\typing.spec.ts:171:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-звичайне-збереження-лишає-дописане-незбереженим-sets\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-звичайне-збереження-лишає-дописане-незбереженим-sets\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\typing-звичайне-збереження-лишає-дописане-незбереженим-sets\error-context.md
+
+  8) tests\e2e\typing.spec.ts:177:3 › вікно закрили під час заміни й дописали: дописане незбережене: sets
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "Моя дописана",
+    +   "Моя",
+      ]
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      189 |       },
+      190 |     )
+    > 191 |     await expect.poll(() => texts(page)).toEqual(['Моя дописана'])
+          |                                          ^
+      192 |     await unsaved(page)
+      193 |     await expect(field(page, 'Умова')).toHaveValue('Моя дописана двічі')
+      194 |     await expectDraft(page, 'Моя дописана двічі')
+        at math-studio-review\before-lost\tests\e2e\typing.spec.ts:191:42
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-вікно-закрили-під-ч-8fcb8-и-дописане-незбережене-sets\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-вікно-закрили-під-ч-8fcb8-и-дописане-незбережене-sets\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\typing-вікно-закрили-під-ч-8fcb8-и-дописане-незбережене-sets\error-context.md
+
+  9) tests\e2e\typing.spec.ts:199:3 › «Зберегти й вийти» чекає й на дописане: sets ─────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "Моя дописана",
+    +   "Моя",
+      ]
+
+      213 |     )
+      214 |     await expect(page).toHaveURL(new RegExp(`/teach/${kind}$`))
+    > 215 |     expect(await texts(page)).toEqual(['Моя дописана'])
+          |                               ^
+      216 |     expect(await drafts(page)).toEqual([])
+      217 |   })
+      218 |
+        at math-studio-review\before-lost\tests\e2e\typing.spec.ts:215:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-«Зберегти-й-вийти»-чекає-й-на-дописане-sets\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-«Зберегти-й-вийти»-чекає-й-на-дописане-sets\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\typing-«Зберегти-й-вийти»-чекає-й-на-дописане-sets\error-context.md
+
+  10) tests\e2e\typing.spec.ts:243:3 › копія без дописаного: пояснення, текст і чернетка лишаються: sets
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      72 |           ),
+      73 |         )
+    > 74 |         .toBe(1),
+         |          ^
+      75 |     release: () =>
+      76 |       other.evaluate(() => document.dispatchEvent(new Event('let-go'))),
+      77 |   }
+        at Object.waiting (math-studio-review\before-lost\tests\e2e\typing.spec.ts:74:10)
+        at during (math-studio-review\before-lost\tests\e2e\typing.spec.ts:88:15)
+        at math-studio-review\before-lost\tests\e2e\typing.spec.ts:249:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-копія-без-дописаног-ae4d9-т-і-чернетка-лишаються-sets\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-копія-без-дописаног-ae4d9-т-і-чернетка-лишаються-sets\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\typing-копія-без-дописаног-ae4d9-т-і-чернетка-лишаються-sets\error-context.md
+
+  11) tests\e2e\typing.spec.ts:300:1 › окрема копія завдань під час збереження: «Замінити» не чіпає спільних
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 1
+
+      Array [
+    -   "Моя окрема",
+    -   "Сусідня",
+    +   "Моя",
+      ]
+
+      322 |   await button(page, 'Замінити').click()
+      323 |   await status(page, /^Збережено/)
+    > 324 |   expect(await texts(page)).toEqual(['Моя окрема', 'Сусідня'])
+          |                             ^
+      325 | })
+      326 |
+      327 | test('«Зберегти й запустити» під час збереження: у грі вже дописане', async ({
+        at math-studio-review\before-lost\tests\e2e\typing.spec.ts:324:29
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-окрема-копія-завдан-63257-Замінити»-не-чіпає-спільних\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-окрема-копія-завдан-63257-Замінити»-не-чіпає-спільних\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\typing-окрема-копія-завдан-63257-Замінити»-не-чіпає-спільних\error-context.md
+
+  12) tests\e2e\typing.spec.ts:327:1 › «Зберегти й запустити» під час збереження: у грі вже дописане
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/play\/my\//
+    Received string:  "http://localhost:4310/teach/games/cd8cc801-ead7-4ab6-91ec-c86bf8634a0e"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="uk">…</html>
+           - unexpected value "http://localhost:4310/teach/games/cd8cc801-ead7-4ab6-91ec-c86bf8634a0e"
+
+
+      339 |     },
+      340 |   )
+    > 341 |   await expect(page).toHaveURL(/\/play\/my\//)
+          |                      ^
+      342 |   expect(await texts(page)).toEqual(['Моя дописана'])
+      343 |   expect(await drafts(page)).toEqual([])
+      344 | })
+        at math-studio-review\before-lost\tests\e2e\typing.spec.ts:341:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-«Зберегти-й-запусти-5f3a3-ереження-у-грі-вже-дописане\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\typing-«Зберегти-й-запусти-5f3a3-ереження-у-грі-вже-дописане\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\typing-«Зберегти-й-запусти-5f3a3-ереження-у-грі-вже-дописане\error-context.md
+
+  12 failed
+    tests\e2e\typing.spec.ts:112:3 › «Замінити» бере дописане під час збереження: games ────────────
+    tests\e2e\typing.spec.ts:144:3 › звичайне збереження лишає дописане незбереженим: games ────────
+    tests\e2e\typing.spec.ts:177:3 › вікно закрили під час заміни й дописали: дописане незбережене: games
+    tests\e2e\typing.spec.ts:199:3 › «Зберегти й вийти» чекає й на дописане: games ─────────────────
+    tests\e2e\typing.spec.ts:243:3 › копія без дописаного: пояснення, текст і чернетка лишаються: games
+    tests\e2e\typing.spec.ts:112:3 › «Замінити» бере дописане під час збереження: sets ─────────────
+    tests\e2e\typing.spec.ts:144:3 › звичайне збереження лишає дописане незбереженим: sets ─────────
+    tests\e2e\typing.spec.ts:177:3 › вікно закрили під час заміни й дописали: дописане незбережене: sets
+    tests\e2e\typing.spec.ts:199:3 › «Зберегти й вийти» чекає й на дописане: sets ──────────────────
+    tests\e2e\typing.spec.ts:243:3 › копія без дописаного: пояснення, текст і чернетка лишаються: sets
+    tests\e2e\typing.spec.ts:300:1 › окрема копія завдань під час збереження: «Замінити» не чіпає спільних
+    tests\e2e\typing.spec.ts:327:1 › «Зберегти й запустити» під час збереження: у грі вже дописане ─
+  6 passed (57.1s)

@@ -1,0 +1,277 @@
+[WebServer] (node:38252) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:5184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:6776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 4 workers
+
+(node:28368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19836) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\e2e\versions.spec.ts:37:3 › відновлене не перезаписує редактор, відкритий раніше: games (10.6s)
+  x  2 tests\e2e\versions.spec.ts:37:3 › відновлене не перезаписує редактор, відкритий раніше: sets (10.6s)
+(node:39480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  4 tests\e2e\versions.spec.ts:59:1 › вікна видалення й заміни, відкриті до відновлення, питають знову (11.5s)
+(node:33144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\versions.spec.ts:94:3 › «Замінити» стосується лише тієї версії, про яку питали: games (13.9s)
+  x  7 tests\e2e\versions.spec.ts:158:1 › справжня нестача місця: сусідня вкладка не видаляє потрібного набору (1.4s)
+  x  6 tests\e2e\versions.spec.ts:131:1 › «Замінити» повертає видалене, але не чіпає відновленого потім (8.0s)
+  x  5 tests\e2e\versions.spec.ts:94:3 › «Замінити» стосується лише тієї версії, про яку питали: sets (12.1s)
+
+
+  1) tests\e2e\versions.spec.ts:37:3 › відновлене не перезаписує редактор, відкритий раніше: games ─
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "Змінено в іншій вкладці"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+
+
+      48 |     await field(page, 'Умова').fill('Стара вкладка')
+      49 |     await button(page, 'Зберегти').click()
+    > 50 |     await expect(dialog(page)).toContainText('Змінено в іншій вкладці')
+         |                                ^
+      51 |     expect(await stored(page)).toEqual(before)
+      52 |     // Усвідомлена заміна далі працює.
+      53 |     await button(page, 'Замінити').click()
+        at math-studio\tests\e2e\versions.spec.ts:50:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-відновлене-не-пер-0e675-ктор-відкритий-раніше-games\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-відновлене-не-пер-0e675-ктор-відкритий-раніше-games\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-відновлене-не-пер-0e675-ктор-відкритий-раніше-games\error-context.md
+
+  2) tests\e2e\versions.spec.ts:37:3 › відновлене не перезаписує редактор, відкритий раніше: sets ──
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "Змінено в іншій вкладці"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+
+
+      48 |     await field(page, 'Умова').fill('Стара вкладка')
+      49 |     await button(page, 'Зберегти').click()
+    > 50 |     await expect(dialog(page)).toContainText('Змінено в іншій вкладці')
+         |                                ^
+      51 |     expect(await stored(page)).toEqual(before)
+      52 |     // Усвідомлена заміна далі працює.
+      53 |     await button(page, 'Замінити').click()
+        at math-studio\tests\e2e\versions.spec.ts:50:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-відновлене-не-пер-9367d-актор-відкритий-раніше-sets\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-відновлене-не-пер-9367d-актор-відкритий-раніше-sets\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-відновлене-не-пер-9367d-актор-відкритий-раніше-sets\error-context.md
+
+  3) tests\e2e\versions.spec.ts:59:1 › вікна видалення й заміни, відкриті до відновлення, питають знову
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "змінили в іншій вкладці"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+        3 × locator resolved to <dialog open="" aria-labelledby="_r_0_" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-[14px] border border-line bg-card text-ink backdrop:bg-navy/70">…</dialog>
+          - unexpected value "Видалити гру «Моя»?Повернути її не вийде.Видалити й завдання. Інакше вони лишаться в «Наборах»ВидалитиСкасувати"
+
+
+      71 |   const confirm = dialog(page).getByRole('button', { name: 'Видалити' })
+      72 |   await confirm.click()
+    > 73 |   await expect(dialog(page)).toContainText('змінили в іншій вкладці')
+         |                              ^
+      74 |   await expect(dialog(page)).toContainText('«Відновлена гра»')
+      75 |   expect(await stored(page)).toEqual(before)
+      76 |   await button(page, 'Скасувати').click()
+        at math-studio\tests\e2e\versions.spec.ts:73:30
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-вікна-видалення-й-8c942-о-відновлення-питають-знову\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-вікна-видалення-й-8c942-о-відновлення-питають-знову\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-вікна-видалення-й-8c942-о-відновлення-питають-знову\error-context.md
+
+  4) tests\e2e\versions.spec.ts:94:3 › «Замінити» стосується лише тієї версії, про яку питали: games
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "змінили ще раз"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+        3 × locator resolved to <dialog open="" aria-labelledby="_r_2_" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-[14px] border border-line bg-card text-ink backdrop:bg-navy/70">…</dialog>
+          - unexpected value "Змінено в іншій вкладціГру або її завдання змінили або видалили в іншій вкладці, поки ви редагували. Копія збереже обидві версії. «Замінити» залишить лише вашу.Зберегти як копіюЗамінитиСкасувати"
+
+
+      118 |     await saveElsewhere('Третя версія')
+      119 |     await button(page, 'Замінити').click()
+    > 120 |     await expect(dialog(page)).toContainText('змінили ще раз')
+          |                                ^
+      121 |     expect(await text(page)).toContain('Третя версія')
+      122 |     expect(await text(page)).not.toContain('Моя правка')
+      123 |
+        at math-studio\tests\e2e\versions.spec.ts:120:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-«Замінити»-стосує-b4202-версії-про-яку-питали-games\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-«Замінити»-стосує-b4202-версії-про-яку-питали-games\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-«Замінити»-стосує-b4202-версії-про-яку-питали-games\error-context.md
+
+  5) tests\e2e\versions.spec.ts:94:3 › «Замінити» стосується лише тієї версії, про яку питали: sets
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "змінили ще раз"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+        3 × locator resolved to <dialog open="" aria-labelledby="_r_2_" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-[14px] border border-line bg-card text-ink backdrop:bg-navy/70">…</dialog>
+          - unexpected value "Змінено в іншій вкладціНабір змінили або видалили в іншій вкладці, поки ви редагували. Копія збереже обидві версії. «Замінити» залишить лише вашу.Зберегти як копіюЗамінитиСкасувати"
+
+
+      118 |     await saveElsewhere('Третя версія')
+      119 |     await button(page, 'Замінити').click()
+    > 120 |     await expect(dialog(page)).toContainText('змінили ще раз')
+          |                                ^
+      121 |     expect(await text(page)).toContain('Третя версія')
+      122 |     expect(await text(page)).not.toContain('Моя правка')
+      123 |
+        at math-studio\tests\e2e\versions.spec.ts:120:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-«Замінити»-стосує-dc86e--версії-про-яку-питали-sets\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-«Замінити»-стосує-dc86e--версії-про-яку-питали-sets\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-«Замінити»-стосує-dc86e--версії-про-яку-питали-sets\error-context.md
+
+  6) tests\e2e\versions.spec.ts:131:1 › «Замінити» повертає видалене, але не чіпає відновленого потім
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "змінили ще раз"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+        2 × locator resolved to <dialog open="" aria-labelledby="_r_2_" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-[14px] border border-line bg-card text-ink backdrop:bg-navy/70">…</dialog>
+          - unexpected value "Змінено в іншій вкладціГру або її завдання змінили або видалили в іншій вкладці, поки ви редагували. Копія збереже обидві версії. «Замінити» залишить лише вашу.Зберегти як копіюЗамінитиСкасувати"
+
+
+      146 |   await status(other, 'Відновлено')
+      147 |   await button(page, 'Замінити').click()
+    > 148 |   await expect(dialog(page)).toContainText('змінили ще раз')
+          |                              ^
+      149 |   expect(await text(page)).not.toContain('Моя правка')
+      150 |   await other.evaluate(() => localStorage.clear())
+      151 |   await button(page, 'Замінити').click()
+        at math-studio\tests\e2e\versions.spec.ts:148:30
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-«Замінити»-поверт-4e84d-не-чіпає-відновленого-потім\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-«Замінити»-поверт-4e84d-не-чіпає-відновленого-потім\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-«Замінити»-поверт-4e84d-не-чіпає-відновленого-потім\error-context.md
+
+  7) tests\e2e\versions.spec.ts:158:1 › справжня нестача місця: сусідня вкладка не видаляє потрібного набору
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "full",
+    +   "conflict",
+      ]
+
+      212 |       act(other, data, start, false),
+      213 |     ])
+    > 214 |     expect(writer).toEqual(['full'])
+          |                    ^
+      215 |     expect(neighbour).toEqual(['used'])
+      216 |     await expect.poll(() => stored(other)).toEqual(before)
+      217 |     await page.evaluate(
+        at math-studio\tests\e2e\versions.spec.ts:214:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--65219-е-видаляє-потрібного-набору\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--65219-е-видаляє-потрібного-набору\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-справжня-нестача--65219-е-видаляє-потрібного-набору\error-context.md
+
+  7 failed
+    tests\e2e\versions.spec.ts:37:3 › відновлене не перезаписує редактор, відкритий раніше: games ──
+    tests\e2e\versions.spec.ts:37:3 › відновлене не перезаписує редактор, відкритий раніше: sets ───
+    tests\e2e\versions.spec.ts:59:1 › вікна видалення й заміни, відкриті до відновлення, питають знову
+    tests\e2e\versions.spec.ts:94:3 › «Замінити» стосується лише тієї версії, про яку питали: games
+    tests\e2e\versions.spec.ts:94:3 › «Замінити» стосується лише тієї версії, про яку питали: sets ─
+    tests\e2e\versions.spec.ts:131:1 › «Замінити» повертає видалене, але не чіпає відновленого потім
+    tests\e2e\versions.spec.ts:158:1 › справжня нестача місця: сусідня вкладка не видаляє потрібного набору

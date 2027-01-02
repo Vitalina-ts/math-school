@@ -1,0 +1,344 @@
+
+Running 10 tests using 3 workers
+
+[1/10] tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+[2/10] tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+[3/10] tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+  1) tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "full",
+    +   "conflict",
+      ]
+
+      220 |         act(other, data, start, false),
+      221 |       ])
+    > 222 |       expect(writer).toEqual(['full'])
+          |                      ^
+      223 |       expect(neighbour).toEqual(['used'])
+      224 |       await expect.poll(() => stored(other)).toEqual(before)
+      225 |       await page.evaluate(
+        at math-studio-review\nopause\tests\e2e\versions.spec.ts:222:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було-repeat1\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було-repeat1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було-repeat1\error-context.md
+
+
+  2) tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "full",
+    +   "conflict",
+      ]
+
+      220 |         act(other, data, start, false),
+      221 |       ])
+    > 222 |       expect(writer).toEqual(['full'])
+          |                      ^
+      223 |       expect(neighbour).toEqual(['used'])
+      224 |       await expect.poll(() => stored(other)).toEqual(before)
+      225 |       await page.evaluate(
+        at math-studio-review\nopause\tests\e2e\versions.spec.ts:222:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було\error-context.md
+
+
+[4/10] tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+[5/10] tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+  3) tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "full",
+    +   "conflict",
+      ]
+
+      220 |         act(other, data, start, false),
+      221 |       ])
+    > 222 |       expect(writer).toEqual(['full'])
+          |                      ^
+      223 |       expect(neighbour).toEqual(['used'])
+      224 |       await expect.poll(() => stored(other)).toEqual(before)
+      225 |       await page.evaluate(
+        at math-studio-review\nopause\tests\e2e\versions.spec.ts:222:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було\error-context.md
+
+
+[6/10] tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+  4) tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "full",
+    +   "conflict",
+      ]
+
+      220 |         act(other, data, start, false),
+      221 |       ])
+    > 222 |       expect(writer).toEqual(['full'])
+          |                      ^
+      223 |       expect(neighbour).toEqual(['used'])
+      224 |       await expect.poll(() => stored(other)).toEqual(before)
+      225 |       await page.evaluate(
+        at math-studio-review\nopause\tests\e2e\versions.spec.ts:222:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було-repeat1\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було-repeat1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було-repeat1\error-context.md
+
+
+  5) tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "full",
+    +   "conflict",
+      ]
+
+      220 |         act(other, data, start, false),
+      221 |       ])
+    > 222 |       expect(writer).toEqual(['full'])
+          |                      ^
+      223 |       expect(neighbour).toEqual(['used'])
+      224 |       await expect.poll(() => stored(other)).toEqual(before)
+      225 |       await page.evaluate(
+        at math-studio-review\nopause\tests\e2e\versions.spec.ts:222:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було-repeat2\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було-repeat2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було-repeat2\error-context.md
+
+
+[7/10] tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+[8/10] tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+  6) tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "full",
+    +   "conflict",
+      ]
+
+      220 |         act(other, data, start, false),
+      221 |       ])
+    > 222 |       expect(writer).toEqual(['full'])
+          |                      ^
+      223 |       expect(neighbour).toEqual(['used'])
+      224 |       await expect.poll(() => stored(other)).toEqual(before)
+      225 |       await page.evaluate(
+        at math-studio-review\nopause\tests\e2e\versions.spec.ts:222:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було-repeat2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було-repeat2\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було-repeat2\error-context.md
+
+
+[9/10] tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+  7) tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "full",
+    +   "conflict",
+      ]
+
+      220 |         act(other, data, start, false),
+      221 |       ])
+    > 222 |       expect(writer).toEqual(['full'])
+          |                      ^
+      223 |       expect(neighbour).toEqual(['used'])
+      224 |       await expect.poll(() => stored(other)).toEqual(before)
+      225 |       await page.evaluate(
+        at math-studio-review\nopause\tests\e2e\versions.spec.ts:222:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було-repeat3\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було-repeat3\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було-repeat3\error-context.md
+
+
+  8) tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "full",
+    +   "conflict",
+      ]
+
+      220 |         act(other, data, start, false),
+      221 |       ])
+    > 222 |       expect(writer).toEqual(['full'])
+          |                      ^
+      223 |       expect(neighbour).toEqual(['used'])
+      224 |       await expect.poll(() => stored(other)).toEqual(before)
+      225 |       await page.evaluate(
+        at math-studio-review\nopause\tests\e2e\versions.spec.ts:222:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було-repeat3\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було-repeat3\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було-repeat3\error-context.md
+
+
+[10/10] tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+  9) tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "full",
+    +   "conflict",
+      ]
+
+      220 |         act(other, data, start, false),
+      221 |       ])
+    > 222 |       expect(writer).toEqual(['full'])
+          |                      ^
+      223 |       expect(neighbour).toEqual(['used'])
+      224 |       await expect.poll(() => stored(other)).toEqual(before)
+      225 |       await page.evaluate(
+        at math-studio-review\nopause\tests\e2e\versions.spec.ts:222:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було-repeat4\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було-repeat4\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-справжня-нестача--e13b0-набір-усе-лишається-як-було-repeat4\error-context.md
+
+
+  10) tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "full",
+    +   "conflict",
+      ]
+
+      220 |         act(other, data, start, false),
+      221 |       ])
+    > 222 |       expect(writer).toEqual(['full'])
+          |                      ^
+      223 |       expect(neighbour).toEqual(['used'])
+      224 |       await expect.poll(() => stored(other)).toEqual(before)
+      225 |       await page.evaluate(
+        at math-studio-review\nopause\tests\e2e\versions.spec.ts:222:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було-repeat4\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було-repeat4\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\versions-справжня-нестача--5475f-я-гра-усе-лишається-як-було-repeat4\error-context.md
+
+
+  10 failed
+    tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+    tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+    tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+    tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+    tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+    tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+    tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+    tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було
+    tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається набір: усе лишається, як було
+    tests\e2e\versions.spec.ts:163:3 › справжня нестача місця, не вміщається гра: усе лишається, як було

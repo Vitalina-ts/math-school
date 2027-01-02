@@ -16,6 +16,8 @@ export type Speed = 'calm' | 'normal' | 'fast'
 export type Settings = {
   speed: Speed
   lives: number
+  /** Помилки рахуються, але життів не забирають. Немає поля — вимкнено. */
+  endless?: boolean
   hints: boolean
   explanations: boolean
   /** Без руху: відповіді стоять на місці. */

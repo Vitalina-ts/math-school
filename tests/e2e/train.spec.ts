@@ -294,6 +294,8 @@ test('старе завершення після поточного не хов�
   await page.clock.install()
   await page.goto(harness('template=late'))
   await press('Почати гру')
+  // Час рухає лише тест: інакше перехід міг би випередити клік.
+  await page.clock.pauseAt(Date.now() + 60_000)
   await press('Так')
   await press('Завершити')
   await page.clock.runFor(700)

@@ -23,6 +23,9 @@
   --hill: #4ba57c;
   --hill-near: #2f7f5c;
   --grass: #8fd0ae;
+  --city-sky: #ffc9c9;
+  --city: #f09a9a;
+  --panel: #2d3364;
 }
 .dark {
   color-scheme: dark;
@@ -45,6 +48,9 @@
   --hill: #26634d;
   --hill-near: #194739;
   --grass: #1f4f41;
+  --city-sky: #3a2850;
+  --city: #543a6b;
+  --panel: #1b1f3d;
 }
 
 @theme inline {
@@ -67,6 +73,9 @@
   --color-hill: var(--hill);
   --color-hill-near: var(--hill-near);
   --color-grass: var(--grass);
+  --color-city-sky: var(--city-sky);
+  --color-city: var(--city);
+  --color-panel: var(--panel);
   /* Однаковий в обох темах: смуга гри й текст на жовтому. */
   --color-navy: #161a3a;
   --color-navy-soft: #2d3364;
@@ -113,6 +122,19 @@
 @keyframes maze-arrive {
   from {
     opacity: 0;
+  }
+}
+
+/* Дорога й місто пливуть повз машини. Повтор малюнка — --shift. */
+@keyframes race-flow {
+  to {
+    transform: translateX(var(--shift));
+  }
+}
+
+@keyframes race-wheel {
+  to {
+    transform: rotate(360deg);
   }
 }
 
