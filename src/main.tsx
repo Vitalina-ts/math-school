@@ -82,6 +82,9 @@ const TeacherGameFormPage = lazyPage(
 const TeacherGamesPage = lazyPage(
   async () => (await teacherPages()).TeacherGamesPage,
 )
+const TeacherResourcesPage = lazyPage(
+  async () => (await teacherPages()).TeacherResourcesPage,
+)
 const TeacherHomeworkFormPage = lazyPage(
   async () => (await teacherPages()).TeacherHomeworkFormPage,
 )
@@ -215,6 +218,7 @@ const router = createBrowserRouter(
             <>
               <Route path="library" element={<TeacherLibraryPage />} />
               <Route path="games" element={<TeacherGamesPage />} />
+              <Route path="resources" element={<TeacherResourcesPage />} />
               <Route path="games/new" element={<TeacherGameFormPage />} />
               <Route
                 path="games/:gameId/edit"
