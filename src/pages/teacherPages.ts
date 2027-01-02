@@ -8,5 +8,6 @@ export {
   TeacherHomeworkPage,
 } from './TeacherHomeworkPage'
 export { TeacherGameFormPage, TeacherGamesPage } from './TeacherGamesPage'
+export { TeacherResourcesPage } from './TeacherResourcesPage'
 export { TeacherReviewPage } from './TeacherReviewPage'
 export { TeacherHoursPage } from './WorkingHoursPage'

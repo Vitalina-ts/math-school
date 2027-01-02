@@ -33,7 +33,7 @@ const pageSegments = words(`
   about components styles privacy login forgot-password new-password
   admin teacher student leads students teachers groups calendar homework results
   errors notifications hours library materials payments site new
-  edit play demo games
+  edit play demo games resources
 `)
 
 const errorNames = words(`
